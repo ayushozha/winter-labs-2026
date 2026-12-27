@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Same Size · A quick guess</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,file,w] of [['Big','outfit-latin-wght-normal','100 900'],['Pen','caveat-latin-700-normal','700']]){
+ const f=new FontFace(n,'url(assets/'+file+'.woff2)',{weight:w})
+ document.fonts.add(f);f.load()
+}
+const ink='#160c4c',blue='#193df2',red='#ff6147',paper='#fff4d6',snow='#fffdfb'
+function tape(A,x,y,w,h,n,count,c,f=1){
+ const {ctx,box,line,pad}=A
+ ctx.save()
+ box(x+6,y+10,w,h,ink,12)
+ pad(x,y,w,h,12);ctx.clip()
+ box(x,y,w,h,snow)
+ box(x,y,w*count*f/n,h,c)
+ for(let i=1;i<n;i++)line(x+i*w/n,y,x+i*w/n,y+h,ink,4)
+ ctx.restore();pad(x,y,w,h,12);ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.stroke()
+}
+function frac(A,x,y,u,d,s,c=ink){
+ const {type,line}=A
+ type(u,x,y-28*s,129*s,c,'Big','center',900)
+ line(x-96*s,y+1,x+96*s,y+1,c,10*s)
+ type(d,x,y+122*s,129*s,c,'Big','center',900)
+}
+function frame(A,t){
+ const {disc,line}=A
+ for(let i=-4;i<21;i++){
+  const x=(i*128+(t*42)%256)
+  disc(x,-4,60,i%2?blue:red);disc(1920-x,1084,60,i%2?red:blue)
+ }
+ line(64,91,1856,91,ink,3);line(64,989,1856,989,ink,3)
+}
+const names=['question','selected','quarters','fifths','sixths','joined','correct']
+makeStage({duration:43,poster:11.07,names,hits:[
+ [.66,'first','tick'],[1.79,'other','tick'],[3.51,'guess','click'],[5.1,'compare','whoosh'],
+ [6.45,'smaller','tick'],[9.47,'opening','impact'],[11.67,'demo','whoosh'],[12.35,'wrong','click'],
+ [13.63,'test','click'],[18.8,'five','tick'],[19.37,'six','click'],[23.37,'count','whoosh'],
+ [24.65,'three','tick'],[26.25,'two','tick'],[28.28,'sum','impact'],[29.89,'back','whoosh'],
+ [33.93,'explain','click'],[35.72,'tile','whoosh'],[39.15,'pair','click'],[40.48,'title','impact']
+],draw(t,A){
+ const {ctx,box,type,line,disc,reveal,shot,pointer,seg,ease,out,mix,wipe}=A
+ box(0,0,1920,1080,paper)
+ if(t<5.1){
+  frame(A,t)
+  const f=out(t,0,.89),g=out(t,1.13,2),p=out(t,2.9,3.6)
+  reveal(t,-.42,'A quick guess',960,285,122,ink,'Big','center',850)
+  frac(A,330,594+610*(1-f),1,2,1.3,blue)
+  reveal(t,.77,'+',615,660,184,ink,'Big','center',700)
+  frac(A,900,594+630*(1-g),1,3,1.3,red)
+  reveal(t,2.17,'=',1145,662,172,ink,'Big','center',700)
+  ctx.save();ctx.translate(1460,598);ctx.rotate(-.095*Math.sin(t*1.73));ctx.scale(p+.001,p+.001)
+  box(-199,-232,401,457,ink,36);box(-203,-249,401,457,snow,36)
+  frac(A,0,-18,2,5,1.23)
+  type('?',305,58,234,blue,'Pen','center',700);ctx.restore()
+ }else if(t<9.47){
+  frame(A,t)
+  reveal(t,4.98,'Start with a half.',960,295,122,ink,'Big','center',850)
+  const u=out(t,5.1,6.3),v=out(t,6.13,7.39)
+  tape(A,478,398,1080,131,2,1,blue,u);frac(A,304,465,1,2,.64)
+  tape(A,478,656,1080,131,5,2,red,v);frac(A,304,721,2,5,.64)
+  ctx.save();ctx.globalAlpha=out(t,7,7.65);ctx.setLineDash([10,11])
+  line(1018,533,1018,829,ink,5);line(910,795,910,829,ink,5)
+  ctx.restore()
+  reveal(t,7.35,'The sum has to be longer.',966,916,75,ink,'Pen','center',700)
+ }else if(t<11.67||t>=40.48){
+  const a=t<20?9.47:40.48
+  frame(A,t)
+  ctx.save();ctx.translate(960,534);ctx.rotate(-.051+.02*Math.sin(t*2))
+  ctx.save();ctx.translate(0,890*(1-out(t,a-.12,a+.72)))
+  type('Same Size',0,61,302,blue,'Big','center',900,1650,-11);ctx.restore()
+  tape(A,-587,169,1174,101,6,5,red,out(t,a+.16,a+.98))
+  type('THE FRACTION LAB',0,-261,44,ink,'Big','center',800,1420,9)
+  ctx.restore()
+ }else if(t<23.37){
+  const m=t<13.63, f=ease(t,14.23,18.43)-ease(t,19.62,22.7)*.32
+  const w=m?1480:1350-325*f,h=w*9/16
+  const sy=m?147:167+(383-167)*f
+  const to=shot(m?(t<12.35?'question':'selected'):t<18.8?'quarters':t<19.37?'fifths':'sixths',
+  [792-w/2,sy,w,h],[0,0,1920,1080],0)
+  if(m){
+   const u=ease(t,11.54,12.34),v=ease(t,12.62,13.6)
+   pointer(...to(578-204*u+446*v,819-121*u+139*v),t,t<13?12.35:13.63,ink)
+  }else{
+   const u=ease(t,14,17.54),v=ease(t,20.98,23.27)
+   pointer(...to(823+322*u-289*v,804-154*u+157*v),t,t<19.33?18.8:t<22?19.37:23.37,ink)
+  }
+ }else if(t<29.89){
+  const u=ease(t,23.37,24.45),v=ease(t,25.25,26.36),s=ease(t,27.12,28.42)
+  const w=1000+88*s
+  const to=shot('joined',[792-w/2,284+7*u, w,w*9/16],[0,0,1920,1080],0)
+  const py=390+85*v+134*s
+  const [x,y]=to(1227,py)
+  ctx.save();ctx.globalAlpha=u;ctx.translate(x+5*Math.sin(t*6),y)
+  A.path('M38 -31L0 0L38 31M0 0H93',blue,10);ctx.restore()
+ }else if(t<35.72){
+  const u=ease(t,29.85,32.78),s=ease(t,33.92,35.47)
+  const w=1385-217*u
+  const to=shot(t<33.93?'joined':'correct',[792-w/2,180+159*u+2*s,w,w*9/16],[0,0,1920,1080],0)
+  const v=ease(t,30.59,33.82)
+  pointer(...to(1263-833*v,690+112*v),t,33.93,ink)
+ }else{
+  frame(A,t)
+  const p=ease(t,37.71,39.15)
+  reveal(t,35.57,'Each piece is one sixth.',960,314,126,ink,'Big','center',850)
+  for(let i=0;i<6;i++){
+   const y=488+((i<3?-76:i===5?0:89)*(1-p))
+   const x=369+i*196+(i<3?-90:90)*(1-p)
+   ctx.save();ctx.translate(x,y+640*(1-out(t,35.72+i*.13,36.6+i*.13)))
+   ctx.rotate(.065*Math.sin(t*2+i)*(1-p))
+   box(5,11,195,151,ink,9);box(0,0,195,151,i<3?blue:i<5?red:snow,9)
+   A.pad(0,0,195,151,9);ctx.lineWidth=6;ctx.strokeStyle=ink;ctx.stroke();ctx.restore()
+  }
+  reveal(t,38.55,'3 sixths + 2 sixths = 5 sixths',960,857,90,ink,'Pen','center',700)
+ }
+ for(const c of [5.1,9.47,11.67,23.37,29.89,35.72,40.48])wipe(t,c,blue,red)
+}})
+</script>
+</html>
