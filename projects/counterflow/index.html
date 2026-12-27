@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffbf1">
+<title>Counterflow · Age profiles</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <a class="wordmark" href="./"><img alt="" src="assets/mark.svg">Counterflow</a>
+ <nav aria-label="Explore">
+  <button data-tab="profile" id="profileTab" aria-current="page">Age profiles</button>
+  <button data-tab="compare" id="compareTab">Compare economies</button>
+  <button data-tab="guide" id="methodsTab">Methods</button>
+ </nav>
+ <button class="outline" id="export" disabled>Download CSV</button>
+</header>
+<p id="loading" role="status">Loading the World Bank snapshot…</p>
+<noscript>Enable JavaScript to explore the time series.</noscript>
+<main id="research" hidden>
+ <div id="intro">
+  <p class="section">World Development Indicators &nbsp; / &nbsp; <span id="years"></span></p>
+  <h1 id="title"></h1>
+  <p id="summary"></p>
+ </div>
+ <div id="controls">
+  <label id="locale">Economy <select id="economy"></select></label>
+  <label>From <select id="from"></select></label>
+  <label>To <select id="to"></select></label>
+  <div id="units" role="group" aria-label="Measure">
+   <button data-scale="ratio" aria-pressed="true">Ratios</button><button data-scale="count" aria-pressed="false">Headcounts</button>
+  </div>
+  <div id="criteria" hidden>
+   <label>Population <select id="floor"><option value="1000000">At least 1 million</option><option value="0">All sizes</option></select></label>
+   <label>Net change <select id="band"><option value="1">Within ±1</option><option value="2" selected>Within ±2</option><option value="3">Within ±3</option><option value="5">Within ±5</option></select></label>
+  </div>
+ </div>
+ <section id="profile" aria-label="Age profile">
+   <div class="primary">
+    <h2 id="scale"></h2>
+    <div class="legend">
+      <span class="child">Ages 0–14</span><span class="older">Ages 65+</span><span class="both">Combined</span>
+    </div>
+    <div id="plot">
+     <svg role="img" id="chart"></svg>
+     <input id="cursor" type="range" aria-label="Inspect year" step="1">
+    </div>
+    <div class="reading" id="reading" aria-live="polite"></div>
+   </div>
+   <aside>
+    <h2>What changed</h2>
+    <p class="unit" id="caption"></p>
+    <table id="change"><thead></thead><tbody></tbody></table>
+    <div class="finding">
+      <div id="number"></div>
+      <p id="meaning"></p>
+    </div>
+    <button class="text" id="seeOthers">Compare economies <span aria-hidden="true">→</span></button>
+   </aside>
+ </section>
+ <section id="compare" hidden aria-label="Economy comparison">
+  <h2 id="count"></h2>
+  <p id="scope"></p>
+  <div id="results">
+    <table id="ranking">
+      <thead><tr><th>Economy</th><th>Ages 0–14</th><th>Ages 65+</th><th>Net</th><th>Offset</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="empty" hidden>No qualifying economies. Choose a wider range for net change or include all population sizes.</p>
+  </div>
+  <p>Offset is the smaller of two opposing changes, or zero when both move together. Bold rows have a child ratio down at least five and an older ratio up at least five. Select an economy for its annual series.</p>
+  <button class="text" id="reset">Restore the poster comparison</button>
+ </section>
+ <section id="guide" hidden>
+  <div class="story">
+    <article>
+      <h2>Start with the denominator</h2>
+      <p>Divide each age count by the number of people aged 15–64, then multiply by 100. The combined ratio adds the child and older ratios. A ratio of 44 means that there are 44 people in those two groups for every 100 people aged 15–64.</p>
+      <p>These are demographic age brackets. They do not measure employment, financial support or service use. Compare headcounts before making plans, and check local enrollment, service access and health data separately.</p>
+    </article>
+    <article>
+      <h2>Look for opposite changes</h2>
+      <p>Subtract the first year from the last for each ratio. Call the child change C and the older change O. Net change is C + O. The amount that cancels in each direction is (|C| + |O| − |C + O|) / 2.</p>
+      <p>In Thailand from 2000 to 2025, C was −14.36 and O was +14.22. That left a net change of −0.14. The combined ratio dipped between the endpoints. Browse the chart to see when.</p>
+    </article>
+    <article>
+      <h2>Test the comparison</h2>
+      <p>The snapshot contains 217 economies with a region in the source metadata. The poster compares 154 with at least one million residents in both 2000 and 2025. Each economy counts once. Its two-point tolerance is an exploratory choice.</p>
+      <p>Change the years, population floor or tolerance to test sensitivity. The same floor applies at both endpoints. Classification uses unrounded numbers. The profile export includes all selected years. The comparison export includes all eligible economies and flags the matches.</p>
+    </article>
+    <article>
+      <h2>Check the underlying data</h2>
+      <p>The World Bank’s <a href="https://data.worldbank.org/indicator/SP.POP.DPND">World Development Indicators</a> combine UN World Population Prospects and staff estimates. The <a href="https://population.un.org/wpp/assets/Files/WPP2024_Methodology.pdf">2024 UN methodology</a> treats 2024 onward as projection years. Use 2023 as the end date to exclude that period.</p>
+      <p>The December 16, 2026 release gives age totals that differ from population by up to nine people. This matters only for rounding at the precision shown. Counts determine the ratios and the published total determines eligibility.</p>
+    </article>
+  </div>
+  <h2>Data and analysis files</h2>
+  <ul id="series"></ul>
+  <p>World Bank WDI, adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected 1995–2025, removed aggregates and recomputed ratios and offsets. No endorsement is implied.</p>
+  <p><a href="data/ages.json">Bundled counts</a> · <a href="https://github.com/ayushozha/winter-counterflow">Reproduction code</a> · <a href="counterflow.pdf">Research poster</a></p>
+ </section>
+</main>
+<footer>
+ <span>Source &nbsp; <a href="https://data.worldbank.org/indicator/SP.POP.DPND">World Bank WDI</a> &nbsp; / &nbsp; UN population series</span>
+ <span id="message" role="status"></span>
+ <span id="caveat"></span>
+</footer>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
