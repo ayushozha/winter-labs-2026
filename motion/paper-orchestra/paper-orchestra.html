@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Paper Orchestra · Two impressions</title>
+<style>body,html{margin:0;background:#fcf8f0;overflow:hidden}canvas{width:min(100vw,177.77778vh);height:auto;margin:auto;display:block}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script><script src="assets/mark.js"></script><script src="assets/press-engine.js"></script>
+<script>
+for(const [family,file,weight] of [['Inter','inter-latin-wght-normal','100 900'],['Plex','ibm-plex-mono-latin-500-normal','500']]){
+  const f=new FontFace(family,'url(assets/'+file+'.woff2)',{weight})
+  document.fonts.add(f);f.load()
+}
+const {defaults,inks,rgb,work,sheet,firstAngle,buildLut,expose,thresholds,separate}=Press
+const {w,h,mx,my}=work
+const ivory='#fcf8f0',stock='#fff9ed',dark='#141416',red=inks.Vermilion,blue=inks.Cobalt
+const hits=[
+ [.29,'first color','thud',{gain:-5}],[.77,'pull','scrape',{gain:-12,len:1.63}],[2.62,'release','click',{gain:-3}],
+ [4.44,'press','whoosh',{gain:-5}],[5.87,'plate a','click',{gain:-2}],[7.23,'plate b','click',{gain:-2}],
+ [8.9,'detail','swoosh',{gain:-5}],[10.92,'coarse','pop',{gain:-3}],[12.85,'fine','click',{gain:-3}],
+ [13.83,'registration','whoosh',{gain:-6}],[14.74,'lock','click',{gain:-4}],[17.96,'align','pop',{gain:-2}],
+ [19.14,'pair','swoosh',{gain:-6}],[20.69,'picker','click',{gain:-3}],[22.56,'print','thud',{gain:-4}],
+ [23.3,'export','whoosh',{gain:-5}],[24.31,'first plate','click',{gain:-3}],
+ [24.66,'second plate','click',{gain:-3}],[25.03,'proof','pop',{gain:-2}]]
+let layers
+function buffer(){
+  const c=document.createElement('canvas');c.width=w;c.height=h;return c
+}
+function init(image){
+  const source=buffer(),s=source.getContext('2d')
+  const k=Math.min(w/image.width,h/image.height)
+  s.fillStyle='white';s.fillRect(0,0,w,h)
+  s.imageSmoothingQuality='high'
+  s.drawImage(image,(w-k*image.width)/2,(h-k*image.height)/2,k*image.width,k*image.height)
+  const pixels=s.getImageData(0,0,w,h).data
+  const amounts=separate(pixels,buildLut(rgb(blue),rgb(red)))
+  const final=separate(pixels,buildLut(rgb(inks.Pine),rgb(inks.Fuchsia)))
+  const plate=(id,color,space=5,tones=amounts)=>{
+    const mask=expose(tones[id],thresholds(w,h,space,id==='a'?firstAngle:defaults.angle))
+    const c=buffer(),ctx=c.getContext('2d'),picture=ctx.createImageData(w,h)
+    const v=rgb(color)
+    for(let i=0;i<mask.length;i++)if(mask[i]){
+      const j=4*i
+      picture.data[j]=v[0];picture.data[j+1]=v[1];picture.data[j+2]=v[2];picture.data[j+3]=255
+    }
+    ctx.putImageData(picture,0,0);return c
+  }
+  return {a:plate('a',blue),b:plate('b',red),largeA:plate('a',blue,24),largeB:plate('b',red,24),
+    finalA:plate('a',inks.Pine,5,final),finalB:plate('b',inks.Fuchsia,5,final),
+    blackA:plate('a','#000000',5,final),blackB:plate('b','#000000',5,final)}
+}
+function surface(A,t){
+  const {box,line}=A
+  box(0,0,1920,1080,'#d5d6d9')
+  for(let i=0;i<45;i++)for(let j=0;j<26;j++){
+    const x=44*i+13,y=44*j+8
+    line(x-5,y,x+5,y,'#f3f4f5',1.4);line(x,y-5,x,y+5,'#f3f4f5',1.4)
+  }
+}
+function reg(A,x,y,c){
+  A.line(x-16,y,x+16,y,c,3);A.line(x,y-16,x,y+16,c,3)
+}
+function showSheet(A,x,y,width,{dx=0,dy=0,mode='both',reveal=1,roller=false}={}){
+  const {ctx:g,box,line}=A
+  const k=width/sheet.w
+  g.save();g.translate(x,y);g.scale(k,k)
+  g.shadowColor='#13151550';g.shadowBlur=28;g.shadowOffsetY=19
+  const combined=mode==='both'||mode==='pair'
+  box(0,0,sheet.w,sheet.h,combined?stock:'#fff')
+  g.shadowColor='transparent'
+  g.save();g.beginPath();g.rect(mx,my,w,h);g.clip();g.globalCompositeOperation='multiply'
+  if(combined){
+    g.drawImage(mode==='pair'?layers.finalA:layers.a,mx,my)
+    g.beginPath();g.rect(mx,my,w,h*reveal);g.clip()
+    g.drawImage(mode==='pair'?layers.finalB:layers.b,mx+dx,my+dy)
+  }else g.drawImage(layers[mode],mx,my)
+  g.restore()
+  const c1=mode==='pair'?inks.Pine:blue,c2=mode==='pair'?inks.Fuchsia:red
+  for(const u of [mx,sheet.w-mx])for(const v of [26,sheet.h-26]){
+    reg(A,u,v,!combined?dark:(u===mx)===(v===26)?c1:c2)
+  }
+  if(combined){
+    box(sheet.w-206,sheet.h-32,60,12,c1)
+    box(sheet.w-137,sheet.h-32,60,12,c2)
+  }
+  if(roller){
+    const v=my+h*reveal
+    g.shadowColor='#18151552';g.shadowBlur=11;g.shadowOffsetY=13
+    box(-20,v-56,sheet.w+40,63,dark,10);g.shadowColor='transparent'
+    box(-16,v-58,sheet.w+32,26,'#b59a70',7);line(0,v-53,sheet.w,v-53,'#d6bc92',4)
+    for(const j of [69,227,413,624,830,977])A.disc(j,v-14,5,'#c8ccd0')
+    box(0,v+1,sheet.w,7,red)
+  }
+  g.restore()
+}
+function title(A,one,two){
+  A.type(one,118,402,133,dark,'Inter','left','830',855,-7)
+  A.type(two,118,541,133,dark,'Inter','left','830',855,-7)
+}
+function sub(A,v,x=122,y=681){
+  A.type(v,x,y,49,dark,'Inter','left','490',800,-1.5)
+}
+function pair(A,x,y,r){
+  A.disc(x,y,r,red);A.ctx.save();A.ctx.globalCompositeOperation='multiply';A.disc(x+1.24*r,y,r,blue);A.ctx.restore()
+}
+function ui(A,n,t,at){
+  const width=1476+75*A.ease(t,at,at+4.1)
+  const h=width*992/1584
+  A.halo(960-width/2,540-h/2,width,h,15)
+  return A.shot(n,[0,0,1584,992],[960-width/2,540-h/2,width,h],15)
+}
+function touch(A,t,map,id,when){
+  if(t<when-.78||t>when+.32)return
+  const {x,y,width:w,height:h}=Mark.press[id]
+  const [u,v]=map(x+w*.66,y+h*.55),k=1-A.ease(t,when-.7,when-.06)
+  A.ctx.save();A.ctx.globalAlpha=A.out(t,when-.78,when-.43)*(1-A.ease(t,when+.11,when+.32))
+  A.pointer(u-104*k,v+85*k,t,when,dark);A.ctx.restore()
+}
+function rollerCut(A,t,at){
+  const p=A.ease(t,at-.36,at+.36)
+  if(!p||p===1)return
+  const y=-1540+p*3050
+  A.box(0,y,1920,1290,blue);A.box(0,y+1290,1920,174,red)
+}
+makeStage({duration:28,poster:3.56,names:['coast','press','platea','plateb','pair'],hits,draw(t,A){
+  const {ctx:g,type,box,line,disc,out,ease}=A
+  if(!layers)layers=init(A.images.coast)
+  box(0,0,1920,1080,ivory)
+  if(t<4.44){
+    pair(A,166,192,43)
+    title(A,'Paper','Orchestra')
+    sub(A,'One image. Two inks.')
+    const p=ease(t,.74,2.65)
+    showSheet(A,1038,83,730,{reveal:p,roller:t>.66&&t<2.65})
+    for(const [i,ink] of [blue,red].entries())box(124+i*121,817,107,21,ink)
+  }else if(t<8.9){
+    surface(A,t)
+    const m=ui(A,t<5.87?'press':t<7.23?'platea':'plateb',t,4.44)
+    touch(A,t,m,'a',5.87);touch(A,t,m,'b',7.23)
+  }else if(t<13.83){
+    const large=t>=10.92&&t<12.85
+    const zoom=2.2+.34*ease(t,8.9,13.8)
+    g.save();g.beginPath();g.rect(0,0,1205,1080);g.clip();box(0,0,1205,1080,stock)
+    g.translate(600,540);g.scale(zoom,zoom);g.translate(-493,-488)
+    g.globalCompositeOperation='multiply';g.drawImage(large?layers.largeA:layers.a,0,0);g.drawImage(large?layers.largeB:layers.b,0,0)
+    g.restore();line(1206,0,1206,1080,dark,2)
+    type('Dot spacing',1291,401,81,dark,'Inter','left','770',552,-4)
+    type(large?'24 px':'5 px',1291,602,155,blue,'Plex','left','500',545,-6)
+    line(1294,716,1794,716,'#b8b3ab',7)
+    const pos=large?1794:1341
+    line(1294,716,pos,716,dark,7);disc(pos,716,21,dark)
+  }else if(t<19.14){
+    const k=1-ease(t,14.83,17.98),d=Math.round(k*32)
+    title(A,'Align','the inks.')
+    sub(A,'Shift the second plate.')
+    showSheet(A,1038,83,730,{dx:d,dy:-d})
+    for(const [i,v] of ['X   '+(d?'+'+d:' 0')+' px','Y   '+(d?'-'+d:' 0')+' px'].entries()){
+      type(v,120,817+i*77,52,i?red:blue,'Plex','left','500')
+    }
+    reg(A,641,837,blue);reg(A,641+d,837-d,red)
+  }else if(t<23.3){
+    surface(A,t)
+    const m=ui(A,t<20.69?'press':'pair',t,19.14)
+    touch(A,t,m,'inks',20.69);touch(A,t,m,'save',22.56)
+  }else{
+    const frames=['blackA','blackB','pair']
+    type('Two stencils and a proof.',960,158,93,dark,'Inter','center','800',1600,-4)
+    for(const [i,mode] of frames.entries()){
+      const k=out(t,23.31+i*.35,24.32+i*.35)
+      const x=90+i*592
+      showSheet(A,x,255+(1-k)*876,546,{mode})
+      if(k>.99)type(['PLATE A','PLATE B','COMPOSITE'][i],x+273,1015,31,dark,'Plex','center','500')
+    }
+  }
+  for(const at of [4.44,8.9,13.83,19.14,23.3])rollerCut(A,t,at)
+}})
+</script>
+</html>
