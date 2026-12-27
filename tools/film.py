@@ -27,6 +27,11 @@ def work(slug,a):
     if (src/'assets').is_dir():
         for f in (src/'assets').iterdir():
             if f.is_file() and f.suffix in {'.woff2','.png','.svg','.webp'}:shutil.copyfile(f,assets/f.name)
+    # Use the production rigid-fold renderer for every intermediate animation frame.
+    if slug=='foldbench':
+        modules=[(src/name).read_text(encoding='utf8') for name in ('geometry.mjs','paper.mjs')]
+        code='\n'.join(re.sub('^import .+$','',part,flags=re.M).replace('export ','') for part in modules)
+        (assets/'tray.js').write_text("(()=>{\n"+code+"\nwindow.trayRenderer=renderer\n})()\n",encoding='utf8')
     if a.sheet:
         step('render.py',html,'--sheet','--quiet')
         return
