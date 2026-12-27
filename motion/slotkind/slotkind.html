@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Slotkind · Six requests, one hour</title>
+<style>html,body{margin:0;background:#40082e;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script>
+<script src="camera.js"></script>
+<script>
+const face=new FontFace('Slot','url(assets/inter-latin-wght-normal.woff2)',{weight:'100 900'})
+document.fonts.add(face);face.load()
+const paper='#fffaf1',ink='#40082e',lime='#cdf74e',salmon='#ffbcb4',blue='#adb5ff',lemon='#daf878'
+const cuts=[5,9,14,19,24,28,34,39,44,50]
+const hits=cuts.map((time,k)=>[time,'book-'+k,'swoosh',{gain:-8}])
+for(const [time,name,fx] of [
+ [.25,'one','tick'],[.38,'two','tick'],[.51,'three','tick'],[.64,'four','tick'],[.77,'five','tick'],[.9,'six','tick'],
+ [1.9,'slots','pop'],[3.1,'place','blip'],[5.61,'mark','pop'],[6.69,'sub','tick'],[8.3,'stage','tick'],
+ [13.43,'cancel'],[15.1,'queue','blip'],[18.49,'review'],[21.13,'hold','tick'],[23.54,'yes'],[24.53,'fit','pop'],
+ [27.59,'pencil'],[29.91,'solo','tick'],[32.42,'separate','tick'],[33.57,'close'],[35.43,'add'],[36.29,'request','type-key'],
+ [38.54,'addseat'],[39.52,'seven','pop'],[41.2,'scroll','tick'],[43.56,'preview'],[46.67,'topics'],[48.36,'export','tick'],
+ [49.49,'download'],[50.67,'bracket','pop'],[52.19,'title','shimmer'],[54.48,'final','tick']
+]) hits.push([time,name,fx||'click',{gain:-2}])
+makeStage({duration:56,poster:7.9,hits:hits.sort((a,b)=>a[0]-b[0]),
+ names:['home','waiting','ask','review','fit','private','extra','seven','saveplan','export','included'],
+ draw(t,A){
+  const {ctx,type,line,box,disc,shot,reveal,seg,ease,mix,pointer,out}=A
+  const fill=c=>box(0,0,1920,1080,c)
+  const text=(s,x,y,size,c=ink,w=1700,weight=820,align='left')=>type(s,x,y,size,c,'Slot',align,weight,w,-size*.049)
+  const sub=(s,x,y,size=43,c=ink,w=1700)=>type(s,x,y,size,c,'Slot','left',576,w,-size*.024)
+  const step=(at,s,x,y,size,c=ink,w=1650)=>reveal(t,at,s,x,y,size,c,'Slot','left',808,w)
+  const panel=(name,area,x,y,w,r=18)=>{
+    const h=area[3]*w/area[2]
+    return shot(name,area,[x-w/2,y-h/2,w,h],r)
+  }
+  const tour=(cam,a,b,from,tap)=>{
+    const p=ease(t,from,tap-.1)
+    pointer(...cam(mix(a[0],b[0],p),mix(a[1],b[1],p)),t,tap,ink)
+  }
+  function mark(x,y,w,shade,col,amt=1){
+    const s=w/80
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s)
+    const shift=14*(1-amt)
+    for(const sign of [-1,1]){
+      ctx.save();ctx.scale(sign,sign)
+      line(27+shift,-9,27+shift,25,shade,16)
+      line(27+shift,25,-9+shift,25,shade,16)
+      ctx.restore()
+    }
+    box(-5,-5,10,10,col,2)
+    ctx.restore()
+  }
+  function title(s,note,night=false){
+    const c=night?paper:ink
+    text(s,119,145,86,c,1535)
+    if(note)sub(note,123,211,39,c,1490)
+    mark(1746,117,115,c,night?lime:ink)
+  }
+  function side(tag,rows,notes,night=false){
+    const c=night?paper:ink
+    type(tag,122,248,28,c,'Slot','left',760,746,2.1)
+    rows.forEach((s,i)=>text(s,114,408+i*116,110,c,747))
+    notes.forEach((s,i)=>sub(s,121,760+i*57,42,c,745))
+  }
+  function pace(start,end,night=false){
+    const p=seg(t,start,end)
+    line(125,987,1794,987,night?'#b07198':'#d3bbc4',3)
+    line(125,987,125+1669*p,987,night?lime:ink,6)
+  }
+  function close(cut){
+    if(Math.abs(t-cut)>.39)return
+    for(let i=0;i<4;i++){
+      const f=ease(t,cut-.38+i*.038,cut-.14+i*.038)-ease(t,cut+.04+i*.033,cut+.285+i*.033)
+      const c=[blue,lime,salmon,lemon][i]
+      box(i%2?1920*(1-f):0,i*270,1920*f,271,c)
+    }
+  }
+  fill(paper)
+  if(t<5){
+    text('Six requests.',115,331,147,ink)
+    step(1.16,'Four slots.',111,501,150,ink,855)
+    sub('Can everyone get a turn?',123,646,51,ink,890)
+    const heights=[0,2,1,0,3,1],colors=[lemon,salmon,blue,lemon,salmon,blue]
+    const times=['2:00','2:15','2:30','2:45']
+    for(let i=0;i<4;i++){
+      const p=out(t,1.28+i*.12,2.08+i*.12)
+      const y=285+i*177
+      ctx.save();ctx.globalAlpha=p
+      box(1075+(1-p)*36,y-75,679,150,ink,12)
+      text(times[i],1108,y+16,48,paper,121,660)
+      ctx.restore()
+    }
+    for(let i=0;i<6;i++){
+      const p=ease(t,1.83+i*.11,2.84+i*.11),r=out(t,.09+i*.13,.60+i*.13)
+      const x=mix(1117+i*108,1344+((i===3||i===5)?159:0),p)
+      const y=mix(136,285+177*heights[i],p)-36*Math.sin(p*Math.PI)
+      ctx.save();ctx.globalAlpha=r
+      disc(x,y,(46+10*p)*r,colors[i])
+      text('#'+(101+i),x,y+10,29,ink,92,752,'center')
+      ctx.restore()
+    }
+    mark(183,864,126,ink,ink)
+    text('Slotkind',276,895,80,ink,623,851)
+  }else if(t<9||t>=50){
+    const end=t>=50,base=end?50:5
+    fill(ink)
+    const p=out(t,base+.06,base+.83)
+    mark(404-74*(1-p),414,288,lime,ink,p)
+    text('Slotkind',593,503-43*(1-p),250,paper,1138,858)
+    step(base+.54,end?'A working idea for office hours.':'Office hours, planned together.',277,708,83,paper,1462)
+    sub(end?'Round 1 prototype · OpenAI Codex and Motion Studio':'JustCodeIt Hackathon · Round 1 prototype',279,878,38,lemon,1430)
+  }else if(t<14){
+    fill(ink)
+    title('Can six people fit?','Try removing one available time.',true)
+    const cam=panel('home',[46,246,1492,625],960,607,1640+75*ease(t,9,14))
+    tour(cam,[1025,605],[604,808],11.25,13.43)
+    pace(9,14,true)
+  }else if(t<19){
+    fill(ink)
+    side('AVAILABILITY',['One time.','One person','waiting.'],['#106 can no longer make','the 2:15 session.'],true)
+    if(t<15.21){
+      panel('waiting',[62,289,876,577],1350,540,852+40*ease(t,14,15.21))
+    }else{
+      const cam=panel('ask',[947,653,585,204],1356,533,881+37*ease(t,15.21,18.95))
+      tour(cam,[1321,709],[1063,815],16.79,18.49)
+    }
+    pace(14,19,true)
+  }else if(t<24){
+    side('REVIEW',['Ask before','changing','a time.'],['Only update the plan','after confirmation.'])
+    const cam=panel('review',[478,306,628,380],1343,539,898+49*ease(t,19,23.8))
+    tour(cam,[895,429],[621,615],21.65,23.54)
+    pace(19,24)
+  }else if(t<28){
+    fill(ink)
+    title('Six seats, four sessions.','One question still gets a private slot.',true)
+    const cam=panel('fit',[46,246,1492,625],960,607,1646+60*ease(t,24,28))
+    tour(cam,[1136,671],[880,493],25.96,27.59)
+    pace(24,28,true)
+  }else if(t<34){
+    fill(ink)
+    side('PRIVATE SESSION',['A slot of','their own.'],['#102 and #105 share a topic.','They meet separately.'],true)
+    const cam=panel('private',[478,200,628,593],1378,522,769+46*ease(t,28,34))
+    if(t<31.66){
+      const q=ease(t,28.98,30.4)
+      pointer(...cam(mix(736,569,q),mix(390,655,q)),t,37,ink)
+    }
+    else tour(cam,[569,655],[1042,266],31.66,33.57)
+    pace(28,34,true)
+  }else if(t<35.64){
+    title('Try one more request.')
+    const cam=panel('fit',[50,88,1484,179],960,544,1630+85*ease(t,34,35.64))
+    tour(cam,[894,163],[1346,174],34.23,35.43)
+  }else if(t<39){
+    side('NEW REQUEST',['A seventh','student.'],['Same topic, same time.','One seat left at 2:00.'])
+    const cam=panel('extra',[478,199,628,594],1377,537,768+29*ease(t,35.64,39))
+    tour(cam,[853,431],[605,721],37.04,38.54)
+    pace(34,39)
+  }else if(t<41.57){
+    fill(ink)
+    title('Three people, one topic.','The other sessions keep their times.',true)
+    panel('seven',[943,264,594,579],960,608,680+38*ease(t,39,41.54))
+    pace(39,44,true)
+  }else if(t<44){
+    fill(ink)
+    title('All seven fit.',null,true)
+    const cam=panel('saveplan',[51,869,1482,122],960,563,1640+78*ease(t,41.57,44))
+    tour(cam,[651,917],[205,932],42,43.56)
+    pace(39,44,true)
+  }else if(t<50){
+    fill(ink)
+    const show=t>=46.67
+    side('TEXT DOWNLOAD',['Choose','what to','share.'],show?['Private topics always stay','off the download.']:['The preview starts with','request numbers only.'],true)
+    const cam=panel(show?'included':'export',[478,183,628,626],1377,529,772+30*ease(t,44,50))
+    if(!show)tour(cam,[824,455],[534,606],44.89,46.67)
+    else tour(cam,[534,606],[628,736],47.81,49.49)
+    pace(44,50,true)
+  }
+  for(const cut of cuts)close(cut)
+ }})
+</script>
+</html>
