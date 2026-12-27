@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Relay Desk · The volunteer inbox</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script>
+makeStage({
+ duration:45,poster:12.8,
+ names:['inbox','proof','assigned','hold','choice','handoff','export'],
+ hits:[
+  [.42,'origin','thud'],[1.87,'road','swoosh',{gain:-7}],[3.32,'destination','pop'],
+  [4.8,'shift','whoosh'],...[5.09,5.34,5.59,5.84,6.09].map((t,i)=>[t,'note'+i,'rustle',{gain:-6,pan:.25}]),
+  [8.43,'selection','tick'],[9.49,'enter','whoomp'],[10.36,'brand','thud'],[11.83,'inbox','swoosh'],
+  [14.77,'close','zip'],[16.56,'cue','tick'],[17.11,'cue-2','tick'],[17.66,'cue-3','tick'],
+  [19.17,'team','thud'],[21.34,'evidence','click'],[23.7,'close-details','click'],[24.88,'confirm','click'],
+  [25.97,'manual','whoosh'],[28.43,'hold','thud'],[31.43,'person','swoosh'],
+  [33.62,'selection2','click'],[34.81,'assign','click'],[35.39,'feedback','zip'],
+  [38.34,'download','click'],[40.75,'return','whoomp'],[41.54,'route','pop']
+ ],
+ draw(t,A){
+   const {ctx:c,seg,ease,out,mix,pad,box,disc,path,line,type,reveal,pointer,shot,halo,wipe}=A
+   const ink='#082f20',green='#11462c',paper='#faf7ec',orange='#ff6327',pale='#a0c696'
+   const mono=(s,x,y,fg=paper,align='left',size=26)=>type(s,x,y,size,fg,'Consolas, monospace',align,'600',1690,3)
+   const sub=(s,y)=>type(s,960,y,43,paper,'Segoe UI','center','500',1640)
+   function network(col,offset=0){
+     c.save();c.globalAlpha*=.23;c.translate(800+offset,540);c.rotate(-.17)
+     for(let i=-10;i<12;i++)line(i*165,-1000,i*165,1000,col,i%4?1:3)
+     for(let j=-9;j<10;j++)line(-1600,j*118,1600,j*118,col,j%4?1:3)
+     for(let i=-8;i<10;i+=2)for(let j=-7;j<7;j+=2)disc(i*165,j*118,4,col)
+     c.restore()
+   }
+   function bg(){
+     let g=c.createRadialGradient(1190,410,15,1150,420,1070)
+     g.addColorStop(0,'#195b3d');g.addColorStop(1,'#042217')
+     box(0,0,1920,1080,g)
+     c.save();c.globalAlpha=.24;network('#87b892',t*6);c.restore()
+   }
+   function stop(x,y,u){
+     c.save();c.translate(x,y);c.scale(u,u);disc(0,0,33,orange);disc(0,0,19,paper);disc(0,0,9,ink);c.restore()
+   }
+   function route(x,y,z,p){
+     c.save();c.translate(x,y);c.scale(z,z)
+     const svg='M0 110 C0 50 33 10 100 10 H232 C306 10 318 -22 318 -90'
+     c.setLineDash([424*p,880]);path(svg,orange,21);c.setLineDash([])
+     stop(0,110,out(p,0,.12));stop(318,-90,out(p,.81,1));c.restore()
+   }
+   function card(name,from,x,y,w,pos=0,shadow=true){
+     const h=w*from[3]/from[2],yy=y+pos
+     if(shadow)halo(x,yy,w,h,20)
+     return shot(name,from,[x,yy,w,h],20)
+   }
+   function movingCursor(m,x,y,fromX,fromY,begin,tap,end){
+     if(t<begin||t>end)return
+     const u=ease(t,begin,tap-.085);c.save();c.globalAlpha=out(t,begin,begin+.13)*(1-ease(t,end-.16,end))
+     pointer(...m(mix(fromX,x,u),mix(fromY,y,u)-Math.sin(u*Math.PI)*37),t,tap)
+     c.restore()
+   }
+   if(t<4.8){
+     box(0,0,1920,1080,paper);network('#89a086',13*t)
+     c.save();c.translate(940,484);c.scale(1.05-.012*t,1.05-.012*t)
+     const way='M-659 158 H-344 Q-273 158 -273 91 V-76 Q-273 -141 -208 -141 H156 Q235 -141 235 -67 V90 Q235 158 298 158 H663'
+     path(way,'#ebe5d2',75);path(way,'#fffdf6',63)
+     const pct=ease(t,.61,3.36)
+     c.setLineDash([1920*pct,3000]);path(way,orange,15);c.setLineDash([])
+     stop(-659,158,out(t,.17,.58));stop(663,158,out(t,3.09,3.48))
+     for(let k=0;k<2;k++){
+       let f=out(t,k?2.91:.15,k?3.51:.79)
+       c.save();c.translate(k?663:-659,57+90*(1-f));c.scale(f,f)
+       if(k){
+         path('M-112 5H112M-96 5V-122H96V5M-128 -122L0 -209L128 -122ZM-25 5V-62H25V5M-68 -85V-45M68 -85V-45M0 -209V-260',ink,11,paper)
+         path('M3 -260L77 -240L3 -220Z',orange,4,orange)
+       }else {
+         path('M-86 5V-120H86V5ZM-113 -120L0 -215L113 -120M-25 5V-61H25V5',ink,12,paper)
+         box(-19,-151,38,38,orange,4)
+       }
+       c.restore()
+     }
+     c.restore()
+     mono('THURSDAY     /     07.40',960,159,green,'center')
+     reveal(t,.25,'The car is in the shop.',960,892,109,ink,'Georgia','center','400')
+   }else if(t<9.49){
+     bg();mono('COMMUNITY DESK    /    05 WAITING',128,164,pale)
+     reveal(t,4.92,'Who should',129,436,114,paper,'Georgia','left','400',775)
+     reveal(t,5.12,'see this?',129,569,116,paper,'Georgia','left','italic',775)
+     route(156,764,.9,out(t,6.25,8.43))
+     const rows=['Ride to class','Weekend groceries','Fix a window','Reading partner','A little help']
+     rows.forEach((s,i)=>{
+       let u=out(t,4.93+.25*i,5.73+.25*i)
+       const y=173+i*152+(1-u)*132
+       const x=966+(1-u)*1010-Math.max(0,t-6)*4
+       halo(x,y,804,132,16);box(x,y,804,132,i===0&&t>8.4?'#ffd2b5':paper,16)
+       mono('0'+(i+1),x+44,y+80,green)
+       type(s,x+143,y+86,50,ink)
+       if(!i){disc(x+737,y+65,17,orange);disc(x+737,y+65,8,paper)}
+     })
+   }else if(t<11.83 || t>=40.75){
+     const end=t>40,dt=t-(end?40.75:9.49)
+     bg();c.save();c.translate(960,528);c.scale(1+dt*.009,1+dt*.009);c.translate(-960,-528)
+     route(325,511,.66,out(dt,0,.87))
+     reveal(dt,.12,'Relay Desk',646,575,179,paper,'Georgia','left','bold',988)
+     c.restore()
+     mono(end?'A DECISION FOR THE COORDINATOR':'LOCAL MACHINE LEARNING',960,758,pale,'center',29)
+     if(end)type('Built with Codex   /   Motion Studio   /   AI narration',960,964,24,'#b7d2bf','Segoe UI','center')
+   }else if(t<14.77){
+     bg()
+     const w=1400+51*ease(t,11.88,14.94)
+     card('inbox',[0,0,1584,957],960-w/2,85,w,165*(1-out(t,11.69,12.47)))
+   }else if(t<21.34){
+     bg()
+     const move=ease(t,17.82,19.24)
+     mono('01   /   RECOGNIZE THE REQUEST',142,127,pale)
+     const w=1616+46*seg(t,14.77,21.34)
+     const map=card('inbox',[604,271+214*move,930,382-59*move],960-w/2,194+73*move,w,52*(1-out(t,14.77,15.36)))
+     if(t<18){
+       for(const [x,y,len,when] of [[1068,422,75,16.42],[1183,422,121,16.97],[929,476,58,17.52]]){
+         const u=out(t,when,when+.35)
+         if(u>0)line(...map(x,y),...map(x+len*u,y),orange,6)
+       }
+     }
+     sub(t<18.62?'Three words point to one team.':'The score compares five teams.',1001)
+     movingCursor(map,744,765,1368,578,20.31,21.34,21.34)
+   }else if(t<23.7){
+     bg();mono('02   /   CHECK THE EVIDENCE',142,127,pale)
+     const w=1528+29*(t-21.34)
+     const map=card('proof',[608,607,917,372],960-w/2,190,w)
+     sub('A high score can still be wrong.',985)
+     movingCursor(map,744,765,744,765,21.25,21.34,21.78)
+     movingCursor(map,744,765,1352,953,23.06,23.7,23.7)
+   }else if(t<25.97){
+     bg();mono('02   /   REVIEW THE ASSIGNMENT',142,127,pale)
+     const map=card(t<24.88?'inbox':'assigned',[608,t<24.88?485:548,917,t<24.88?439:430],175,171,1570)
+     movingCursor(map,1338,870,776,756,23.72,24.88,25.68)
+   }else if(t<31.43){
+     bg();mono('03   /   A MESSAGE WITHOUT A MATCH',142,127,pale)
+     const w=1420+94*ease(t,26,31.43)
+     card('hold',[606,277,924,432],960-w/2,204,w,45*(1-out(t,25.97,26.59)))
+     reveal(t,28.2,'No automatic assignment.',960,987,66,paper,'Georgia','center','italic')
+   }else if(t<35.39){
+     bg();mono('04   /   ASK FOR CONTEXT',142,127,pale)
+     const map=card(t<33.62?'hold':'choice',[606,435,922,460],213,158,1494)
+     sub('After a follow-up, choose the right team.',1002)
+     movingCursor(map,1125,841,712,532,32,33.62,33.94)
+     movingCursor(map,1344,845,1125,841,33.94,34.81,35.28)
+   }else{
+     bg()
+     const w=1432-55*ease(t,35.39,40.75)
+     const map=card(t<38.34?'handoff':'export',[0,0,1584,957],960-w/2,99,w)
+     movingCursor(map,1444,39,927,530,36.93,38.34,39.34)
+     const u=out(t,38.38,38.87)
+     if(u){
+       c.save();c.globalAlpha=u;box(485,907+50*(1-u),950,104,orange,14)
+       type('relay-handoff.csv',960,975+50*(1-u),45,ink,'Consolas','center','bold');c.restore()
+     }
+   }
+   for(const at of [4.8,9.49,11.83,14.77,25.97,31.43,35.39,40.75])wipe(t,at,orange,paper)
+ }
+})
+</script></html>
