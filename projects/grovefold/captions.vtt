@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.850
+Two trees on the same block. What are the odds they share a genus?
+
+00:00:05.550 --> 00:00:10.300
+Grovefold tested that question across San Francisco’s street tree inventory.
+
+00:00:10.950 --> 00:00:16.800
+Pick a square. We draw five trees, then check our estimate against every record inside.
+
+00:00:17.450 --> 00:00:23.250
+The orange squares are where the estimates miss by ten percentage points or more, on average.
+
+00:00:23.950 --> 00:00:29.600
+Counting matches in the sample alone puts the average error just over nine points.
+
+00:00:30.250 --> 00:00:36.550
+A model that knows where each square sits brings that down to about five. We tested it on entire areas held back from training.
+
+00:00:37.550 --> 00:00:43.550
+Sample fifteen trees instead, and the error drops to just over three points.
+
+00:00:44.350 --> 00:00:51.850
+These are simulated visits. They show where to double-check an estimate before trusting a short survey.
