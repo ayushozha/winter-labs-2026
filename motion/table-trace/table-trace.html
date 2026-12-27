@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Table Trace · Movers and renames</title>
+<style>body,html{margin:0;background:#0c1127;overflow:hidden}canvas{width:min(100vw,177.77778vh);height:auto;margin:auto;display:block}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script><script src="assets/story.js"></script>
+<script>
+for(const [family,file,weight] of [['Inter','inter-latin-wght-normal','100 900'],['Plex','ibm-plex-mono-latin-500-normal','500']]){
+  const f=new FontFace(family,'url(assets/'+file+'.woff2)',{weight})
+  document.fonts.add(f);f.load()
+}
+const {shots,manifest}=Demo
+const blue='#3048fe',night='#0c1127',white='#f2f5ff',mint='#68e7bd',amber='#ffb340',violet='#9888ff'
+const hits=[
+ [.31,'trace','whoosh',{gain:-6}],[1.14,'match','tick',{gain:-2}],[1.43,'map','pop',{gain:-3}],
+ [3.04,'open','swoosh',{gain:-5}],[5.19,'select','tick',{gain:-3}],[7.08,'inspect','click',{gain:-2}],
+ [10.33,'duplicate','whoosh',{gain:-5}],[12.36,'name','tick',{gain:-2}],[13.12,'fix','pop',{gain:-3}],
+ [15.65,'record','whoosh',{gain:-5}],[17.01,'error','tick',{gain:-2}],[18.31,'stock','pop',{gain:-3}],
+ [20.44,'return','whoosh',{gain:-5}],[21.62,'json','click',{gain:-2}],[23.01,'column','tick',{gain:-3}],
+ [24.96,'export','click',{gain:-2}],[25.65,'flow','swoosh',{gain:-5}],[27.04,'map complete','shimmer',{gain:-8}]]
+function back(A,t){
+  const {box,line}=A
+  box(0,0,1920,1080,night)
+  const dx=14*Math.sin(t*.42)
+  for(let i=-1;i<24;i++)line(88*i+dx,0,88*i+dx,1080,'#26305755',1)
+  for(let i=0;i<14;i++)line(0,88*i,1920,88*i,'#26305755',1)
+}
+function cubic(a,b,c,d,k){
+  const j=1-k
+  return j*j*j*a+3*j*j*k*b+3*j*k*k*c+k*k*k*d
+}
+function lead(t,A,start,finish){
+  const {ctx:g,type,disc,line,out,seg}=A
+  const y=finish?234:253
+  type('Table Trace',960,y,161,white,'Inter','center','820',1550,-9)
+  type(finish?'The same MoonBit engine in your browser and CLI.':'Compare CSV schemas before you import.',960,y+91,49,'#b8c8fb','Inter','center','470',1610,-1.5)
+  for(const [i,from] of manifest.source.headers.entries()){
+    if(i===4)break
+    const col=manifest.columns.find(c=>c.origin===i+1)
+    const to=manifest.target.headers[col.position-1]
+    const oldY=512+i*112,newY=512+(col.position-1)*112
+    const color=col.kind==='rename'?amber:col.moved?'#58a3ff':violet
+    const at=start+.16+i*.16,step=out(t,at,at+1.4)
+    type(from,559,oldY+16,48,white,'Plex','right','500',410)
+    type(to,1360,newY+16,48,white,'Plex','left','500',405)
+    line(607,oldY,641,oldY,color,5)
+    disc(607,oldY,12,color)
+    g.beginPath()
+    for(let m=0;m<=46;m++){
+      const p=step*m/46
+      g.lineTo(cubic(641,942,981,1308,p),cubic(oldY,oldY,newY,newY,p))
+    }
+    g.strokeStyle=color;g.lineWidth=6;g.stroke()
+    const p=step*(.5+.5*Math.sin((t-start)*2.6-i))
+    const sparkX=cubic(641,942,981,1308,p),sparkY=cubic(oldY,oldY,newY,newY,p)
+    disc(sparkX,sparkY,20,color+'37');disc(sparkX,sparkY,7,'white')
+    disc(1308,newY,8+step*5,step>.98?color:'#465071')
+  }
+}
+function card(A,n,src,x,y,w){
+  const h=w*src[3]/src[2]
+  A.halo(x,y,w,h,18,'#03071454')
+  return A.shot(n,src,[x,y,w,h],18)
+}
+function wide(A,n,t,at,d){
+  const k=A.ease(t,at,at+d),w=1435+82*k
+  return card(A,n,[0,0,1584,992],960-w*.5,540-w*496/1584,w)
+}
+function pointer(A,t,map,n,id,when){
+  if(t<when-.78||t>when+.32)return
+  const {x,y,width:w,height:h}=shots[n][id]
+  const [u,v]=map(x+w*.66,y+h*.58)
+  const k=1-A.ease(t,when-.78,when-.06)
+  A.ctx.save();A.ctx.globalAlpha=A.out(t,when-.78,when-.46)*(1-A.ease(t,when+.09,when+.32))
+  A.pointer(u-k*82,v+k*71,t,when,night);A.ctx.restore()
+}
+function caption(A,t,at,title,desc,accent=mint){
+  const k=A.out(t,at,at+.45)
+  A.ctx.save();A.ctx.globalAlpha=k
+  A.type(title,960,153+18*(1-k),82,white,'Inter','center','755',1650,-3.6)
+  A.type(desc,960,227+18*(1-k),42,accent,'Inter','center','530',1650,-.75)
+  A.ctx.restore()
+}
+function trace(A,t,at,x,y,width){
+  const p=A.out(t,at,at+.52)
+  A.line(x,y,x+width*p,y,blue,5)
+}
+function transition(A,t,at){
+  const u=A.ease(t,at-.29,at+.29)
+  if(!u||u===1)return
+  const x=-2390+u*4600
+  A.box(x,0,2210,1080,blue);A.box(x+2210,0,72,1080,mint)
+  for(let i=0;i<4;i++)A.line(x+110,i*188+238,x+2100,i*188+238,'#ffffff20',5)
+}
+makeStage({duration:29,poster:2.1,names:Object.keys(shots),hits,draw(t,A){
+  const {type,out,ease,disc,box}=A
+  back(A,t)
+  if(t<3.04||t>=25.65){
+    lead(t,A,t<3.04?0:25.65,t>=25.65)
+  }else if(t<7.08){
+    const p=wide(A,t<5.19?'start':'track',t,3.04,3.68)
+    if(t>5.19){
+      const {x,y,width,height}=shots.track.lines
+      const u=ease(t,5.24,6.68)
+      const [a,b]=p(x+width*cubic(0,.458,.542,1,u),y+height*cubic(.3,.3,.5,.5,u))
+      disc(a,b,17,'#ff9b193d');disc(a,b,8,'#ef8614')
+    }
+    pointer(A,t,p,'track','from',7.08)
+  }else if(t<10.33){
+    caption(A,t,7.05,'Moved and renamed.','The spelling changed. Confirm the meaning.',amber)
+    const w=1045+45*ease(t,7.12,10.28)
+    const p=card(A,'inspect',[522,315,540,362],960-w*.5,280,w)
+    pointer(A,t,p,'inspect','close',10.13)
+  }else if(t<15.65){
+    const fixed=t>=13.12,n=fixed?'fixed':'conflict'
+    caption(A,t,fixed?13.04:10.26,fixed?'Give each field a distinct name.':'Two candidates. One target.',
+      fixed?'The remaining account field now has a unique match.':'The map leaves this link open for review.',fixed?mint:amber)
+    const w=1642+26*ease(t,10.35,15.65)
+    card(A,n,[33,449,1518,517],960-w/2,334,w)
+  }else if(t<20.44){
+    const fixed=t>=18.31,n=fixed?'repaired':'invalid'
+    caption(A,t,fixed?18.24:15.58,fixed?'Add the missing quantity.':'One row is short.',
+      fixed?'All three columns now line up.':'Record 3 has two fields instead of three.',fixed?mint:amber)
+    if(fixed)card(A,n,[45,191,1494,657],190,296,1540)
+    else{
+      const p=card(A,n,[40,185,762,439],380,304,1160)
+      const [x,y]=p(130,374)
+      trace(A,t,17.01,x,y,125)
+    }
+  }else if(t<25.65){
+    const n=t<21.62?'start':'json'
+    const p=wide(A,n,t,20.44,4.95)
+    pointer(A,t,p,'start','json',21.62)
+    if(t>22.04){
+      const [x,y]=p(700,659)
+      const k=out(t,22.06,22.58)
+      A.ctx.save();A.ctx.globalAlpha=k
+      box(x,y,674,182,'#142356',16)
+      type('Export the mapping.',x+39,y+75,50,white,'Inter','left','740',595,-2)
+      type('The JSON leaves out cell values.',x+39,y+133,35,mint,'Inter','left','540',592,-1)
+      A.ctx.restore()
+    }
+    pointer(A,t,p,'json','export',24.96)
+  }
+  for(const at of [3.04,7.08,10.33,15.65,20.44,25.65])transition(A,t,at)
+}})
+</script>
+</html>
