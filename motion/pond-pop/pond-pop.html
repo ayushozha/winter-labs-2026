@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Pond Pop! · A rally at the lily pond</title>
+<style>body,html{margin:0;background:#003632;overflow:hidden}canvas{width:min(100vw,177.77778vh);height:auto;margin:auto;display:block}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script src="assets/pinball.js"></script><script src="assets/cabinet.js"></script>
+<script>
+const face=new FontFace('Party','url(assets/alfa-slab-one-latin-400-normal.woff2)')
+document.fonts.add(face);face.load()
+const {fresh,dt,step,launch}=Pinball
+const opening=1.85,states=[],sim=fresh(),until=[-1,-1]
+const snap=s=>({...s,orb:{...s.orb},angles:[...s.angles],cooldown:[...s.cooldown],hits:[]})
+const ready=snap(sim)
+launch(sim);states.push(snap(sim))
+for(let i=0;i<240*24&&sim.mode==='play';i++){
+  const {x,y,vy}=sim.orb
+  if(y>533&&vy>180){
+    const which=x<320?0:1
+    if(until[which]<i-.25/dt)until[which]=i+.126/dt
+  }
+  step(sim,[i<until[0],i<until[1]])
+  states.push(snap(sim))
+}
+const hits=[[.17,'pool','shimmer',{gain:-9}]]
+const tones={launch:'whoosh',bat:'click',sling:'tick',pad:'pop',party:'pop',drain:'thud'}
+for(const [i,hit] of sim.hits.entries()){
+  const at=hit.t+opening
+  if(at>25.53)break
+  const bonus=hit.name==='party'
+  if(hit.name==='pad'&&sim.hits[i+1]?.name==='party')continue
+  const gap=at-hits.at(-1)[0]
+  if(gap<.41){
+    if(!bonus&&hit.name!=='drain')continue
+    if(gap<.24)hits.pop()
+  }
+  hits.push([at,hit.name+' '+i,tones[hit.name],{gain:bonus?-1:hit.name==='pad'?-5:-3}])
+}
+let cache
+const cream='#fff1c0',gold='#ffdb22',ink='#002720',teal='#00ddbc'
+function readout(t,A,state){
+  const {ctx:g,images:im,box,line,type}=A
+  const {score,left,mode,angles,sets,bonus,tick}=state
+  const text=(v,x,y,size,color=cream,max=570)=>{
+    type(v,x+2,y+5,size,'#001413','Party','center','400',max)
+    type(v,x,y,size,color,'Party','center','400',max)
+  }
+  for(const [i,x] of [351,649].entries()){
+    text(i?'BALLS':'SCORE',x,756,38)
+    line(x-90,773,x+90,773,teal,3)
+  }
+  text(String(score).padStart(4,'0'),351,847,73,'#fff',278)
+  for(let j=0;j<left;j++)Cabinet.decal(g,im,'ball',649+(j-(left-1)/2)*70,822,62)
+  if(mode==='play'){
+    for(const i of [0,1]){
+      const down=angles[i]<.1
+      const x=224+i*552,y=947+(down?9:0)
+      box(x-54,y-42,108,96,ink,41)
+      box(x-52,y-48,104,94,'#e55c00',41)
+      box(x-52,y-51,104,88,down?'#ff328b':'#ff9b1c',41)
+      type(i?'D':'A',x,y+9,50,down?'#fff':ink,'Party','center')
+    }
+    const party=tick*dt-bonus<1.26
+    text(party?'PARTY! +500':'LIGHT ALL THREE',500,957,party?49:39,party?gold:cream,418)
+    text(sets+' PARTY '+(sets===1?'BONUS':'BONUSES'),500,1029,28,party?'#fff':teal)
+  }else{
+    const y=883+(Math.abs(t-opening)<.06?8:0)
+    box(222,y-6,556,133,ink,76)
+    box(226,y-3,548,119,'#ed7100',72)
+    const grad=g.createLinearGradient(0,y,0,y+112)
+    grad.addColorStop(0,'#fff8bd');grad.addColorStop(.11,'#ffeb56');grad.addColorStop(1,'#ffbd00')
+    box(228,y,544,106,grad,66)
+    type(mode==='ready'?'LAUNCH':'NEXT BALL',500,y+76,66,ink,'Party','center','400',470)
+    text(mode==='ready'?'A / D  ·  FLIPPERS':sets+' PARTY '+(sets===1?'BONUS':'BONUSES'),500,1041,30)
+  }
+}
+makeStage({duration:26,poster:1.16,names:['frog','parts','pool'],hits,draw(t,A){
+  const {ctx:g,images:im,ease,out,pointer}=A
+  if(!cache){
+    cache=document.createElement('canvas');cache.width=1280;cache.height=1690
+    const ink=cache.getContext('2d')
+    ink.setTransform(2,0,0,2,0,10);Cabinet.base(ink,im)
+  }
+  const state=t<opening?ready:states[Math.min(Math.floor((t-opening)/dt),states.length-1)]
+  const z=1+.015*(1-out(t,0,1.85))+.045*ease(t,2,7)-.041*ease(t,9,12)+.048*ease(t,13,17)-.052*ease(t,20,24)
+  g.save();g.translate(1120,700);g.scale(z,z);g.translate(-1120,-700)
+  Cabinet.scene(g,im,1920,1080,t,state,cache)
+  readout(t,A,state)
+  if(t>1.14&&t<2.19){
+    const k=ease(t,1.15,1.71)
+    g.save();g.globalAlpha=1-ease(t,1.9,2.19)
+    pointer(843-166*k,1115-182*k,t,opening,ink);g.restore()
+  }
+  g.restore()
+}})
+</script>
+</html>
