@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chimeglass · A knock you can see</title>
+<style>body,html{margin:0;background:#0e1d10;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script>
+<script src="camera.js"></script>
+<script src="assets/measures.js"></script>
+<script>
+const font=new FontFace('Glass','url(assets/inter-latin-wght-normal.woff2)',{weight:'100 900'})
+document.fonts.add(font);font.load()
+const coal='#0e1d10',cream='#f5f4ee',ink='#171815',orange='#fb532e',melon='#ffcaae',lime='#d6d9a2'
+const {curves,spectrum,rhythm,ranking}=MEASURES
+const cuts=[6,12,21,29,36,45,52,61,70,81,91,100,111,117,123]
+const hits=cuts.map((v,i)=>[v,'aperture-'+i,'swoosh',{gain:-10}])
+for(const [time,name,sound] of [
+ [2.86,'resonance','shimmer'],[7.62,'brand','pop'],[10.2,'mark','tick'],
+ [15.46,'knock'],[18.36,'timer'],[23.48,'help'],[28.42,'check'],[32.3,'abstain','blip'],
+ [35.48,'teach'],[38.52,'name','type-key'],[42.18,'practice'],[47.22,'profile','pop'],[49.1,'save'],
+ [55.42,'bands','tick'],[58.35,'rhythm','tick'],[64.61,'level','tick'],[68.5,'offset','tick'],
+ [72.51,'compare','blip'],[75.2,'rank','tick'],[78,'gap','tick'],
+ [82.66,'guide'],[85.08,'try-again'],[87.15,'match','pop'],[93.14,'listen'],[96.8,'permission','tick'],
+ [99.45,'accept'],[103,'tone','blip'],[106.7,'possible','tick'],[110.52,'stop'],[113.65,'off','tick'],
+ [119.44,'limit','tick'],[121.68,'quiet','tick'],[126.46,'release','pop']
+])hits.push([time,name,sound||'click',{gain:-2}])
+makeStage({duration:128,poster:9.75,hits:hits.sort((a,b)=>a[0]-b[0]),
+names:['home','knock','timer','guide','unknown','teach','named','example','learned','recheck','match','consent','listening','live','stopped'],
+draw(t,A){
+  const {ctx,type,reveal,mix,ease,out,seg,shot,line,box,disc,pointer}=A
+  const bg=c=>box(0,0,1920,1080,c)
+  const title=(s,x,y,size,color=ink,w=1690,align='left',weight=807)=>type(s,x,y,size,color,'Glass',align,weight,w,-size*.047)
+  const copy=(s,x,y,size=41,color=ink,w=1650,align='left')=>type(s,x,y,size,color,'Glass',align,550,w,-size*.025)
+  const label=(s,x,y,c=coal,w=650)=>type(s,x,y,26,c,'Glass','left',715,w,2)
+  const enter=(time,s,x,y,size,color=ink,w=1550)=>reveal(t,time,s,x,y,size,color,'Glass','left',790,w)
+  const scale=(name,src,x,y,w,r=19)=>{
+    const h=w*src[3]/src[2]
+    return shot(name,src,[x-w/2,y-h/2,w,h],r)
+  }
+  function tour(cam,from,to,start,click){
+    const q=ease(t,start,click-.11)
+    const xy=cam(mix(from[0],to[0],q),mix(from[1],to[1],q))
+    pointer(...xy,t,click)
+  }
+  function logo(x,y,sz,ts=0){
+    const k=sz/64
+    for(let i=-2;i<=2;i++){
+      const dy=(16-6.5*Math.abs(i))*k*(.89+.11*Math.cos((t-ts)*4-i))
+      line(x+13.5*i*k,y-dy,x+13.5*i*k,y+dy,orange,8.6*k)
+    }
+  }
+  function bars(values,x,y,w,h,col,progress=1,guide=false,level=1){
+    const step=w/values.length
+    if(guide){
+      for(let i=0;i<=4;i++)line(x+w*i/4,y-h-28,x+w*i/4,y+h+28,'#afbdab70',1.5)
+      for(let i=-1;i<2;i++)line(x-14,y+h*.85*i,x+w+14,y+h*.85*i,'#afbdab66',1.5)
+    }
+    for(let i=0;i<values.length;i++){
+      const a=values[i]*h*level
+      const px=x+(i+.5)*step
+      line(px,y-a-.1,px,y+a+.1,i/values.length<=progress?col:'#748474',step*.67)
+    }
+    if(progress>0&&progress<1)line(x+w*progress,y-h-25,x+w*progress,y+h+25,cream,3)
+  }
+  function heading(s,sub,light=true){
+    const c=light?cream:ink
+    title(s,114,138,80,c,1430)
+    if(sub)copy(sub,118,202,36,c)
+    logo(1720,113,104)
+  }
+  function panel(tag,words,desc,color=cream){
+    label(tag,121,320,color===cream?melon:'#924120')
+    words.forEach((s,i)=>title(s,114,455+121*i,116,color,762))
+    desc.forEach((s,i)=>copy(s,120,777+54*i,41,color,762))
+  }
+  function needle(start,end,c=orange){
+    const p=seg(t,start,end)
+    line(119,982,1800,982,'#89917f',2)
+    line(119,982,119+1681*p,982,c,5)
+  }
+  function aperture(cut){
+    if(Math.abs(t-cut)>.43)return
+    const n=27,step=1920/n
+    for(let i=0;i<n;i++){
+      const delay=Math.cos(i*.48)*.076
+      const q=ease(t,cut-.36+delay,cut-.086+delay)-ease(t,cut+.086+delay,cut+.36+delay)
+      if(q<=0)continue
+      const center=(i+.5)*step
+      const color=cut===52||cut===123?lime:orange
+      line(center,540-551*q,center,540+551*q,color,(step+2)*Math.min(1,q*2.6))
+      // A measured knock travels through the shutter as the outgoing scene closes.
+      // Keep a visible shape even at the instant every lamella meets.
+      const strike=curves.Knock[Math.round(Math.abs(i-13)*3.55)]
+      const intensity=seg(q,.45,.99)
+      const extent=(14+165*strike+70*Math.exp(-.33*(i-13-(t-cut)*23)**2))*intensity
+      if(intensity>0)line(center,540-extent,center,540+extent,coal,35*intensity)
+    }
+  }
+  ctx.lineCap='round'
+  bg(coal)
+  if(t<6){
+    const door=t>=2.88,p=door?seg(t,3.08,5.08):seg(t,.36,2.36)
+    logo(191,140,150)
+    label('CHIMEGLASS',327,150,cream)
+    title(door?'A doorbell, too.':'A knock you can see.',111,404,141,cream)
+    bars(curves[door?'Doorbell':'Knock'],128,690,1662,165+10*Math.sin(t*1.9),orange,p,true)
+    copy('Everyday sounds can be easy to miss.',120,970,46,cream)
+  }else if(t<12 || t>=123){
+    const end=t>=123,base=end?123:6
+    bg(cream)
+    const rise=out(t,base,base+.77)
+    const y=461+45*(1-rise)-9*ease(t,base+1,base+5)
+    logo(305,y-67,295,base)
+    title('Chimeglass',520,y,231,ink,1265,'left',860)
+    enter(base+.42,end?'Teach it a familiar sound.':'Visual cues for everyday sounds.',170,639,80,coal,1550)
+    const values=end?curves.Washer:curves.Doorbell
+    bars(values,181,831,1558,67,orange,seg(t,base+.2,base+3.15))
+    copy(end?'Built with OpenAI Codex and Motion Studio.':'A local sound classifier for your browser.',172,980,36,coal)
+  }else if(t<21){
+    const scene=t<15.46?'home':t<18.36?'knock':'timer'
+    heading('Three sounds to start.')
+    const cam=scale(scene,[58,77,1468,880],960,603,1350+62*ease(t,12,21),22)
+    if(t<15.46)tour(cam,[1032,561],[1361,821],13.42,15.46)
+    else if(t<18.36)tour(cam,[1361,821],[1361,904],16.54,18.36)
+    else pointer(...cam(1361,904),t,18.36)
+  }else if(t<23.48){
+    heading('No microphone needed.','Open How it works.')
+    const cam=scale('timer',[45,0,1494,618],960,611,1630+66*ease(t,21,23.5))
+    tour(cam,[1039,476],[1384,35],21.78,23.48)
+  }else if(t<29){
+    panel('PRACTICE MODE',['A sound it','has never','heard.'],['Try a synthetic washer chime.','The microphone stays off.'])
+    const cam=scale('guide',[477,172,630,649],1390,532,753+30*ease(t,23.48,29))
+    tour(cam,[917,378],[811,741],26.1,28.42)
+    needle(21,29)
+  }else if(t<36){
+    heading('No clear match.','A new chime should stay unnamed.')
+    const cam=scale('unknown',[41,187,1505,557],960,610,1640+66*ease(t,29,35.55))
+    tour(cam,[1005,466],[1350,699],33.61,35.48)
+    needle(29,36)
+  }else if(t<45){
+    const ready=t>=42.18
+    const from=ready?[485,149,614,694]:[480,229,624,534]
+    const cam=scale(ready?'example':t<38.52?'teach':'named',from,1382,525,(ready?736:800)+22*ease(t,36,45))
+    panel('ONE EXAMPLE',ready?['Two seconds.','One label.']:['Give it','a name.'],ready?['The shape comes from','the actual practice clip.']:['Choose a file, record a sound,','or use the practice chime.'])
+    if(t<38.52)tour(cam,[964,622],[672,402],36.47,38.52)
+    else if(!ready)tour(cam,[672,402],[812,591],39.92,42.18)
+    needle(36,45)
+  }else if(t<49.1){
+    bg(cream)
+    panel('LOCAL MEMORY',['Keep the','signature.'],['Chimeglass discards the audio','after measuring its shape.'],ink)
+    const cam=scale('example',[496,161,592,671],1382,522,750+26*ease(t,45,49))
+    tour(cam,[702,522],[811,771],47.1,49.1)
+    needle(45,52)
+  }else if(t<52){
+    heading('Washer is in the library.')
+    scale('learned',[41,187,1503,421],960,565,1638+68*ease(t,49.1,52))
+    needle(45,52)
+  }else if(t<61){
+    const p=out(t,52.46,54.12)
+    heading('What makes a sound familiar?')
+    bars(curves.Washer,124,400-35*p,1676,148-28*p,orange,seg(t,52.98,55.06),true)
+    const groups=[[spectrum,126,54.75,'32 frequency bands',melon],[rhythm,988,57.72,'50 rhythm measurements',lime]]
+    for(const [seq,x,start,name,c] of groups){
+      const q=out(t,start,start+.73),w=785
+      if(q>0){
+        enter(start,name,x,674,50,c,805)
+        const peaks=Math.max(...seq)
+        for(let i=0;i<seq.length;i++){
+          const partial=out(t,start+i/seq.length*.71,start+i/seq.length*.71+.73)
+          const px=x+(i+.5)*w/seq.length
+          const dy=seq[i]/peaks*160*partial
+          line(px,900,px,899-dy,c,w/seq.length*.64)
+        }
+      }
+    }
+    needle(52,61)
+  }else if(t<70){
+    heading('Try the chime again.','A quieter copy starts 110 milliseconds later.')
+    for(const [name,yy,volume,step,tag] of [['Washer',431,1,62.38,'EXAMPLE'],['Check',781,.1/.29,66,'PRACTICE']]){
+      label(tag,122,yy+9,cream,264)
+      bars(curves[name],401,yy,1375,119,orange,seg(t,step,step+2),true,volume)
+    }
+    needle(61,70)
+  }else if(t<81){
+    bg(cream);heading('Find the closest signature.',null,false)
+    const note=t<75.2?'Frequency accounts for 62% of similarity.':t<78?'Rhythm accounts for the other 38%.':'Close calls stay unnamed.'
+    copy(note,118,229,49)
+    for(let i=0;i<ranking.length;i++){
+      const [name,score]=ranking[i], y=380+135*i
+      title(name,120,y,60,coal,340)
+      const p=out(t,70.51+.36*i,72.06+.36*i)
+      line(517,y-18,1517,y-18,'#d6d8cd',38)
+      line(517,y-18,517+1000*p*score,y-18,i===0?orange:'#6d7d6b',38)
+      title((p*score).toFixed(3),1772,y,57,ink,225,'right',680)
+    }
+    if(t>74.15){
+      const x=1287
+      line(x,314,x,853,'#374637',3)
+      copy('0.770 minimum',x-14,900,33,ink,300,'right')
+      if(t>=78)copy('Required lead 0.055',x+15,900,33,ink,425)
+      const sweep=seg(t,74.15,80.7)
+      disc(x,314+539*sweep,12,ink)
+      if(t>=78)line(x,314,x+55*out(t,78,78.7),314,orange,10)
+    }
+    needle(70,81,'#96320e')
+  }else if(t<82.66){
+    heading('Test the new label.')
+    const cam=scale('learned',[54,0,1476,601],960,574,1640+56*ease(t,81,82.66))
+    tour(cam,[1017,361],[1383,37],81,82.66)
+  }else if(t<87.15){
+    const cam=scale('recheck',[476,171,632,649],1388,530,752+35*ease(t,82.66,87.15))
+    panel('AFTER TEACHING',['Same test.','One new','example.'],['Check the quieter chime','against all four signatures.'])
+    tour(cam,[986,378],[785,741],83.33,85.08)
+    needle(81,87.15)
+  }else if(t<91){
+    heading('A possible match.','The label is a suggestion to check.')
+    scale('match',[53,187,1478,464],960,611,1600+95*ease(t,87.15,91))
+    needle(87.15,91)
+  }else if(t<93.14){
+    heading('What about live sounds?')
+    const cam=scale('match',[45,0,1494,600],960,570,1698-48*ease(t,91,93))
+    tour(cam,[990,377],[1351,145],91.39,93.14)
+  }else if(t<100){
+    panel('LIVE MODE',['Permission','comes first.'],['The microphone stays off','until you allow access.'])
+    const cam=scale('consent',[483,263,618,466],1381,529,766+32*ease(t,93.14,100))
+    tour(cam,[957,402],[797,654],97.69,99.45)
+    needle(91,100)
+  }else if(t<111){
+    heading('Simulated microphone input.',t<103?'A synthetic tone enters the live capture path.':'The browser matched a second taught example.')
+    const cam=scale(t<103?'listening':'live',[52,0,1480,650],960,597,1600+36*Math.sin((t-100)*.53))
+    if(t>105.48)tour(cam,[904,446],[1354,145],106.72,110.52)
+    needle(100,111)
+  }else if(t<117){
+    heading('Microphone off.','Hiding the tab also stops the microphone.')
+    const cam=scale('stopped',[44,0,1496,650],960,596,1580+58*ease(t,111,117))
+    tour(cam,[1354,145],[1197,34],111.69,113.64)
+    needle(111,117)
+  }else if(t<123){
+    bg(cream)
+    logo(188,182,149)
+    title('Real rooms sound different.',111,405,112,ink)
+    enter(118.61,'A sound can be missed.',114,563,96,ink)
+    enter(119.6,'Never rely on this for alarms.',114,701,96,ink)
+    bars(curves.Knock,129,890,1650,64,orange,seg(t,117.65,122.7))
+  }
+  for(const cut of cuts)aperture(cut)
+}})
+</script>
+</html>

@@ -5,3 +5,4 @@
 *.woff2 binary
 *.wasm binary
 *.glb binary
+*.pdf binary
