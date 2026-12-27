@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Paper Path · The last copy</title>
+<style>html,body{background:#f9faff;margin:0;overflow:hidden}canvas{display:block;width:min(100vw,177.7778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script><script>
+const font=new FontFace('Ink','url(assets/inter-latin-wght-normal.woff2)',{weight:'100 900'})
+document.fonts.add(font);font.load()
+const blue='#1229d8',orange='#ff6122',dark='#0b0d12',ivory='#fffef9',paper='#e6eaf8'
+makeStage({duration:47,poster:6.88,names:['start','spanish','updated','missing','flagged','fixed','economy','ready','fruit'],hits:[
+ [.42,'pass','whoosh'],[1.18,'turn','tick'],[2.76,'cut','whoosh'],[3.23,'slip','click'],[4.89,'intro','whoosh'],[5.69,'stamp','tick'],[7.97,'edit','whoosh'],
+ [9.83,'select','click'],[11.19,'spanish','click'],[13.58,'open','whoosh'],[14.97,'time','tick'],[16.58,'update','click'],[18.08,'zoom','whoosh'],
+ [20.45,'absent','tick'],[22.91,'switch','whoosh'],[23.39,'review','click'],[24.66,'gap','click'],[26.19,'restore','tick'],[27.58,'preview','tick'],
+ [28.89,'layout','whoosh'],[29.91,'size','click'],[31.84,'ink','click'],[33.11,'paper','tick'],[34.85,'measure','whoosh'],[36.36,'whole','tick'],[38.27,'stack','click'],[40.79,'copies','whoosh'],[41.38,'sheet1','tick'],[42.02,'sheet2','tick'],[44.26,'end','whoosh'],[45.54,'stamp2','click']
+],draw(t,A){
+ const {ctx:c,images,box,disc,path,halo,reveal,type,line,shot,wipe,out,ease,seg,mix,pointer}=A
+ function label(s,x,y,sz,color=dark,weight=760,align='left',w=1670){type(s,x,y,sz,color,'Ink',align,weight,w,-sz*.047)}
+ function title(start,s,x,y,sz,color=dark,w=1440){reveal(t,start,s,x,y,sz,color,'Ink','left',850,w)}
+ function plane(x,y,size,ink=blue){
+  c.save();c.translate(x,y);c.scale(size/52,size/52);path('M2 25L50 3L52 34L34 30L21 48V29Z',null,1,ink)
+  line(20,29,48,5,ink===blue?ivory:blue,1);c.restore()
+ }
+ function dots(col){for(let i=0;i<49;i++)for(let j=0;j<28;j++)disc(i*41+(t*6%41),j*41,1.35,col)}
+ function poster(n,x,y,h,a=0){
+  const w=h*609/860
+  c.save();c.translate(x,y);c.rotate(a);halo(-w/2,-h/2,w,h,2,'#14152f45')
+  shot(n,[709,107,608,860],[-w/2,-h/2,w,h],0);c.restore()
+ }
+ function spread(n,x,y,w){
+  const h=w*992/1584;halo(x,y,w,h,10)
+  return shot(n,[0,0,1584,992],[x,y,w,h],10)
+ }
+ function detail(n,sx,sy,sw,sh,x,y,w){
+  const h=w*sh/sw;halo(x,y,w,h,8);return shot(n,[sx,sy,sw,sh],[x,y,w,h],8)
+ }
+ function mark(x,y,when){
+  const r=out(t,when,when+.63)
+  if(!r)return
+  c.save();c.translate(x,y);c.rotate(-.122);c.strokeStyle=orange;c.lineWidth=9
+  c.beginPath();c.ellipse(0,0,132,69,0,-1,Math.PI*2.1*r-1);c.stroke();c.restore()
+ }
+ box(0,0,1920,1080,paper);dots('#b9c2e1')
+ if(t<4.89){
+  const p=out(t,.1,1.47),q=ease(t,2.12,3.21)
+  poster('updated',mix(1900,1340,p)+q*128,548+22*Math.sin(1.35*t),870+q*80,.19-.1*p+.1*q)
+  title(.24,'One library.',115,403,135,dark,835)
+  title(1.05,'One Saturday.',115,546,135,blue,862)
+  c.save();c.globalAlpha=out(t,2.63,3.49);label('No phone?',120,743,79,dark,690);line(121,784,123+427*out(t,2.74,3.58),784,orange,11);c.restore()
+  plane(mix(76,2104,ease(t,3.06,5)),900-360*ease(t,3,5),152)
+ }else if(t<7.97){
+  box(0,0,1920,1080,ivory)
+  const p=out(t,4.97,6.05)
+  const w=890+60*p
+  c.drawImage(images.fruit,960-w/2,101+77*(1-p),w,w*images.fruit.height/images.fruit.width)
+  plane(250,519+200*(1-p),240)
+  title(5.14,'Paper Path',515,731,234,blue,1190)
+  label('One schedule. Two languages.',961,898,62,dark,560,'center')
+ }else if(t<13.58){
+  const p=ease(t,8.29,10.02),q=ease(t,11.36,13.2)
+  const w=1480+p*156-q*130
+  const m=spread(t<11.19?'start':'spanish',970-w/2,540-w*992/3168,w)
+  if(t<10.4)pointer(...m(127,404),t,9.83,blue)
+  if(t>10.4)pointer(...m(1518,143),t,11.19,blue)
+ }else if(t<18.08){
+  const p=out(t,13.67,14.85),q=ease(t,16.15,16.83)
+  box(0,0,1920,1080,blue)
+  title(13.72,'Bike clinic',112,320,114,ivory,795)
+  label('10:30',113,538,143,ivory,660)
+  line(104,495,105+409*out(t,14.89,15.47),495,orange,16)
+  title(15.72,'11:15',108,808,242,ivory,730)
+  const m=detail(t<16.58?'start':'missing',15,174,542,751,958+146*(1-p),34,730)
+  if(q>.3)pointer(...m(141,477),t,16.58,blue)
+ }else if(t<22.91){
+  title(18.22,'A shared time.',120,194,104,dark)
+  title(19.94,'A missing title.',120,325,104,blue)
+  const w=1489+62*ease(t,18.3,22.5)
+  const m=detail('missing',712,548,600,170,960-w/2,447,w)
+  mark(...m(924,636),20.45)
+ }else if(t<28.89){
+  const p=out(t,22.91,23.86)
+  const n=t<23.39?'missing':t<24.66?'flagged':'fixed'
+  const m=detail(n,14,87,544,696,98+58*(1-p),87,700)
+  if(t<23.9)pointer(...m(316,121),t,23.39,blue)
+  else if(t<25.04)pointer(...m(164,392),t,24.66,blue)
+  else if(t<26.87)pointer(...m(202,712),t,26.19,blue)
+  title(23.13,'Review',914,310,132,blue,860)
+  title(23.64,'in context.',914,450,132,dark,883)
+  const w=850+30*ease(t,24.8,28.68)
+  detail(n,730,624,564,82,920,574,w)
+  line(940,774,941+767*out(t,26.8,27.82),774,blue,7)
+ }else if(t<34.85){
+  const p=ease(t,29.49,33.66)
+  const m=spread('economy',133-83*p,70-59*p,1530+173*p)
+  if(t<30.9)pointer(...m(480,841),t,29.91,blue)
+  else if(t<32.89)pointer(...m(47,978),t,31.84,blue)
+  c.save();c.translate(1575+34*p,725-34*p);c.rotate(.085)
+  box(-209,-104,431,218,blue,4);label('26 pt',1,23,107,ivory,850,'center')
+  c.restore()
+ }else if(t<40.79){
+  box(0,0,1920,1080,ivory);title(35,'Keep each event',117,207,109,blue)
+  title(35.4,'on one sheet.',117,333,109,dark)
+  const k=out(t,35.65,36.93),x=166+40*Math.sin(t*.76)
+  detail('ready',713,418,604,93,x,447+129*(1-k),1486)
+  for(let i=0;i<29;i++){const y=i%4?24:51;line(x+i*53,842,x+i*53,842+y,blue,4)}
+  line(x,835,x+1485*out(t,37.18,38.79),835,orange,8)
+ }else if(t<44.26){
+  const a=out(t,40.74,42.12),b=out(t,41.43,42.92)
+  poster('updated',mix(1690,577,a),mix(-78,532,a),884,-.08+.018*Math.sin(t))
+  poster('fixed',mix(548,1347,b),mix(1310,554,b),884,.075-.025*Math.cos(t))
+ }else{
+  box(0,0,1920,1080,blue);dots('#3449dd')
+  const k=out(t,44.36,45.46);plane(158+52*k,330,218,ivory)
+  title(44.64,'Paper Path',477,542,216,ivory,1250)
+  title(45.08,'Take a copy home.',483,728,86,ivory)
+  line(486,789,488+788*out(t,45.5,46.67),789,orange,11)
+ }
+ for(const cut of [4.89,7.97,13.58,18.08,22.91,28.89,34.85,40.79,44.26])wipe(t,cut,blue,'#94aafa')
+}})
+</script></html>
