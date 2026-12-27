@@ -1,0 +1,3 @@
+# Postmark · Reading Room Two
+
+58 seconds, 16:9. Begin inside a working letter conveyor. Use hand-drawn rollers, a wax seal and an abrupt mechanical stop. Cut through airmail stripes to the saved result, then travel through a catalogue, the qualifying score and the leading zeroes. Use real Postmark UI and the recorded Dapr Dev Dashboard. The local simulation reverses wish order and tries Bo. Return to the letter at the end. Pale blue, navy, letter paper and red. Timed Sound narration with Motion Studio effects. No music. Intentional cuts between the machine, paper, dashboard and simulation. Hold the last composition through the last sentence.
