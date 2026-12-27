@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Shipcase · Check before sending</title>
+<style>html,body{margin:0;overflow:hidden;background:#1b1d24}canvas{display:block;width:min(100vw,177.7778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script><script>
+for(const [n,url,w] of [['Ink','inter-latin-wght-normal','100 900'],['Tag','ibm-plex-mono-latin-500-normal','500']]){
+ const f=new FontFace(n,'url(assets/'+url+'.woff2)',{weight:w});document.fonts.add(f);f.load()
+}
+const dark='#191c23',orange='#ff5a27',blue='#bdcbff',paper='#f3f3ea',white='#fffffc',green='#bbebc4'
+makeStage({duration:56,poster:8.1,names:['example','select','found','double','edit','fixed','film','receipt'],hits:[
+ [.32,'app','whoosh'],[1.2,'repo','tick'],[2.77,'video','tick'],[4.04,'ask','whoosh'],[5.86,'pack','whoosh'],[6.68,'brand','click'],
+ [8.54,'dashboard','whoosh'],[10.58,'open','click'],[11.87,'files','whoosh'],[13.5,'csv','tick'],[15.74,'size','tick'],[18.29,'review','click'],
+ [19.26,'pair','whoosh'],[20.93,'same','tick'],[23.41,'link','click'],[25.92,'fix','click'],[27.58,'change','tick'],[28.86,'clear','click'],
+ [30.2,'none','tick'],[31.9,'next','whoosh'],[33.68,'north','click'],[35.25,'material','tick'],[37.14,'gap','tick'],[39.1,'contrast','whoosh'],
+ [40.46,'packed','click'],[42.95,'receipt','tick'],[45.15,'out','whoosh'],[46.53,'export','click'],[48.77,'list','tick'],[51.57,'close','whoosh'],[53.46,'mark','click']
+],draw(t,A){
+ const {ctx:c,mix,ease,out,seg,disc,path,box,type,reveal,line,shot,halo,wipe,pointer}=A
+ const txt=(a,s,x,y,size,col=dark,width=1540,align='left')=>reveal(t,a,s,x,y,size,col,'Ink',align,'710',width)
+ const tag=(s,x,y,color=dark,size=30)=>type(s,x,y,size,color,'Tag','left','500',1440,1.5)
+ const flat=col=>box(0,0,1920,1080,col)
+ const bars=(x,y,k=1,color=dark)=>{
+  for(let i=0;i<45;i++)box(x+i*8*k,y,((i*37)%5+1)*k,61*k,color)
+ }
+ function panel(name,src,x,y,w,r=21){
+  const h=w*src[3]/src[2]
+  halo(x,y,w,h,r,'#080d1a32')
+  return shot(name,src,[x,y,w,h],r)
+ }
+ function stripe(x,y,n,color=orange){
+  c.save();c.translate(x,y);c.transform(1,0,-.52,1,0,0)
+  for(let i=0;i<n;i++)box(i*54,0,33,19,color)
+  c.restore()
+ }
+ function card(x,y,angle,k,title,num,col,sign){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k);c.translate(-240,-290)
+  halo(0,0,480,580,28,'#080e203d')
+  box(0,0,480,580,white,28)
+  stripe(46,35,7,col)
+  tag('FILE    /    0'+num,39,116,dark,25)
+  box(40,166,400,157,col,14)
+  type(sign,241,275,77,dark,'Tag','center','500',355)
+  type(title,38,418,65,dark,'Ink','left','710',405,-2)
+  bars(44,485,.86)
+  c.restore()
+ }
+ function packet(x,y,k){
+  c.save();c.translate(x,y);c.scale(k,k)
+  path('M-245 -124L0 -252 245 -124 0 2Z',null,1,orange)
+  path('M-245 -90L-16 33 -16 283 -245 152ZM245 -90L16 33 16 283 245 152Z',null,1,dark)
+  path('M72 120L115 144 188 16',white,21);c.restore()
+ }
+ if(t<5.86){
+  flat(dark)
+  const v=ease(t,3.52,4.35)
+  for(let i=0;i<3;i++){
+   const a=[-.36,1.01,2.49][i]
+   const p=out(t,a,a+.93)
+   const y=mix(1480,533,p)-115*v+11*Math.sin(1.7*t+i)
+   card(417+541*i,y,[-.105,.05,.121][i]*p+1-p,.96-.15*v,['Live demo','Source','Film'][i],i+1,[blue,orange,green][i],['www','{ }','▶'][i])
+  }
+  txt(3.89,'Anything missing?',960,930,120,white,1650,'center')
+ }else if(t<8.54){
+  flat(paper)
+  c.save();c.translate(465,523);c.rotate(-.09+.09*ease(t,5.86,7.22));packet(0,0,.8+.23*out(t,5.8,6.8));c.restore()
+  txt(5.98,'Shipcase',853,563,181,dark,924)
+  txt(6.46,'Check a batch of entries.',867,700,62,dark,851)
+  stripe(884,809,12)
+ }else if(t<11.87){
+  flat(blue)
+  const v=ease(t,8.48,10.68)
+  const m=panel('example',[146,0,1291,966],314-v*209,50+15*v,1308+391*v)
+  pointer(...m(mix(1000,1365,ease(t,9.16,10.53)),mix(276,34,ease(t,9.16,10.53))),t,10.58,dark)
+ }else if(t<19.26){
+  flat(paper)
+  const v=ease(t,11.78,13.63)
+  const m=panel('select',[497,257,590,478],106-30*v,134-17*v,996+42*v,27)
+  tag('LOCAL REVIEW',1206,258)
+  txt(11.99,'One CSV.',1195,407,97,dark,647)
+  txt(12.83,'Its files.',1195,524,97,dark,624)
+  txt(14.54,'Read names and sizes.',1204,667,54,dark,606)
+  txt(15.33,'Keep contents local.',1204,748,54,dark,606)
+  stripe(1221,840,10)
+  if(t>16.22)pointer(...m(mix(696,1001,ease(t,16.3,18.24)),mix(551,690,ease(t,16.3,18.24))),t,18.29,dark)
+ }else if(t<25.92){
+  flat(dark)
+  tag('TWO PROJECTS',112,146,blue)
+  txt(19.35,'One repository.',104,311,129,white)
+  panel('double',[162,360,573,203],112,435,796)
+  const m=panel('double',[780,383,619,293],962,420-60*ease(t,19.6,21.99),839)
+  const a=out(t,21.01,22.11);line(113,838,113+733*a,838,orange,4)
+  txt(22.05,'Cloud Atlas  +  Blue Hour',112,948,57,blue)
+  if(t>23)pointer(...m(mix(1072,1332,ease(t,23,25.48)),mix(520,448,ease(t,23,25.48))),t,25.74,dark)
+ }else if(t<28.86){
+  flat(paper)
+  const m=panel('edit',[497,180,590,632],974-76*ease(t,25.92,28.28),72,870)
+  tag('EDIT PROJECT',119,288)
+  txt(25.99,'Correct',110,485,129,dark,740)
+  txt(26.36,'the link.',110,625,129,dark,740)
+  stripe(134,721,10)
+  pointer(...m(mix(906,986,ease(t,27.44,28.64)),mix(469,767,ease(t,27.44,28.64))),t,28.75,dark)
+ }else if(t<31.9){
+  flat(green)
+  txt(28.96,'Two conflicts cleared.',114,360,141,dark,1650)
+  panel('fixed',[162,240,1260,95],108,511-32*out(t,28.88,30.1),1704,15)
+  txt(29.62,'Both projects now have their own link.',126,789,56,dark)
+ }else if(t<39.1){
+  flat(paper)
+  const v=ease(t,31.9,34.26)
+  const m=panel('film',[780,383,619,497],887-54*v,142-26*v,963+66*v)
+  tag('PACKAGE 03',111,229)
+  txt(32.03,'Northline',105,391,124,dark,664)
+  txt(33.74,'Cover',117,548,70,dark)
+  txt(34.27,'Entry text',117,642,70,dark)
+  txt(35.51,'Film missing',117,797,81,'#ab3314',673)
+  if(t>35.8)pointer(...m(mix(1170,1272,ease(t,35.83,37.05)),mix(716,646,ease(t,35.83,37.05))),t,37.14,dark)
+ }else if(t<45.15){
+  flat(dark)
+  txt(39.22,'Packed',109,262,117,blue)
+  txt(39.81,'Receipt logged',999,262,105,green,819)
+  for(let i=0;i<2;i++){
+   const n=i?'receipt':'fixed',x=i?1002:111
+   const y=352+(1-out(t,39.39+i*.63,40.51+i*.63))*800
+   panel(n,[781,383,617,147],x,y,792,18)
+   panel(n,[781,751,617,128],x,y+239,792,18)
+  }
+  txt(42.37,'Check the organizer’s confirmation.',109,941,62,white)
+ }else if(t<51.57){
+  flat(blue)
+  const m=panel('receipt',[1001,144,445,207],115,181,893)
+  tag('CSV REVIEW',1141,260)
+  txt(45.49,'Send only',1131,417,98,dark,670)
+  txt(45.97,'the findings.',1131,537,97,dark,689)
+  pointer(...m(mix(1211,1346,ease(t,45.1,46.43)),mix(259,192,ease(t,45.1,46.43))),t,46.53,dark)
+  const p=out(t,46.4,47.7)
+  box(106,708+501*(1-p),1694,197,white,17)
+  if(p>.91){
+   tag('PROJECT                 REVIEW                       MISSING',156,773)
+   line(157,801,1735,801,'#b9bed5',2)
+   tag('Northline               Missing items                Demo film',156,862,dark,29)
+  }
+ }else{
+   flat(paper)
+   packet(458,538,1+.05*ease(t,51.6,56))
+   txt(51.65,'Shipcase',838,526,172,dark,962)
+   txt(52.28,'Ready to send?',849,683,81,dark)
+   const v=out(t,53.15,54.64)
+   c.save();c.beginPath();c.rect(845,765,810*v,93);c.clip();bars(851,769,1.11);c.restore()
+ }
+ for(const q of [5.86,8.54,11.87,19.26,25.92,28.86,31.9,39.1,45.15,51.57])wipe(t,q,orange,dark)
+}})
+</script></html>
