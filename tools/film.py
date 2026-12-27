@@ -36,6 +36,10 @@ def work(slug,a):
         modules=[(src/name).read_text(encoding='utf8') for name in ('rules.mjs','paint.mjs')]
         code='\n'.join(part.replace('export ','') for part in modules)
         (assets/'pond.js').write_text("(()=>{\n"+code+"\nwindow.tide={levels,initial,move,solve,painter,center}\n})()\n",encoding='utf8')
+    if slug=='drift-duty':
+        modules=[(src/name).read_text(encoding='utf8') for name in ('streets.mjs','plow.mjs')]
+        code='\n'.join(re.sub('^import .+$','',part,flags=re.M).replace('export ','') for part in modules)
+        (assets/'plow.js').write_text("(()=>{\n"+code+"\nwindow.duty={roads,start,step,plan,leg,xy,position,renderer}\n})()\n",encoding='utf8')
     if a.sheet:
         step('render.py',html,'--sheet','--quiet')
         return
