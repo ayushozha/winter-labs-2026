@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Counterflow · Beneath forty-four</title>
+<style>html,body{margin:0;background:#20231f;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [name,file] of [['Atlas','source-serif-4'],['Key','inter']]){
+ const face=new FontFace(name,'url(assets/'+file+'-latin-wght-normal.woff2)',{weight:'100 900'})
+ document.fonts.add(face);face.load()
+}
+const ink='#20231f',cream='#fffaf0',salt='#ebe4d3',teal='#00695f',rust='#bd341c',mint='#8cdec1',peach='#ffa47f',shade='#625e56'
+// Thailand, 2000–25. World Bank WDI, 16 Dec 2026 snapshot. Columns correspond to ages 0–14, 15–64, 65+.
+const thailand=[
+ [15362095,43791011,3854709],
+ [15190200,44393555,4067385],
+ [15033573,44954503,4278362],
+ [14893732,45481007,4493427],
+ [14760733,45977118,4714197],
+ [14622976,46459619,4934825],
+ [14475339,46953562,5138786],
+ [14320444,47460218,5321732],
+ [14162243,47959958,5497629],
+ [14002306,48437100,5681674],
+ [13812580,48884392,5882475],
+ [13584260,49318209,6104740],
+ [13350083,49730962,6355054],
+ [13137834,50070331,6636949],
+ [12955073,50313930,6947364],
+ [12773318,50484864,7282612],
+ [12566651,50653451,7639738],
+ [12337025,50806258,8016904],
+ [12092188,50873412,8410479],
+ [11837961,50866506,8817805],
+ [11582375,50818801,9240308],
+ [11326342,50723517,9677473],
+ [11070889,50552066,10112375],
+ [10819668,50329420,10553348],
+ [10570661,50087170,11010180],
+ [10323422,49824787,11471655]
+]
+const annual=thailand.map(([a,b,c])=>[100*a/b,100*c/b,100*(a+c)/b])
+const edits=[4.84,10.42,16.68,21.7,26.96,31.87,36.98,42.03,47.52,52.09,57.62,63.04,68.55,73]
+const hits=edits.map((n,i)=>[n,'page-'+i,'swoosh',{gain:-15}])
+for(const [n,i] of [.28,1.83,3.48,5.21,6.92,8.73,10.8,11.83,13.38,14.76,16.87,18.8,20.45,22.67,24.01,25.43,27.08,29.49,31.11,32.14,34.59,36.25,37.24,39.61,41.17,42.6,43.36,46.23,47.73,49.34,51.2,52.38,52.97,55.04,56.66,58.13,59.57,61.27,63.62,65.47,66.59,67.17,69,70.15,71.97,73.54,75.47,77.12].entries())hits.push([i,'key-'+n,'click'])
+makeStage({duration:78,poster:7.9,hits:hits.sort((a,b)=>a[0]-b[0]),names:['home','start','finish','counts','compare','past','earlier'],
+draw(t,A){
+ const {ctx,box,line,path,disc,type,reveal,out,mix,ease,seg,shot,pointer}=A
+ const title=(s,x,y,z,c=ink,w=1680,a='left')=>type(s,x,y,z,c,'Atlas',a,700,w,-.036*z)
+ const tag=(s,x,y,z=40,c=ink,w=1660,a='left',weight=530)=>type(s,x,y,z,c,'Key',a,weight,w,-.02*z)
+ const pop=(s,n,x,y,z,c=ink,w=1660,a='left')=>reveal(t,n,s,x,y,z,c,'Atlas',a,700,w)
+ const fade=(u,fn)=>{ctx.save();ctx.globalAlpha*=u;fn();ctx.restore()}
+ const frame=(name,src,x,y,w)=>shot(name,src,[x-w/2,y-w*src[3]/src[2]/2,w,w*src[3]/src[2]],0)
+ const image=(n,src,x,y,w,at,end)=>frame(n,src,x,y,w*(.98+.04*seg(t,at,end)))
+ const fill=c=>box(0,0,1920,1080,c)
+ const emblem=(x,y,w,c1,c2,p=1)=>{
+  line(x,y-.22*w,x+w*p,y+(.44*p-.22)*w,c1,w*.058)
+  line(x,y+.22*w,x+w*p,y-(.44*p-.22)*w,c2,w*.058)
+ }
+ const step=edits.filter(c=>t>=c).length
+ const start=[0,...edits][step],end=[...edits,78][step],phase=seg(t,start,end)
+ function header(s,dark=false){
+  const c=dark?cream:ink
+  emblem(115,88,86,dark?mint:teal,dark?peach:rust)
+  title('Counterflow',235,108,63,c)
+  tag(s,1805,101,32,c,1060,'right',590)
+  line(115,144,1805,144,c,2)
+ }
+ function footer(s,dark=false){
+  const c=dark?cream:shade
+  tag(s,116,1007,34,c,1680)
+ }
+ function plot(which,time){
+  const left=144,right=1744,top=352,bottom=829,x=i=>left+i*(right-left)/25,y=n=>bottom-n*(bottom-top)/50
+  const q=ease(t,time+.15,time+2.66)
+  box(x(23.5),top,right-x(23.5),bottom-top,'#efe2bc')
+  for(let k=0;k<=50;k+=10){
+   ctx.setLineDash(k?[3,9]:[]);line(left,y(k),right,y(k),'#9f9c8d',1.7);ctx.setLineDash([])
+   tag(k,left-18,y(k)+10,29,shade,75,'right')
+  }
+  for(let i=0;i<=25;i+=5)tag(2000+i,x(i),bottom+52,31,ink,120,'center')
+  for(const k of [2,0,1]){
+   const c=[teal,rust,ink][k],lead=k===which,p=lead?25*q:25
+   if(which===2&&k!==2)continue
+   if(which===0&&k===1)continue
+   fade(lead?1:.37,()=>{
+    ctx.setLineDash(k===2?[22,17]:[])
+    ctx.beginPath();ctx.moveTo(x(0),y(annual[0][k]))
+    for(let j=1;j<=Math.ceil(p);j++){
+     const f=Math.min(p,j)
+     ctx.lineTo(x(f),y(mix(annual[j-1][k],annual[j][k],f-j+1)))
+    }
+    ctx.strokeStyle=c;ctx.lineWidth=lead?8:5;ctx.stroke();ctx.setLineDash([])
+    for(const j of [0,p]){
+     const base=Math.min(Math.floor(j),24)
+     const v=mix(annual[base][k],annual[base+1][k],j-base)
+     if(k===1)box(x(j)-11,y(v)-11,22,22,c)
+     else disc(x(j),y(v),11,c)
+     if(lead&&(j===0||j===25)){
+      const z=j===0?0:1
+      const up=(k===0&&z===1)||(k===1&&z===0)?1:-1
+      tag(v.toFixed(2),x(j)+(z?-8:8),y(v)+(up<0?-30:58),42,c,220,z?'right':'left',720)
+     }
+    }
+   })
+  }
+  footer('Per 100 people aged 15–64. Shading marks 2024–25, which include projections.')
+ }
+ fill(cream)
+ if(step===0){
+  fill(ink)
+  const travel=.55+.45*out(t,0,3.8)
+  emblem(-80,550,2080,'#245b50','#713731',travel)
+  tag('THAILAND    /    2000–2025',960,178,40,cream,1500,'center',590)
+  pop('What can a number',-.9,960,475,155,cream,1650,'center')
+  pop('hide?',1.52,960,717,230,cream,1650,'center')
+  fade(out(t,2.97,3.88),()=>tag('43.88      →      43.74',960,935,61,mint,1620,'center',660))
+ }else if(step===1){
+  fill(teal)
+  const w=1470+80*phase
+  const m=frame('start',[0,0,1584,990],960,540,w)
+  pointer(...m(mix(365,719,ease(t,5.5,9.64)),350),t,6.92)
+ }else if(step===2){
+  header('THAILAND    /    2000')
+  pop('Start with 100 people',10.45,113,313,114)
+  tag('aged 15–64',120,394,55,teal)
+  for(let i=0;i<100;i++){
+   const p=out(t,10.52+i*.017,11.11+i*.017)
+   disc(139+i%10*53,476+Math.floor(i/10)*50,15*p,ink)
+  }
+  line(734,429,734,945,'#aca899',1.9)
+  pop('35.08',13.09,830,594,154,teal,490)
+  pop('8.80',14.51,830,861,154,rust,490)
+  fade(out(t,13.16,13.78),()=>tag('ages 0–14',1330,582,54,teal,461))
+  fade(out(t,14.57,15.19),()=>tag('ages 65+',1330,849,54,rust,461))
+  line(833,679,833+927*out(t,13.7,15.82),679,'#aca899',1.9)
+ }else if(step===3){
+  header('THAILAND    /    2000–2025')
+  pop('The combined ratio',16.7,112,271,96)
+  plot(2,start)
+ }else if(step===4){
+  fill(ink);header('THE LOW POINT    /    2013',true)
+  const m=image('home',[24,397,1002,532],961,586,1495,start,end)
+  const x=mix(971,545,ease(t,21.88,22.73)),y=mix(800,578,ease(t,21.88,22.73))
+  pointer(...m(x,y),t,22.67)
+  fade(out(t,23.73,24.12),()=>{const [x,y]=m(431,905);line(x,y,x+241*out(t,23.75,25.42),y,teal,5)})
+ }else if(step===5||step===6){
+  const child=step===5
+  header('THAILAND    /    2000–2025')
+  const c=child?teal:rust
+  pop(child?'Ages 0–14':'Ages 65+',start+.07,112,270,100,c)
+  pop(child?'−14.36':'+14.22',start+1.86,1795,270,106,c,640,'right')
+  plot(child?0:1,start)
+ }else if(step===7){
+  header('THAILAND    /    2000–2025')
+  pop('How much',37,114,377,116,ink,775)
+  pop('cancels out?',37.35,114,509,116,ink,787)
+  const m=image('finish',[1047,395,517,585],1394,589,690,start,end)
+  const w=764
+  line(125,657,125+w*out(t,37.65,38.65),657,teal,28)
+  line(125+w,721,125+w*(1-14.22/14.36*out(t,38.65,39.74)),721,rust,28)
+  fade(out(t,39.24,39.8),()=>{tag('14.22 per 100 people aged 15–64',123,853,45,rust,810,'left',670);tag('Only a 0.14 drop remains.',123,923,45,ink,806)})
+  pointer(...m(mix(1460,1267,ease(t,39.49,41.28)),796),t,41.17)
+ }else if(step===8){
+  fill(teal)
+  const m=image(t<43.36?'finish':'counts',[6,122,1571,866],960,540,1764,start,end)
+  const x=mix(1278,1467,ease(t,42.08,43.34)),y=mix(460,348,ease(t,42.08,43.34))
+  pointer(...m(x,y),t,43.36)
+ }else if(step===9){
+  header('THAILAND    /    2000–2025')
+  pop('In millions of people',47.53,112,298,109)
+  const m=image('counts',[1049,486,501,248],960,634,1227,start,end)
+  fade(out(t,48.35,48.92),()=>{const [x,y]=m(1456,606);line(x,y,x+191*out(t,48.42,49.17),y,teal,6)})
+  fade(out(t,49.28,49.87),()=>{const [x,y]=m(1456,660);line(x,y,x+191*out(t,49.35,50.12),y,rust,6)})
+  footer('The number aged 15–64 also rose, by 6.03 million.')
+ }else if(step===10){
+  fill(ink)
+  const m=image(t<52.97?'counts':'compare',[0,0,1584,990],960,540,1557,start,end)
+  pointer(...m(mix(1431,1110,ease(t,52.09,52.95)),mix(304,42,ease(t,52.09,52.95))),t,52.97)
+ }else if(step===11){
+  header('AT LEAST ONE MILLION PEOPLE AT BOTH ENDPOINTS')
+  pop('Five of the six',57.7,112,308,111,ink)
+  tag('Child ratio down at least 5. Older ratio up at least 5.',122,393,51,ink,1685)
+  const m=image('compare',[30,518,1280,408],961,709,1636,start,end)
+  for(let row=0;row<5;row++){
+   const [x,y]=m(43,612+54.63*row)
+   disc(x-31,y,10*out(t,58.52+row*.55,58.93+row*.55),teal)
+  }
+ }else if(step===12){
+  fill(ink)
+  header('CHANGE THE ENDPOINT',true)
+  pop('2024–25 include projections',63.11,115,301,93,cream)
+  const m=image(t<67.17?'compare':'past',[20,151,1315,370],960,672,1694,start,end)
+  pointer(...m(mix(928,324,ease(t,64.83,66.55)),mix(479,347,ease(t,64.83,66.55))),t,67.17)
+  footer('Try 2000–2023 with the same population floor and two-point cutoff.',true)
+ }else if(step===13){
+  header('2000–2023    /    EARLIER ENDPOINT')
+  const m=image('past',[21,400,1298,570],722,564,1253,start,end)
+  line(1391,249,1391,877,'#a39f94',2)
+  pop('7 of 10',68.69,1450,538,112,rust,368)
+  fade(out(t,69.41,70.16),()=>{
+   tag('meet the same',1455,631,45,ink,350)
+   tag('five-point rule.',1455,688,45,ink,350)
+  })
+  pointer(...m(mix(865,158,ease(t,70,72.5)),610),t,71.97)
+  footer('The list changes when the end year changes.')
+ }else{
+  fill(ink)
+  const scale=1+.055*phase
+  ctx.translate(960,540);ctx.scale(scale,scale);ctx.translate(-960,-540)
+  emblem(105,217,186,mint,peach,out(t,73,73.88))
+  title('Counterflow',337,266,140,cream)
+  line(113,370,1807,370,cream,2)
+  pop('Check both groups',73.66,113,603,150,cream)
+  pop('before planning services.',74.57,113,783,150,mint,1684)
+  fade(out(t,75.64,76.37),()=>tag('World Bank WDI     /     December 2026     /     CC BY 4.0',119,935,37,cream))
+ }
+ // A narrow running rule keeps the playhead visible through each scene.
+ box(0,1071,1920*t/78,9,(step===0||step===1||step===4||step===8||step===10||step===12||step===14)?peach:rust)
+}})
+</script></html>
