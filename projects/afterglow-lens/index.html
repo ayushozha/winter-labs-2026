@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211129">
+<title>Afterglow Lens</title>
+<link rel="stylesheet" href="lens.css">
+<script defer src="exposure.js"></script>
+<script defer src="festival.js"></script>
+<script defer src="camera.js"></script>
+</head><body>
+<main data-mode="loading">
+  <canvas id="sky" role="img" tabindex="0" aria-label="Fireworks over the river. Tap or drag to aim. Arrow keys move the finder."></canvas>
+  <h1><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17"/><path d="M10 2l8 11 14 1M4 26l7-13 5-11M34 21 22 9M2 17l14 10 3 9M10 33l15-14 8-7M30 30l-7-13"/><circle class="hole" cx="18" cy="18" r="6.8"/></svg>Afterglow Lens</h1>
+  <p id="frame">FRAME 01 / 03</p>
+  <section id="prompt"><span>Find the</span><h2 id="target">Amber bloom</h2></section>
+  <button id="shutter" aria-label="Take photo" disabled><span></span></button>
+  <p id="key">Space</p>
+  <div id="settings">
+    <button id="sound" aria-label="Sound effects" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/>
+      <path class="on" d="M16 9q3 3 0 6M19 6q5 6 0 12"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+    </button>
+    <button id="help" aria-label="How to play">?</button>
+  </div>
+  <dialog id="guide" aria-labelledby="about">
+    <h2 id="about">Summer exhibition</h2>
+    <p>Catch three patterns over the river. Tap or drag to move the white frame. Arrow keys nudge it too.</p>
+    <p>Press the shutter or Space when the requested firework fills your frame. Look for amber, then a rose ring, then falling mint streamers.</p>
+    <p>Center a large burst just as it opens. Shots worth 35 points or more can go on the strip. Retake as often as you like.</p>
+    <label><input type="checkbox" id="slow"> Slow the sky to half speed</label>
+    <button class="paper" id="back">Back to the river</button>
+    <button class="text" id="restart">Start a new roll</button>
+  </dialog>
+  <dialog id="review" aria-labelledby="score">
+    <canvas id="image" aria-label="Your exposure" width="800" height="800"></canvas>
+    <section>
+      <p id="caption"></p>
+      <h2 id="score"></h2>
+      <p id="feedback"></p>
+      <button class="paper" id="keep">Keep photo</button>
+      <button class="text" id="retry">Retake</button>
+    </section>
+  </dialog>
+  <dialog id="album" aria-labelledby="total">
+    <h2 id="total"></h2>
+    <canvas id="strip" width="2256" height="970" aria-label="Three photos from the river festival"></canvas>
+    <button class="paper" id="save">Save PNG</button>
+    <button class="text" id="again">New roll</button>
+  </dialog>
+</main>
+</body></html>
