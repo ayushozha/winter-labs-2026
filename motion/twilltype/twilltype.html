@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Twilltype</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,file,w] of [['Book','source-serif-4-latin-wght-normal','200 900'],['Text','inter-latin-wght-normal','100 900'],['Code','ibm-plex-mono-latin-500-normal','500']]){
+ const f=new FontFace(n,'url(assets/'+file+'.woff2)',{weight:w})
+ document.fonts.add(f);f.load()
+}
+const ink='#31152e',paper='#faf3e9',rust='#ba4924',flax='#f0d39b'
+function threads(t,A){
+ const {box,ctx,mix,ease,line,seg}=A
+ const z=ease(t,.05,4.5),s=mix(243,89,z)
+ ctx.save();ctx.translate(950+46*t,560-14*t);ctx.rotate(-.33+.21*z);ctx.scale(s,s)
+ for(let i=-17;i<=17;i++){
+  box(i-.475,-14,.95,28,i===-3||i===1?'#371d35':'#bb4829')
+  for(let j=-3;j<=3;j++)line(i+.11*j,-14,i+.11*j,14,j<0?'#f79c6949':'#4a11164d',.035)
+ }
+ for(let j=-10;j<=10;j++){
+   const reach=mix(-17,17,ease(t,.04+j*.13,1.79+j*.13))
+   ctx.save();ctx.beginPath();ctx.rect(-17,j-.49,reach+17,.98);ctx.clip()
+   box(-17,j-.48,34,.96,flax)
+   for(let k=-4;k<=4;k++)line(-17,j+.1*k,17,j+.1*k,k<0?'#ffffff50':'#4a111625',.035)
+   for(let i=-17;i<=17;i++){
+    const shift=j%4
+    if((i-shift+32)%4>1&&i!==1)continue
+    box(i-.475,j-.54,.95,1.08,i===-3||i===1?'#371d35':'#bb4829')
+    for(let k=-3;k<=3;k++)line(i+.11*k,j-.55,i+.11*k,j+.55,k<0?'#f79c693d':'#4a11164d',.034)
+   }
+   ctx.restore()
+ }
+ ctx.restore()
+}
+makeStage({duration:55,poster:8.48,names:['draft','cell','long','binary','error','lift','gingham'],hits:[
+ [.56,'thread','tick'],[1.84,'pass','tick'],[3.14,'mistake','impact'],[6.53,'title','whoosh'],
+ [9.28,'draft','whoosh'],[12.66,'names','tick'],[14.32,'threading','tick'],[16.63,'pick','tick'],[19.26,'repeat','tick'],[22.27,'compile','click'],
+ [26.37,'inspect','click'],[29,'origin','tick'],[31.25,'shift','whoosh'],[33.12,'run','click'],[36.06,'warning','tick'],
+ [38.1,'invalid','click'],[41.55,'check','tick'],[44.38,'fix','click'],[45.89,'list','click'],[49.98,'outro','whoosh']
+],draw(t,A){
+ const {ctx,type,reveal,shot,box,disc,line,ease,out,seg,mix,pointer}=A
+ const label=(str,x,y,sz=31,color=paper,align='left')=>type(str,x,y,sz,color,'Code',align,500,1670)
+ const say=(at,str,x,y,sz,color=ink,max=1660,font='Book')=>reveal(t,at,str,x,y,sz,color,font,'left',545,max)
+ const shotbox=(name,area)=>{
+  const [x,y,w,h]=area
+  return shot(name,area,[114,124,1692,1692*h/w],8)
+ }
+ const head=(i,title)=>{
+  label('TWILLTYPE     /     '+i,114,79,25,flax)
+  label(title,1806,79,27,paper,'right')
+ }
+ const weave=(cut,c1,c2)=>{
+  if(Math.abs(t-cut)>.59)return
+  for(let j=0;j<24;j++){
+    const x=-3260+5330*ease(t,cut-.435+j*.002,cut+.365+j*.002)
+    box(j%2?x:1920-x-3260,j*45,3260,45,j%4<2?c1:c2)
+  }
+ }
+ box(0,0,1920,1080,ink)
+ if(t<6.53){
+  threads(t,A)
+  const p=out(t,2.92,3.85)
+  box(0,0,1920,1080,'rgba(26,6,22,'+(.5*p)+')')
+  ctx.save();ctx.translate(0,14+10*Math.sin(t))
+  say(3.02,'One mistake.',121,453,174,paper)
+  say(3.42,'Every repeat.',121,645,174,paper)
+  ctx.restore()
+ }else if(t<9.28||t>=49.98){
+  const end=t>=49.98,at=end?49.98:6.53
+  box(0,0,1920,1080,paper)
+  const s=mix(982,1007,seg(t,at,at+5))
+  const p=out(t,at,at+.92)
+  ctx.save();ctx.translate(1456+(1-p)*310,542);ctx.rotate(.10*(1-p)+.069)
+  ctx.shadowBlur=40;ctx.shadowColor='#5a26192a';ctx.shadowOffsetY=20
+  box(-s/2,-s/2,s,s,ink)
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0
+  shot(end?'gingham':'draft',[824,231,636,636],[-s/2,-s/2,s,s],0)
+  ctx.restore()
+  label('A WEAVING LANGUAGE',105,205,31,rust)
+  say(at,'Twilltype',87,559,199,ink,844)
+  say(at+.42,end?'Test the repeat first.':'From code to cloth',103,728,66,ink,830,'Text')
+  if(end)label('SYNTAX SUMMIT     /     WINTER LABS',108,933,25,rust)
+ }else if(t<22.27){
+  head('01','The program')
+  const p=ease(t,10.78,12.4),q=ease(t,14.65,17.23),r=ease(t,20.59,22.06)
+  const zoom=p*(1-r),w=mix(1584,636,zoom),h=w*.554
+  const m=shotbox('draft',[mix(0,8,zoom),mix(98,151+151*q,zoom),w,h])
+  if(t>=12.3&&t<20.76){
+    const row=t<14.32?3:t<16.63?6:t<19.22?9:8
+    const [,cy]=m(0,188+(row-.5)*38.69)
+    disc(139,cy,10, rust)
+  }
+  if(t>20.9)pointer(...m(543,943),t,22.27,ink)
+ }else if(t<31.25){
+  head('02','Inspect a crossing')
+  const p=ease(t,22.3,23.65),q=ease(t,26.65,28.56)
+  const w=mix(1584,1047,p),x=mix(0,537,p),y=mix(92,211+219*q,p)
+  const m=shotbox(t<26.37?'draft':'cell',[x,y,w,w*.525])
+  if(t>24.7&&t<27.24){
+    const k=out(t,24.74,26.36)
+    pointer(...m(mix(1375,1092,k),mix(655,420,k)),t,26.37,ink)
+  }
+  if(t>=28.52)disc(...m(692,942),7,rust)
+ }else if(t<44.38){
+  const bad=t>=38.1
+  head('03',bad?'Invalid shaft  /  Export blocked':'Zero shift  /  Long floats')
+  const z=ease(t,34.89,36.14)-ease(t,37.04,38.36)+ease(t,40.5,41.81)
+  const w=mix(1584,792,z),h=w*.55,y=mix(105,546,z)
+  const m=shotbox(t<33.12?'draft':bad?'error':'long',[0,y,w,h])
+  if(t<33.57)pointer(...m(mix(300,561,ease(t,31.8,33.1)),mix(482,937,ease(t,31.8,33.1))),t,33.12,ink)
+  if(t>38.5&&t<40.43)pointer(...m(259,522),t,38.1,ink)
+ }else if(t<49.98){
+  head('04','The lift plan')
+  if(t<45.89){
+   const m=shotbox('draft',[0,105,1584,871])
+   pointer(...m(mix(752,1516,out(t,44.77,45.85)),934),t,45.89,ink)
+  }else{
+   const z=ease(t,46.52,48.93)
+   const w=mix(1584,885,z)
+   shotbox('lift',[(1584-w)/2,mix(57,437,z),w,w*.551])
+  }
+ }
+ for(const k of [6.53,9.28,31.25,44.38,49.98])weave(k,rust,'#d95e31')
+}})
+</script>
+</html>
