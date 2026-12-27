@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Puffin Post · First flight</title>
+<style>html,body{margin:0;background:#25bace;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script src="assets/flight.js"></script><script src="assets/valley.js"></script>
+<script>
+const font=new FontFace('Postal','url(assets/outfit-latin-wght-normal.woff2)',{weight:'100 900'})
+document.fonts.add(font);font.load()
+const launch=3.5,navy='#072e4a',red='#e93323',paper='#ffefd1'
+function replay(elapsed){
+  const s=Flight.create()
+  for(const [at,y] of s.plan.rows){
+    const start=Math.max(0,at-1.26)
+    if(elapsed<=start)break
+    if(s.t<start)Flight.step(s,start-s.t,{target:s.y})
+    Flight.step(s,Math.min(elapsed,at+.74)-s.t,{target:y})
+  }
+  if(s.t<elapsed)Flight.step(s,elapsed-s.t,{target:s.y})
+  return s
+}
+const trip=replay(14)
+if(trip.stars!==6||trip.hearts!==3||trip.mode!=='delivered')throw Error('Invalid flight')
+const contacts=trip.log.map((e,i)=>[launch+e.t,'stamp '+(i+1),'pop',{gain:-5,pan:-.22}])
+function postmark(A,x,y,title,width){
+  const {ctx:g,box,type}=A
+  box(x-width/2,y-62,width,130,'#a31f1a',68)
+  box(x-width/2,y-72,width,130,red,68)
+  type(title,x,y+17,74,paper,'Postal','center','830',width-56)
+}
+function envelope(A,t){
+  const {ctx:g,images:im,ease,out,seg,line,box}=A
+  const u=seg(t,18.13,19.52),x=528+762*u,y=432+202*u-263*4*u*(1-u)
+  if(u<=0 || u>=1)return
+  g.save();g.translate(x,y);g.rotate(-.26+u*.48)
+  const k=out(t,18.13,18.52)*(1-ease(t,19.1,19.52))
+  g.scale(k,k)
+  box(-122,-79,244,158,'#d4a166',7);box(-122,-85,244,158,paper,7)
+  line(-118,-79,0,19,'#cd9f6a',5);line(118,-79,0,19,'#cd9f6a',5)
+  Valley.sprite(g,im,'star',76,-47,52,.15)
+  g.restore()
+}
+makeStage({duration:24,poster:1.6,names:['courier','postcard','stationery'],hits:[
+  [.35,'wing','rustle',{gain:-5,len:.7}],[3.5,'launch','whoosh',{gain:-4}],
+  ...contacts,[17.5,'mailbox','swoosh',{gain:-7}],[18.13,'letter','rustle',{gain:-6}],
+  [19.52,'drop','thud',{gain:-3}],[19.77,'paid','click'],[21.15,'home','whoosh',{gain:-5}]
+],draw(t,A){
+  const {ctx:g,images:im,box,type,reveal,mix,ease,out,seg,wipe}=A
+  if(t<launch || t>=21.15){
+    const end=t>=21.15
+    const zoom=end?1+seg(t,21,24)*.032:1+.064*(1-out(t,0,1.42))
+    g.save();g.translate(636,380);g.scale(zoom,zoom);g.translate(-636,-380)
+    Valley.opening(g,im,1920,1080,t)
+    if(end){
+      postmark(A,1120,650,'Three winter routes',705)
+    }else{
+      postmark(A,1120,650,'First flight',563)
+    }
+    g.restore()
+  }else if(t<17.5){
+    const elapsed=t-launch,s=replay(elapsed)
+    const zoom=1+.065*ease(elapsed,1,5)-.065*ease(elapsed,9,12)
+    g.save();g.translate(536,530);g.scale(zoom,zoom);g.translate(-536,-530)
+    Valley.flight(g,im,1920,1080,s)
+    g.restore()
+    box(526,73,868,108,'#07435841',56)
+    box(526,67,868,108,paper,56)
+    type(s.plan.name,590,132,49,navy,'Postal','left','785')
+    Valley.sprite(g,im,'star',881,114,61,.05)
+    type(s.stars+' / 6',935,132,47,navy,'Postal','left','825')
+    type(s.stars>=3?'Paid':'Need '+(3-s.stars),1141,132,43,'#005f55','Postal','center','695')
+    type('♥♥♥',1286,132,46,red,'Arial','center','700')
+    box(617,151,686,6,'#b2cdca',4);box(617,151,686*elapsed/14,6,'#128779',4)
+  }else{
+    Valley.backdrop(g,im,1920,1080,t,.81)
+    const glide=out(t,17.4,18.61)
+    const x=mix(283,490,glide),y=400+27*Math.cos(t*3)
+    Valley.sprite(g,im,'box',1408,642,603,0)
+    Valley.sprite(g,im,'bird',x,y,638,.068*Math.sin(t*3.4))
+    envelope(A,t)
+    if(t>19.52){
+      const f=out(t,19.52,19.77)
+      g.save();g.translate(770,734);g.rotate(-.065)
+      g.globalAlpha=f;g.scale(1.45-.45*f,1.45-.45*f)
+      postmark(A,0,0,'Delivered!',524)
+      g.restore()
+    }
+  }
+  for(const cut of [3.5,17.5,21.15])wipe(t,cut,paper,red)
+}})
+</script>
+</html>
