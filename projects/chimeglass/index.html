@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f4ee">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'">
+  <title>Chimeglass · Sound monitor</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="assets/inter-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="micro" viewBox="0 0 24 24"><rect x="8.5" y="1.5" width="7" height="13" rx="3.5"/><path d="M4 10v1a8 8 0 1 0 16 0v-1M12 19v3M8 22h8"/></symbol>
+    <symbol id="off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.6 4.4A3.5 3.5 0 0 1 15.5 5v6M8.5 9v2a3.5 3.5 0 0 0 5 3.2M4 10v1a8 8 0 0 0 12.6 6.5M19.3 14A9 9 0 0 0 20 10M12 19v3"/></symbol>
+    <symbol id="ear" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+    <symbol id="sq" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+    <symbol id="view" viewBox="0 0 24 24"><path d="M1 12q11-15 22 0Q12 27 1 12Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+    <symbol id="Doorbell" viewBox="0 0 24 24"><path d="M2.5 18q2-2.8 2-6.5V10a7.5 7.5 0 1 1 15 0v1.5q0 4.1 2 6.5ZM12 2.5V1M9.8 21a2.5 2.5 0 0 0 4.4 0"/></symbol>
+    <symbol id="Knock" viewBox="0 0 24 24"><path d="M1 20l3-4 .4-5L7 7q1.5-2 3 .4l.5-.8q1.7-2 3.2.6l-.7 1q2.5-1.2 3 1l-1.2 2q2-1.5 3 1L16 16q-1.5 3.5-6 3.5L8 23M12 1l.3 1.8M17 1l-.5 2M22 5l-2 1M23 11l-2-.5"/></symbol>
+    <symbol id="Timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="9.4"/><path d="M12 4V1M9 1h6M19 6l1.5-1.5M12 13.5V8M6 14h.3M18 14h-.3M8 9l.2.3M16 9l-.2.3"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4M7 6v12M12 2v20M17 6v12M22 10v4"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 1Q7 4.5 2 4q0 15 10 19Q22 19 22 4q-6 0-10-3ZM8 12l3 3 5-6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.6.7-1.6 2.2M12 17h.05"/></symbol>
+  </svg>
+  <header>
+    <div class="brand"><img src="mark.svg" alt="">Chimeglass</div>
+    <div id="mic" role="status"><svg aria-hidden="true"><use href="#off"/></svg><span>Mic off</span></div>
+    <button id="guide" aria-label="How it works"><span>How it works</span><svg aria-hidden="true"><use href="#help"/></svg></button>
+  </header>
+  <main>
+    <div class="section-title">
+      <h1>Sound monitor</h1>
+      <button id="listen" class="primary"><svg aria-hidden="true"><use href="#micro"/></svg><span>Start listening</span></button>
+    </div>
+    <section id="monitor" aria-label="Two-second monitor">
+      <div class="duration"><span aria-hidden="true">ıııı</span> 2.0 s</div>
+      <div aria-live="polite" aria-atomic="true" id="notice"><p id="mode">Sample</p><h2 id="result">Doorbell</h2></div>
+      <button id="play" class="outline"><svg aria-hidden="true"><use href="#ear"/></svg><span>Play sample</span></button>
+      <canvas id="graph" role="img" aria-label="Amplitude over two seconds"></canvas>
+    </section>
+    <p role="status" class="message" id="feedback" hidden></p>
+    <section aria-labelledby="sounds">
+      <div class="section-title smaller"><h2 id="sounds">Sound library</h2>
+        <button id="teach" class="outline"><svg aria-hidden="true"><use href="#plus"/></svg>Teach a sound</button>
+      </div>
+      <ul id="list"></ul>
+    </section>
+    <template id="row">
+      <li>
+        <span class="badge"><svg aria-hidden="true"><use/></svg></span>
+        <span class="identity"><strong></strong><small></small></span>
+        <button class="preview"><svg aria-hidden="true"><use href="#view"/></svg>Preview</button>
+        <button class="remove"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      </li>
+    </template>
+  </main>
+  <footer><svg aria-hidden="true"><use href="#shield"/></svg>Audio stays in this tab.</footer>
+  <dialog id="info" aria-labelledby="infoHeading">
+    <div class="dialogTitle"><h2 id="infoHeading">How it works</h2><button aria-label="Close" data-dismiss><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <p>Use Preview to see a waveform. Play sample lets you hear one of the three synthesized examples.</p>
+    <p>Teach a sound from your own room. Chimeglass compares the rhythm and frequency bands of the next sound with your examples. It leaves uncertain matches unnamed.</p>
+    <p>Start listening needs microphone permission. Switching tabs stops it. Only coarse sound signatures stay in memory until you reload or remove them.</p>
+    <p class="caution">An experimental visual aid for everyday sounds. It may miss or mislabel a cue. Never rely on it for alarms or emergencies.</p>
+    <button id="test" class="primary">Check an audio file</button>
+    <button id="practice" class="trial">Check the practice chime</button>
+  </dialog>
+  <dialog id="lesson" aria-labelledby="lessonHeading">
+    <div class="dialogTitle"><h2 id="lessonHeading">Teach a sound</h2><button aria-label="Cancel" data-dismiss><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <label for="label">Sound name</label>
+    <input id="label" type="text" autocomplete="off" maxlength="24" placeholder="Washing machine" autofocus>
+    <p>Record two seconds or choose a short clip. Start with the sound. We use the first two seconds only.</p>
+    <div class="pair">
+      <button class="outline" id="record"><svg aria-hidden="true"><use href="#micro"/></svg><span>Record 2 s</span></button>
+      <button class="outline" id="choose">Choose file</button>
+    </div>
+    <button id="practiceLearn" class="trial">Use the practice chime</button>
+    <canvas id="mini" role="img" aria-label="The new sound's amplitude over two seconds" hidden></canvas>
+    <p role="status" id="lessonMsg">Audio up to 5 MB stays in this tab. Examples clear on reload.</p>
+    <button class="primary" id="add" disabled>Add sound</button>
+  </dialog>
+  <dialog id="ask" aria-labelledby="askHeading">
+    <div class="dialogTitle"><h2 id="askHeading">Listen in this tab?</h2><button aria-label="Cancel" data-dismiss><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <p>When a sound rises above the background, this page compares a two-second window with your library. No recording is saved or sent anywhere.</p>
+    <p>Teach your own sounds first for a closer match. Keep the tab visible and press Stop listening at any time.</p>
+    <p class="caution">This prototype can miss or mislabel sounds. Never use it for alarms or emergencies.</p>
+    <button class="primary" id="allow">Use microphone</button>
+  </dialog>
+  <input id="audioFile" type="file" accept="audio/*" hidden>
+</body>
+</html>
