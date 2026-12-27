@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<title>Linekind · The bus ticket</title>
+<style>html,body{margin:0;background:#201421;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,f,w] of [['Stage','source-serif-4-latin-wght-normal','200 900'],['Note','inter-latin-wght-normal','100 900']]){
+ const face=new FontFace(n,'url(assets/'+f+'.woff2)',{weight:w});document.fonts.add(face);face.load()
+}
+const bg='#201421',peach='#ffac84',paper='#ffecd5',gold='#dcb771',coral='#ff7368',wine='#512231'
+const cuts=[4.87,9.58,14.34,19.13,23.69,28.18,32.61,37.1,41.08,46.71,50.96,56.07,60.85,64.43]
+const hits=cuts.map((c,i)=>[c,'curtain-'+i,'swoosh',{gain:-15}])
+for(const [at,label] of [[.26,'line'],[1.79,'write'],[3.82,'ticket'],[5.63,'peek'],[8.21,'mark'],[10.34,'scene'],[12.84,'hint'],[15.45,'script'],[17.75,'row'],[20.13,'title'],[22.41,'bus'],[24.35,'star'],[26.81,'only'],[28.98,'first'],[30.67,'initials'],[33.15,'start'],[35.54,'timer'],[37.91,'reveal'],[39.79,'ok'],[41.28,'whole'],[43.81,'word'],[46.12,'town'],[47.52,'repeat'],[49.73,'next'],[51.99,'two'],[53.92,'retry'],[55.37,'three'],[56.83,'csv'],[58.34,'card'],[60.02,'paper'],[61.69,'private'],[63.17,'self'],[65.22,'ticket-back'],[66.88,'end']])hits.push([at,label,'click'])
+makeStage({duration:68,poster:12.85,hits:hits.sort((a,b)=>a[0]-b[0]),names:['home','edit','starred','first','initial','take','revealed','second','ticket','results','retry','success','proof'],
+draw(t,A){
+ const {ctx,type,reveal,box,line,disc,shot,pointer,mix,ease,out,seg,pad,path}=A
+ const text=(s,x,y,size,c=paper,w=1710,a='left',weight=750)=>type(s,x,y,size,c,'Stage',a,weight,w,-size*.048)
+ const note=(s,x,y,size=42,c=peach,w=1650,a='left')=>type(s,x,y,size,c,'Note',a,630,w,size*.017)
+ const enter=(s,at,x,y,size,c=paper,w=1730)=>reveal(t,at,s,x,y,size,c,'Stage','left',735,w)
+ const shade=c=>box(0,0,1920,1080,c)
+ const frame=(n,src,x,y,w,r=14)=>shot(n,src,[x-w/2,y-w*src[3]/src[2]/2,w,w*src[3]/src[2]],r)
+ function lineart(y,c=gold){
+   ctx.save();ctx.translate(960,y)
+   line(-858,0,-37,0,c,2);line(37,0,858,0,c,2)
+   const u=1+.05*Math.sin(t*2)
+   ctx.scale(u,u)
+   path('M-121 0v-10h92M121 0v-10H29M0 14-7-48H7ZM0 14-27-38-16-42ZM0 14 16-42 27-38ZM-45-22-34-30 0 14 34-30 45-22',c,2.3)
+   ctx.restore()
+ }
+ function ink(x,y,w,u){
+   ctx.save();ctx.translate(x,y);ctx.scale(w/500,1)
+   pad(-15,-31,530*u,98);ctx.clip()
+   path('M2 15Q213 -12 501 5M76 23Q240 8 445 8',coral,8)
+   ctx.restore()
+ }
+ function coupon(x,y,s,r){
+   ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale(s,s)
+   box(-410,-187,820,374,paper,9)
+   for(let j=0;j<11;j++)for(const a of [-1,1])disc(410*a,-170+j*34,9,bg)
+   line(-366,-124,372,-124,bg,3)
+   note('NEIGHBORHOOD LOCAL',-349,-143,21,bg,390)
+   note('NO.  0317',343,-143,21,bg,162,'right')
+   text('Bus ticket',-350,35,118,bg,510)
+   line(-367,101,365,101,bg,3)
+   note('ONE RIDE',-349,151,25,bg)
+   for(let i=0;i<28;i++)box(73+i*10,121,i%3===0?2:i%4===0?6:4,42,bg)
+   disc(264,-15,82,coral)
+   note('03',264,7,66,bg,150,'center')
+   ctx.restore()
+ }
+ function hook(){
+   shade(bg)
+   lineart(113)
+   const k=seg(t,0,4.87)
+   note('A FICTIONAL REHEARSAL',109,275,32)
+   text('I forget this',103,482,149,paper,811)
+   enter('one line.',.55,103,639,151,paper,798)
+   ink(124,695,554,out(t,1.35,2.79))
+   const q=out(t,.46,1.53)
+   coupon(1455-89*k,1420-911*q,.83+.07*k,-.26+.19*k)
+   lineart(968)
+ }
+ function peek(){
+   shade(bg)
+   const k=seg(t,4.87,9.58)
+   text('The answer is right there',116,170,112,paper,1666)
+   const m=frame('edit',[464,398,652,201],962,543,1544+142*k,1)
+   const [x,y]=m(470,488)
+   ink(x,y,1098,out(t,5.9,7.36))
+   note('What if I hide most of it?',960,907,51,peach,1550,'center')
+ }
+ function brand(){
+   shade(bg)
+   lineart(153)
+   const k=seg(t,9.58,14.34)
+   ctx.save();ctx.translate(960,536);ctx.scale(1+.07*k,1+.07*k)
+   text('Linekind',0,32,265,paper,1470,'center',795)
+   ink(-157,72,670,out(t,10.5,11.65))
+   note('Rehearse from a hint',0,240,65,peach,1450,'center')
+   ctx.restore()
+   lineart(946)
+ }
+ function edit(){
+   shade(wine)
+   const k=seg(t,14.34,19.13)
+   text('One line',101,389,122,paper,617)
+   text('per cue',101,525,122,paper,615)
+   note('Paste your talk',108,700,50,paper,645)
+   const m=frame('edit',[425,127,735,739],1312,534,801+102*k,23)
+   pointer(...m(mix(617,772,ease(t,14.65,15.41)),mix(302,478,ease(t,15.56,17.72))),t,t<16.6?15.45:17.75)
+ }
+ function sample(){
+   shade(bg)
+   const k=seg(t,19.13,23.69)
+   lineart(104)
+   const m=frame('home',[29,93,1516,875],968,560,1395+107*k,0)
+   lineart(1020)
+ }
+ function mark(){
+   shade(bg)
+   const k=seg(t,23.69,28.18)
+   const m=frame(t<24.35?'home':'starred',[33,164,420,716],497,534,499+46*k,0)
+   text('Star the lines',801,373,126,paper,1028)
+   text('that trip you up',801,515,126,paper,1028)
+   const r=frame(t<26.81?'home':'starred',[751,803,494,164],1295,790,779+33*k)
+   const q=ease(t,25.64,26.74)
+   pointer(...m(mix(407,72,q),mix(551,828,q)),t,t<25.5?24.35:26.81)
+ }
+ function cues(){
+   shade(bg)
+   const k=seg(t,28.18,32.61)
+   lineart(118)
+   const n=t<28.98?'starred':t<30.67?'first':'initial'
+   const m=frame(n,[466,198,1071,612],960,551,1267+165*k,0)
+   pointer(...m(mix(883,1041,ease(t,28.41,28.94))+166*ease(t,29.81,30.6),730),t,t<29.85?28.98:30.67)
+   lineart(995)
+ }
+ function play(){
+   shade(bg)
+   const k=seg(t,32.61,37.1)
+   if(t<33.15){
+     const m=frame('initial',[742,798,514,179],955,553,960+122*k)
+     pointer(...m(1005,853),t,33.15)
+   }else{
+     const m=frame('take',[154,178,1284,689],960,543,1417+136*k)
+     pointer(...m(mix(1033,1327,ease(t,34.42,35.52)),mix(438,280,ease(t,34.27,35.41))),t,35.54)
+   }
+   lineart(104);lineart(975)
+ }
+ function compare(){
+   shade(bg)
+   const k=seg(t,37.1,41.08)
+   const n=t<37.91?'take':t<39.79?'revealed':'second'
+   const m=frame(n,[150,176,1285,687],962,545,1470+106*k)
+   pointer(...m(mix(941,879,ease(t,37.25,37.86)),747),t,t<39?37.91:39.79)
+   lineart(92);lineart(1005)
+ }
+ function ticket(){
+   shade(bg)
+   const k=seg(t,41.08,46.71)
+   const m=frame('ticket',[178,200,1243,487],960,481,1463+162*k)
+   lineart(105)
+   coupon(921+68*k,876,.61+.08*k,-.13+.21*k)
+ }
+ function repeat(){
+   shade(bg)
+   const k=seg(t,46.71,50.96)
+   text('Keep it in the next take',105,188,103)
+   if(t<48.7){
+     const m=frame('ticket',[150,246,1292,633],964,596,1313+178*k)
+     pointer(...m(mix(951,737,ease(t,46.87,47.45)),745),t,47.52)
+   }else{
+     frame('results',[296,240,1021,450],966,551,1341+136*k)
+     ink(382,606,187,out(t,49.02,49.73))
+   }
+   lineart(993)
+ }
+ function retry(){
+   shade(bg)
+   const k=seg(t,50.96,56.07)
+   lineart(105)
+   if(t<53.92){
+     const m=frame('results',[290,182,1038,524],959,539,1411+199*k)
+     pointer(...m(mix(489,908,ease(t,52.5,53.87)),mix(484,619,ease(t,52.67,53.85))),t,53.92)
+   }else{
+     frame('retry',[182,190,1234,643],958,535,1261+188*k)
+   }
+   lineart(1006)
+ }
+ function output(){
+   const k=seg(t,56.07,60.85)
+   shade(bg)
+   if(t<58.14){
+     const m=frame('success',[274,186,1044,414],958,515,1437+159*k)
+     pointer(...m(mix(915,666,ease(t,56.16,56.8)),507),t,56.83)
+     note('Timing CSV without script text',960,910,48,peach,1440,'center')
+   }else{
+     text('Cue cards to go',97,193,111)
+     for(let i=0;i<3;i++){
+       const p=out(t,58.13+.22*i,58.74+.22*i)
+       const w=1416+123*k
+       ctx.save()
+       ctx.globalAlpha=p
+       frame('proof',[0,i*155,1584,144],961+151*(1-p),366+i*207,w,0)
+       ctx.restore()
+     }
+   }
+   lineart(1001)
+ }
+ function privacy(){
+   shade(wine)
+   const k=seg(t,60.85,64.43)
+   ctx.save();ctx.translate(960,510);ctx.scale(1+.06*k,1+.06*k)
+   text('No microphone',0,-49,151,paper,1557,'center')
+   note('You judge your own recall',0,112,69,peach,1580,'center')
+   ctx.restore()
+   lineart(166);lineart(932)
+ }
+ function end(){
+   shade(bg)
+   const k=seg(t,64.43,68)
+   coupon(436+34*k,457,.81+.06*k,-.16+.11*k)
+   text('Linekind',914,510,187,paper,885)
+   ink(918,576,718,out(t,64.66,66.54))
+   note('Made with Codex, OpenAI Sound and Motion Studio',965,893,37,peach,1650,'center')
+   lineart(134);lineart(984)
+ }
+ if(t<4.87)hook()
+ else if(t<9.58)peek()
+ else if(t<14.34)brand()
+ else if(t<19.13)edit()
+ else if(t<23.69)sample()
+ else if(t<28.18)mark()
+ else if(t<32.61)cues()
+ else if(t<37.1)play()
+ else if(t<41.08)compare()
+ else if(t<46.71)ticket()
+ else if(t<50.96)repeat()
+ else if(t<56.07)retry()
+ else if(t<60.85)output()
+ else if(t<64.43)privacy()
+ else end()
+ for(const c of cuts){
+   if(Math.abs(t-c)>.38)continue
+   const u=ease(t,c-.38,c+.38)
+   ctx.save();ctx.translate(-2550+u*4730,0);ctx.transform(1,0,-.17,1,0,0)
+   box(0,-8,2430,1100,wine)
+   for(let i=0;i<2400;i+=156){
+     const g=ctx.createLinearGradient(i,0,i+156,0)
+     g.addColorStop(0,'#321121');g.addColorStop(.32,'#813747');g.addColorStop(.71,'#562334');g.addColorStop(1,'#321121')
+     box(i,-4,157,1088,g)
+   }
+   line(4,1,4,1079,gold,6);line(2427,1,2427,1079,gold,6)
+   ctx.restore()
+ }
+}})
+</script>
+</html>
