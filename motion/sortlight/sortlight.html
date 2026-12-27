@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Sortlight · Eight bracelets</title>
+<style>html,body{margin:0;overflow:hidden;background:#072244}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,f,w] of [['UI','inter-latin-wght-normal','100 900'],['Book','source-serif-4-latin-wght-normal','200 900']]){
+ const face=new FontFace(n,'url(assets/'+f+'.woff2)',{weight:w})
+ document.fonts.add(face);face.load()
+}
+const ink='#072244',snow='#fff',sun='#ffca18',sea='#1aafa9',pale='#e7f5f4',plum='#5e3878',ember='#e25920'
+const cuts=[5,10,15,25,34,40,55,65,75,80,95,105,110,115,120,125]
+const hits=cuts.map((t,i)=>[t,'thread-'+i,'swoosh',{gain:-9}])
+for(const [at,label] of [[.3,'string'],[1.43,'pair'],[3.35,'eight'],[7.35,'again'],[11.86,'sortlight'],[16.29,'tray'],[21.67,'open'],[26.43,'mask'],[29.36,'marked'],[33.25,'select'],[35.97,'label'],[39.25,'teach'],[42.56,'matches'],[45.32,'example-two'],[47.23,'teal'],[50.29,'example-three'],[52.29,'plum'],[56.53,'mean'],[61.44,'distance'],[66.47,'first'],[68.1,'next'],[71.88,'limit'],[74.26,'inspect'],[77.44,'gap'],[81.48,'widen'],[86.45,'narrow'],[90.13,'verify'],[94.27,'review'],[96.8,'pink'],[98.27,'rose'],[100.37,'review-gold'],[102.65,'gold'],[106.03,'sum'],[108.28,'count'],[110.78,'export'],[113.18,'table'],[116.69,'local'],[122.56,'check'],[126.36,'slide'],[128.48,'threaded']])hits.push([at,label,'click'])
+makeStage({duration:130,poster:12.9,hits:hits.sort((a,b)=>a[0]-b[0]),names:['home','blank','new','label','orange','labeltwo','teal','labelthree','trio','close','wide','rose','pink','gold','final','story'],
+draw(t,A){
+ const {ctx,type,reveal,mix,seg,ease,out,shot,line,box,disc,path,pointer,pad,images}=A
+ const title=(s,x,y,size,fill=ink,max=1740,align='left')=>type(s,x,y,size,fill,'Book',align,805,max,-size*.053)
+ const note=(s,x,y,size=45,fill=ink,max=1700,align='left',wt=610)=>type(s,x,y,size,fill,'UI',align,wt,max,-size*.033)
+ const move=(s,start,x,y,size,fill,max=1620)=>reveal(t,start,s,x,y,size,fill,'Book','left',780,max)
+ const frame=(n,src,x,y,w,r=10)=>shot(n,src,[x-w/2,y-w*src[3]/src[2]/2,w,w*src[3]/src[2]],r)
+ const stage=(fill=ink)=>box(0,0,1920,1080,fill)
+ function ring(x,y,r,c,w){
+   ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()
+ }
+ function bead(x,y,r,c){
+   if(r<1)return
+   ctx.save();ctx.translate(x,y)
+   const g=ctx.createRadialGradient(-.33*r,-.47*r,.04*r,0,0,r)
+   g.addColorStop(0,'#f0fffe');g.addColorStop(.22,c);g.addColorStop(.95,c);g.addColorStop(1,c)
+   ctx.shadowBlur=r*.23;ctx.shadowColor='#0002';ctx.shadowOffsetY=r*.12
+   disc(0,0,r,g)
+   ctx.shadowColor='transparent'
+   const tone=ctx.createRadialGradient(-.16*r,-.35*r,.3*r,0,0,1.05*r)
+   tone.addColorStop(0,'#00101e00');tone.addColorStop(.84,'#00101e50');tone.addColorStop(1,'#ffffff30')
+   disc(0,0,r,tone)
+   disc(0,0,.24*r,'#fef5c099');disc(0,0,.19*r,ink)
+   ctx.restore()
+ }
+ function band(x,y,r,n,count,scatter=0){
+   ring(x,y,r,sun,r*.04)
+   for(let i=0;i<count;i++){
+     const angle=Math.PI*2*i/count+n
+     const d=r+scatter*(.56+.44*Math.sin(i*5.2))
+     bead(x+Math.cos(angle)*d,y+Math.sin(angle)*d,r*.234,i===0?sea:i%3===0?sun:i%3===1?ember:plum)
+   }
+ }
+ function thread(y,speed=1,color=sun){
+   ctx.save();ctx.strokeStyle=color;ctx.lineWidth=4.5
+   ctx.beginPath()
+   for(let x=-5;x<=1930;x+=4){
+     const v=y+24*Math.sin(x*.007-t*.95*speed)+10*Math.sin(x*.009+t*.7*speed)
+     if(x<0)ctx.moveTo(x,v);else ctx.lineTo(x,v)
+   }
+   ctx.stroke();ctx.restore()
+ }
+ function first(){
+   stage(pale)
+   const k=seg(t,0,5)
+   band(495,505,285+21*k,-1.24+.27*t,12,132*(1-out(t,.3,2.65)))
+   title('Eight bracelets.',960,407,120,ink,836)
+   move('Enough teal?',1.12,960,544,121,ink,837)
+   if(t>2.68){
+     const u=out(t,2.68,3.43)
+     line(965,665,965+650*u,665,ink,4)
+     bead(965+650*u,665,34,sea)
+     note('One teal bead per bracelet',967,745,44,ink,778)
+   }
+   thread(967)
+ }
+ function pile(){
+   stage(ink)
+   title('Where did I stop?',100,175,118,snow)
+   const w=1480+135*seg(t,5,10)
+   const h=w*514/1450
+   ctx.drawImage(images.story,44,32,1450,514,960-w/2,265,w,h)
+   for(let i=0;i<6;i++){
+     const u=out(t,5.32+i*.32,5.65+i*.32)*(1-ease(t,7.35,7.66))
+     if(u>0)bead(960+w*((127+i*239)/1450-.5),895,31*u,sea)
+   }
+   if(t>=7.35)move('Start again.',7.35,212,956,99,sun)
+ }
+ function brand(){
+   stage(sun)
+   const k=.97+.07*seg(t,10,15)
+   ctx.save();ctx.translate(960,514);ctx.scale(k,k);ctx.translate(-960,-514)
+   note('12 DAYS OF AI     /     AI FOR PRODUCTIVITY',960,174,34,ink,1570,'center',770)
+   title('Sortlight',959,562,304,ink,1420,'center')
+   note('Teach a color. Check the count.',960,710,68,ink,1560,'center')
+   line(426,864,1494,864,ink,6)
+   ;[sea,plum,ember].forEach((c,i)=>bead(735+i*225,864,62*out(t,10.85+i*.4,11.42+i*.4),c))
+   ctx.restore()
+ }
+ function photo(){
+   stage(pale)
+   const u=seg(t,15,25)
+   const initial=t<21.67
+   const m=frame(initial?'home':'blank',[40,0,1504,972],720,539,1310+66*u)
+   title(t<20?'One tray':'Open photo',1474,410,79,ink,389)
+   note(t<20?'24 beads':'Same file',1474,532,49,ink,371)
+   note(t<20?'5 colors':'0 labels',1474,612,49,ink,371)
+   if(t<20)note('Generated sample',1474,725,34,ink,371)
+   else {
+     note('Local import',1474,725,34,ink,371)
+     pointer(...m(mix(1033,1391,ease(t,20.03,21.61)),mix(137,43,ease(t,20.1,21.55))),t,21.67)
+   }
+   thread(1019)
+ }
+ function detect(){
+   stage(ink)
+   const k=seg(t,25,34)
+   const m=frame('blank',[77,282,932,620],708,530,1246+53*k)
+   title(t<30?'Find beads':'Pick one',1412,390,73,snow,429)
+   note(t<30?'Colored pixels':'Orange first',1413,502,49,sun,430)
+   note(t<30?'touching on':'Choose the',1413,578,49,snow,430)
+   note(t<30?'four sides':'top left bead',1413,654,49,snow,430)
+   if(t<30){
+     const q=ease(t,25.31,29.44),x=96+881*q
+     const a=m(x,290),b=m(x,898)
+     line(...a,...b,sea,5)
+     const [u,v]=m(188,385)
+     ring(u,v,91+5*Math.sin(t*3),sun,4)
+   }else pointer(...m(mix(660,187,ease(t,30.49,33.12)),mix(603,387,ease(t,30.4,33.19))),t,33.25)
+ }
+ function teach(n,start,end,tap,name,index){
+   stage(sun)
+   const u=seg(t,start,end)
+   const field=n==='new'||n==='label'?594:n==='labelthree'?612:625
+   const crop=n==='new'||n==='label'?[517,289,550,414]:n==='labelthree'?[517,268,550,455]:[517,255,550,483]
+   const m=frame(n,crop,1260,535,896+67*u,29)
+   note('EXAMPLE  '+String(index).padStart(2,'0'),108,331,42)
+   title(name,96,494,123,ink,630)
+   line(111,597,639,597,ink,5)
+   bead(111+528*out(t,start+.1,tap),597,48,[ember,sea,plum,'#f59db0',sun][index-1])
+   pointer(...m(mix(718,966,ease(t,tap-1.25,tap-.1)),field),t,tap)
+ }
+ function table(n,name,start,end,focus,at){
+   stage(pale)
+   const u=seg(t,start,end)
+   title(name,115,159,100,ink,1700)
+   const m=frame(n,[57,262,1470,672],960,589,1620+82*u)
+   if(focus)pointer(...m(mix(737,focus[0],ease(t,at-1.1,at-.06)),mix(509,focus[1],ease(t,at-1.05,at-.06))),t,at)
+   thread(1032)
+ }
+ function model(){
+   stage(ink)
+   const k=seg(t,55,65)
+   title(t<60?'One color, one center':'How close is the next bead?',99,183,110,snow,1750)
+   note(t<60?'Mean RGB of the teaching examples':'RGB distance from the center',105,278,51,sun)
+   const sides=[[226,89,32],[35,166,161],[94,56,120]]
+   const dots=[[226,88,32],[35,164,160],[93,56,120]]
+   const source=t<60?sides:dots
+   for(let i=0;i<3;i++){
+     const x0=141+i*583
+     const u=out(t,55.36+i*.53,56.52+i*.53)
+     const y0=537+38*k
+     bead(x0+176,y0,109*u,[ember,sea,plum][i])
+     if(t>=60){
+       const p=out(t,60.2+i*.46,61.36+i*.46)
+       const x=x0+176+p*198
+       line(x0+310,y0,x,y0,snow,4)
+       bead(x,y0,58*p,[ember,sea,plum][i])
+     }
+     const y=y0+209
+     note(['Tangerine','Teal','Plum'][i],x0,y,53,snow)
+     note(t<60?source[i].join('   ·   '):['0.23','0.51','0.23'][i]+' points',x0,y+78,45,sun)
+   }
+   thread(996)
+ }
+ function gate(){
+   stage(pale)
+   const k=seg(t,65,75)
+   title(t<70?'Are the colors too close?':'Is the best match close enough?',99,181,111,ink,1740)
+   note(t<70?'Illustration with two possible labels':'Check the gold bead against Tangerine',106,288,53)
+   if(t<70){
+     for(let i=0;i<2;i++){
+       const y=508+219*i
+       note(['Coral','Rose'][i],119,y+19,60)
+       const x=450+(627+104.5*i)*out(t,65.4+.88*i,66.47+1.12*i)
+       line(450,y,1460,y,'#d0dddf',19)
+       line(450,y,x,y,ink,19)
+       bead(x,y,64,[ember,'#f69da5'][i])
+       note(i?'7 points':'6 points',1554,y+17,50)
+     }
+     move('Only 1 point apart. Review.',67.87,120,943,78,ink,1550)
+   }else{
+     const m=frame('trio',[55,273,972,645],700,645,1018+47*k)
+     const [x,y]=m(757,814)
+     ring(x,y,78+4*Math.sin(t*4),ink,5)
+     title('Limit',1310,523,91)
+     title('18',1282,775,279)
+     pointer(...m(mix(365,757,ease(t,72.8,74.18)),mix(581,814,ease(t,72.93,74.18))),t,74.26)
+   }
+   thread(1023)
+ }
+ function goldCase(){
+   stage(ink)
+   const k=seg(t,75,80)
+   frame('close',[517,255,550,483],618,535,930+41*k,29)
+   note('NEAREST COLOR',1211,327,41,sun)
+   title('Tangerine',1202,469,107,snow,587)
+   note('18.37 points',1211,610,64,snow)
+   line(1212,697,1212+542*out(t,76.75,77.53),697,sun,4)
+   note('Limit of 18',1211,788,60,sun)
+ }
+ function threshold(){
+   const wide=t>=81.48&&t<86.45
+   const n=wide?'wide':'trio'
+   stage(t>=90?ink:sun)
+   title(t<81.48?'Watch the gold bead':wide?'At 19, gold counts as orange':t<90?'Back to 18, back to review':'One point changes the inventory',99,174,106,t>=90?snow:ink)
+   const k=seg(t,80,95)
+   const l=frame(n,[605,582,311,320],459,592,668+53*k)
+   const m=frame(n,[1018,266,509,499],1348,584,702+45*k)
+   if(t<90){
+     const tap=t<84.5?81.48:86.45
+     pointer(...m(mix(t<84.5?1246:1312,t<84.5?1312:1298,ease(t,tap-1.24,tap)),743),t,tap)
+   }else{
+     pointer(...m(mix(1261,1344,ease(t,92.6,94.17)),mix(382,632,ease(t,92.63,94.19))),t,94.27)
+     const [x,y]=l(757,814)
+     ring(x,y,137+5*Math.sin(t*5),sun,5)
+   }
+ }
+ function total(){
+   stage(ink)
+   const k=seg(t,105,110)
+   const m=frame('final',[75,276,938,636],670,517,1118+45*k)
+   note('24 ASSIGNED',1360,287,40,sun)
+   note('5 examples',1360,416,63,snow,489)
+   note('19 predictions',1360,510,63,snow,489)
+   line(1363,605,1767,605,sun,5)
+   title('8 teal',1348,813,143,snow,479)
+   ;[[329,386],[757,386],[187,529],[615,529],[471,671],[895,671],[187,813],[615,813]].forEach(([x,y],i)=>{
+     const p=out(t,106+.27*i,106.26+.27*i)
+     if(p>0)ring(...m(x,y),79*p,sun,5)
+   })
+ }
+ function csv(){
+   stage(pale)
+   const k=seg(t,110,115)
+   const m=frame('final',[1183,105,364,163],1420,228,606+35*k)
+   title('Export CSV',103,246,119)
+   pointer(...m(mix(1274,1382,ease(t,110.18,110.77)),184),t,110.78)
+   const rows=[['Bead','Status','Label','Total','Distance'],['2','example','Teal','8','0.00'],['5','predicted','Teal','8','0.51'],['23','example','Gold','1','0.00']]
+   rows.forEach((row,j)=>{
+     const u=out(t,110.96+j*.45,111.65+j*.45)
+     const y=431+134*j+28*k
+     ctx.save();ctx.globalAlpha=u
+     row.forEach((s,i)=>note(s,[117,426,884,1272,1536][i]+(1-u)*50,y,51,ink,350,'left',j===0?815:550))
+     line(116,y+46,1770,y+46,'#789499',2)
+     ctx.restore()
+   })
+   thread(1017)
+ }
+ function local(){
+   stage(sun)
+   const u=seg(t,115,120)
+   const w=1195+87*u
+   frame('final',[49,0,1491,987],1187,524,w)
+   title('In this tab',82,432,93,ink,437)
+   note('Local model',89,563,50,ink,417)
+   note('Local photo',89,643,50,ink,417)
+   thread(1008,1,ink)
+ }
+ function limits(){
+   stage(pale)
+   title('Count with care',108,181,111)
+   const d=115+46*ease(t,121,123.3)
+   bead(380-d,531,128,sea)
+   bead(380+d,531,128,plum)
+   bead(1087,531,128,ember)
+   bead(1514,531,128,'#a03b11')
+   note('Leave space',383,825,57,ink,690,'center')
+   note('Keep the light even',1302,825,57,ink,890,'center')
+   thread(968)
+ }
+ function end(){
+   stage(ink)
+   for(let i=0;i<8;i++){
+     const u=out(t,125+.25*i,125.59+.25*i)
+     if(u>0)band(218+(i%4)*282,380+Math.floor(i/4)*306,96*u,.33*t+.29*i,12)
+   }
+   title('Sortlight',1263,436,121,snow,563)
+   move('Eight teal beads.',125.85,1266,591,75,sun,535)
+   move('Eight bracelets.',126.62,1266,682,75,sun,555)
+   note('Made with Codex, ImageGen, Sound and Motion Studio',108,973,32,pale,1730)
+   thread(108)
+ }
+ if(t<5)first()
+ else if(t<10)pile()
+ else if(t<15)brand()
+ else if(t<25)photo()
+ else if(t<34)detect()
+ else if(t<40)teach(t<35.97?'new':'label',34,40,39.25,'Tangerine',1)
+ else if(t<45.32)table('orange','One example finds six more',40,45.32,[329,386],45.32)
+ else if(t<47.23)teach('labeltwo',45.32,47.23,47.23,'Teal',2)
+ else if(t<50.29)table('teal','Eight teal beads',47.23,50.29,[471,385],50.29)
+ else if(t<52.29)teach('labelthree',50.29,52.29,52.29,'Plum',3)
+ else if(t<55)table('trio','Three examples classify 22 beads',52.29,55)
+ else if(t<65)model()
+ else if(t<75)gate()
+ else if(t<80)goldCase()
+ else if(t<95)threshold()
+ else if(t<98.27)teach('rose',95,98.27,98.27,'Rose',4)
+ else if(t<100.37)table('pink','One bead left',98.27,100.37,[1282,714],100.37)
+ else if(t<102.65)teach('gold',100.37,102.65,102.65,'Gold',5)
+ else if(t<105)table('final','The whole tray',102.65,105)
+ else if(t<110)total()
+ else if(t<115)csv()
+ else if(t<120)local()
+ else if(t<125)limits()
+ else end()
+ for(const c of cuts){
+   if(Math.abs(t-c)>.31)continue
+   const u=ease(t,c-.31,c+.31)
+   ctx.save();ctx.translate(-2430+u*4670,0);ctx.transform(1,0,-.1,1,0,0)
+   box(0,-5,2370,1100,sea)
+   for(let i=90;i<2370;i+=244){
+     line(i,-10,i,1090,ink,5)
+     for(let j=0;j<7;j++)disc(i,j*202-102+99*u,30,j%3===0?sun:snow)
+   }
+   ctx.restore()
+ }
+}})
+</script>
+</html>
