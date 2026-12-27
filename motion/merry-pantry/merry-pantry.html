@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Merry Pantry · A second helping</title>
+<style>body,html{margin:0;background:#173c1e;overflow:hidden}canvas{width:min(100vw,177.77778vh);height:auto;margin:auto;display:block}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script><script src="assets/demo.js"></script>
+<script>
+for(const [family,style] of [['Fraunces','normal'],['Fraunces','italic'],['Source-Serif-4','normal']]){
+  const f=new FontFace(family,'url(assets/'+family.toLowerCase()+'-latin-wght-'+style+'.woff2)',{weight:'100 900',style})
+  document.fonts.add(f);f.load()
+}
+const {shots,buy,first,headlines,menu}=MerryDemo
+const ivory='#fff3d7',pine='#173c1e',gold='#f0b126',red='#ad1c1a',ink='#361d12'
+const hits=[
+ [.3,'steam','shimmer',{gain:-7}],[2.46,'menu','swoosh',{gain:-6}],[3.71,'six','click',{gain:-2}],
+ [5.25,'home','whoosh',{gain:-5}],[6.26,'pantry','tick',{gain:-3}],[7.42,'send','click',{gain:-2}],
+ [8.14,'paper','swoosh',{gain:-6}],[9.29,'quantity','pop',{gain:-3}],[11.62,'guests','whoosh',{gain:-5}],
+ [12.28,'invitation','pop',{gain:-4}],[14.63,'shopping','click',{gain:-2}],[15.14,'ink','swoosh',{gain:-5}],
+ [16.42,'difference','pop',{gain:-3}],[18.37,'recipe','swoosh',{gain:-5}],[20.36,'substitution','click',{gain:-2}],
+ [21.98,'prep','click',{gain:-3}],[22.46,'schedule','whoosh',{gain:-5}],[24.04,'first step','pop',{gain:-3}],
+ [26.12,'download','click',{gain:-2}],[26.58,'receipt','swoosh',{gain:-5}],[27.44,'finish','shimmer',{gain:-9}]]
+function star(A,x,y,r,color){
+  const g=A.ctx
+  g.fillStyle=color
+  g.beginPath()
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,d=(i%2?.21:1)*r
+    g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)
+  }
+  g.closePath();g.fill()
+}
+function cloth(A,t,dark=false){
+  const {box,line,ctx:g}=A
+  box(0,0,1920,1080,dark?pine:ivory)
+  const pale=dark?'#ffffff08':'#9b180805'
+  for(let i=-1;i<37;i++){
+    box(i*64,0,22,1080,pale);box(0,i*64,1920,22,pale)
+  }
+  // Stars pulse behind the fixed paper texture.
+  for(const [i,[x,y]] of [[103,125],[76,945],[1814,177],[1793,948],[1664,93],[254,1012]].entries()){
+    star(A,x,y,(18+i%3*9)*(1+.19*Math.sin(t*2+i)),dark?gold:'#b38c44')
+  }
+}
+function menuArt(A,x,y,w){
+  const im=A.images.merry,rx=im.width/1280,ry=im.height/1280
+  A.ctx.drawImage(im,23*rx,8*ry,1234*rx,614*ry,x-w/2,y-w*.2488,w,w*.4976)
+}
+function pot(A,x,y,w){
+  const im=A.images.merry,rx=im.width/1280,ry=im.height/1280
+  A.ctx.drawImage(im,67*rx,697*ry,499*rx,551*ry,x-w/2,y-w*.552,w,w*1.104)
+}
+function headline(A,t,at,rows,small,dark=false){
+  const {type,reveal,line,ctx:g,out}=A
+  const color=dark?ivory:pine
+  const x=149
+  for(const [i,row] of rows.entries()){
+    const y=502+130*i
+    g.save();g.globalAlpha=out(t,at+i*.09,at+.57+i*.09)
+    type(row,x,y+36*(1-g.globalAlpha),119,color,'Fraunces','left','750',763,-5)
+    g.restore()
+  }
+  const k=out(t,at+.17,at+.8)
+  line(x,697,x+608*k,697,dark?gold:red,3)
+  g.save();g.globalAlpha=k
+  type(small,x,770,46,dark?ivory:ink,'Source-Serif-4','left','500',735,-.5)
+  g.restore()
+}
+function camera(A,n,from,x,y,w,t,at,motion=0){
+  const {shot,halo,ease}=A
+  const [sx,sy,sw,sh]=from,h=w*sh/sw
+  const d=motion*(1-ease(t,at,at+2.3))
+  halo(x+d,y,w,h,21,dShadow)
+  return shot(n,from,[x+d,y,w,h],21)
+}
+const dShadow='#1b14073b'
+function tap(A,t,n,which,when,p){
+  if(t<when-.72||t>when+.35)return
+  const {x,y,width:w,height:h}=shots[n][which]
+  const [u,v]=p(x+w*.67,y+h*.58)
+  const q=1-A.ease(t,when-.72,when-.11)
+  A.ctx.save();A.ctx.globalAlpha=A.out(t,when-.72,when-.45)*(1-A.ease(t,when+.12,when+.35))
+  A.pointer(u+66*q,v+85*q,t,when,red);A.ctx.restore()
+}
+function label(A,t,at,x,y,text){
+  const k=A.out(t,at,at+.55)
+  A.ctx.save();A.ctx.translate(x,y+20*(1-k));A.ctx.globalAlpha=k
+  A.box(-175,-40,350,80,red,40)
+  A.type(text,0,14,43,ivory,'Fraunces','center','700',310)
+  A.ctx.restore()
+}
+function ticket(A,t){
+  const {ctx:g,box,line,type,out}=A
+  const k=out(t,26.44,27.32)
+  const x=1322,y=539+320*(1-k)
+  g.save();g.translate(x,y);g.rotate(-.028)
+  g.shadowColor='#0c150363';g.shadowBlur=38;g.shadowOffsetY=18
+  box(-398,-396,796,792,ivory,17)
+  g.shadowColor='transparent'
+  for(const s of [-1,1]){
+    for(let i=-8;i<=8;i++)A.disc(i*45,s*399,11,pine)
+  }
+  type(headlines[0],0,-229,68,pine,'Fraunces','center','730',720,-2)
+  type(headlines[1],0,-150,40,ink,'Source-Serif-4','center','500')
+  line(-309,-103,309,-103,red,3)
+  for(const [i,d] of menu.entries()){
+    const [name,count]=d.split(' · '),y=4+i*104
+    type(name,-309,y,42,pine,'Fraunces','left','710',429)
+    type(count,309,y,40,ink,'Source-Serif-4','right','500',169)
+  }
+  line(-309,268,309,268,red,3)
+  star(A,0,323,25,gold)
+  g.restore()
+}
+makeStage({duration:30,poster:1.78,names:['merry','welcome','party','typed','shopping','revise','totals','ingredients','swap','timeline','saved'],hits,draw(t,A){
+  const {ctx:g,box,line,type,wipe,shot,ease,out,images:im}=A
+  if(t<2.46){
+    cloth(A,t)
+    menuArt(A,962,348,1048)
+    type('Merry Pantry',960,766,165,pine,'Fraunces','center','820',1420,-8)
+    star(A,354,700,36,gold);star(A,1562,700,36,gold)
+    g.save();g.globalAlpha=out(t,.16,.81)
+    type('Dinner for six. Then eight.',960,892,65,red,'Source-Serif-4','center','580')
+    g.restore()
+  }else if(t<5.25){
+    cloth(A,t,true)
+    const n=t<3.71?'welcome':'party'
+    const w=1470+47*ease(t,2.45,5.22)
+    const p=camera(A,n,[0,0,1584,992],960-w/2,540-w*496/1584,w,t,2.5)
+    tap(A,t,'welcome','first',3.71,p)
+  }else if(t<8.14){
+    cloth(A,t)
+    const n=t<6.26?'party':t<7.42?'typed':'shopping'
+    pot(A,494,251,181)
+    headline(A,t,5.16,['Start in','the pantry.'],'1 kg of potatoes is already at home.')
+    const p=camera(A,n,[23,260,855,720],924,159,917,t,5.25,44)
+    tap(A,t,'typed','send',7.42,p)
+  }else if(t<11.62||t>=15.14&&t<18.37){
+    const after=t>15,at=after?15.14:8.14
+    cloth(A,t,true)
+    star(A,198,301,52,gold)
+    headline(A,t,at,[after?'Eight guests.':'Six guests.',buy[after?2:1]+' more.'],'Merry subtracts the potatoes on hand.',true)
+    const p=camera(A,after?'totals':'shopping',[914,265,607,643],978,101,822,t,at,41)
+    const [x,y]=p(961,784),k=out(t,after?16.42:9.29,at+1.92)
+    if(k>0)line(x,y,x+k*680,y,red,5)
+  }else if(t<15.14){
+    cloth(A,t,true)
+    const n=t<14.63?'revise':'totals'
+    const p=camera(A,n,[0,0,1584,992],236,74,1448,t,11.62,42)
+    label(A,t,12.28,464,586,'Two more seats')
+    tap(A,t,'revise','list',14.63,p)
+  }else if(t<22.46){
+    cloth(A,t)
+    pot(A,465,255,193)
+    headline(A,t,18.33,['Change','the main.'],'Keep the side and dessert.')
+    const n=t<20.36?'ingredients':t<21.98?'swap':'timeline'
+    const p=camera(A,n,[894,110,647,867],1021,72,706,t,18.37,42)
+    tap(A,t,'ingredients','swap',20.36,p);tap(A,t,'swap','schedule',21.98,p)
+  }else if(t<26.58){
+    cloth(A,t)
+    star(A,219,291,47,red)
+    headline(A,t,22.42,['Start at',first+'.'],'Serve dinner at 6:30 PM.')
+    const p=camera(A,t<26.12?'timeline':'saved',[884,0,669,971],1035,46,681,t,22.46,33)
+    tap(A,t,'timeline','save',26.12,p)
+  }else{
+    cloth(A,t,true)
+    star(A,224,274,47,gold)
+    headline(A,t,26.54,['Merry','Pantry'],'Save the plan as a text file.',true)
+    ticket(A,t)
+  }
+  for(const at of [2.46,5.25,8.14,11.62,15.14,18.37,22.46,26.58])wipe(t,at,pine,gold)
+}})
+</script>
+</html>
