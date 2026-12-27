@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Prop Call · A theatre stockroom, traced</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [key,file,weight] of [['Book','source-serif-4-latin-wght-normal','100 900'],['Label','ibm-plex-mono-latin-500-normal','500'],['Body','inter-latin-wght-normal','100 900']]){
+ const f=new FontFace(key,'url(assets/'+file+'.woff2)',{weight})
+ document.fonts.add(f);f.load()
+}
+const paper='#fff7e9',ink='#211a15',green='#06492f',red='#bc3a16',sub='#887e68'
+makeStage({duration:75,poster:3.1,names:['umbrellas','intro','working','answers','booked','before','after','baseline','compact','inspect','verified','summary','runs'],hits:[
+ [.73,'open','whoosh'],[2.38,'hook','tick'],[5.6,'deck','whoosh'],[8.13,'play','click'],[11.32,'replay','tick'],[13.6,'one','tick'],[16.82,'tag','click'],[19.85,'held','tick'],[22.34,'trace','whoosh'],[25.48,'prompt','tick'],[27.03,'response','tick'],[29.1,'tool','click'],[33.1,'result','tick'],[35.49,'stock','whoosh'],[39.35,'alert','tick'],[42.08,'rule','click'],[45.48,'calendar','tick'],[48.42,'filtered','whoosh'],[50.5,'pass','click'],[52.2,'pair','tick'],[54.81,'agent','whoosh'],[58.5,'trim','click'],[61.35,'trial','whoosh'],[65.55,'four','tick'],[68.03,'limit','click'],[71.44,'close','whoosh'],[74.05,'cut','tick']
+],draw(t,A){
+ const {ctx:c,box,line,type,disc,shot,pointer,reveal,seg,ease,out,mix}=A
+ const label=(s,x,y,sz=27,col=ink,align='left')=>type(s,x,y,sz,col,'Label',align,500)
+ const title=(at,s,x,y,sz,col=ink,align='left',max=1660)=>reveal(t,at,s,x,y,sz,col,'Book',align,'680',max)
+ const tag=(x,y,w,n,col)=>{
+  c.save();c.translate(x,y)
+  A.path('M0 0L28 -48H'+w+'V48H28Z',col,3,paper)
+  disc(34,0,7,col);label(n,63,14,42,col);c.restore()
+ }
+ function plate(n,from,w,y=535,x=960){
+  const h=w*from[3]/from[2]
+  c.save();c.shadowColor='#03080428';c.shadowBlur=24;c.shadowOffsetY=14
+  box(x-w/2,y-h/2,w,h,'#fffcf2',12);c.restore()
+  return shot(n,from,[x-w/2,y-h/2,w,h],12)
+ }
+ function art(x,y,w){
+  c.drawImage(A.images.umbrellas,x,y,w,w*2/3)
+ }
+ function cap(count,name){
+  label('PROP CALL     /     '+count,82,73,25,green)
+  label(name,1838,73,25,green,'right')
+  line(82,105,1838,105,ink,2)
+ }
+ box(0,0,1920,1080,paper)
+ if(t<5.57){
+  const p=out(t,0,1.61)
+  box(0,0,33,1080,green)
+  label('THEATRE STOCK     /     29 DEC 2026',107,149)
+  art(1810-p*984,136-18*ease(t,1,5),985)
+  title(.22,'Prop Call',100,410,166,green)
+  title(.76,'Two umbrellas.',101,575,103,ink)
+  title(1.29,'One rehearsal.',101,693,103,ink)
+  line(104,820,104+1690*p,820,ink,2)
+  label('A  S E N T R Y  T R A C E  S T U D Y',109,930,30)
+ }else if(t<11.3){
+  box(0,0,1920,1080,green)
+  const w=1458+350*ease(t,6.1,9.8),y=538-87*ease(t,8.7,11)
+  const m=plate(t<8.13?'intro':'working',[0,0,1584,982],w,y)
+  pointer(...m(214+200*(1-ease(t,6.61,7.99)),548+110*(1-ease(t,6.61,7.99))),t,8.13,green)
+ }else if(t<16.83){
+  cap('01','UNFILTERED   /   TRIAL 01')
+  title(11.32,'The first answer',100,265,106)
+  const m=plate('answers',[32,382,744,369],1040+50*ease(t,12,16),645,624)
+  c.save();c.globalAlpha=out(t,13.01,13.66);tag(1266,498,276,'U-01',red);c.restore()
+  c.save();c.globalAlpha=out(t,14.33,15.01);tag(1266,648,276,'U-05',green);c.restore()
+  label('VERIFY BOTH TAGS',1278,816,27)
+  if(t>15.12)pointer(...m(93,474),t,16.7,green)
+ }else if(t<22.31){
+  cap('02','STOCK BOOK   /   29 DEC')
+  title(16.88,'Already booked.',96,312,131,red)
+  const m=plate('booked',[29,374,1526,330],1706+45*ease(t,17,22),610)
+  const [x,y]=m(933,657)
+  line(x,y,x+440*out(t,19.1,20.22),y,red,6)
+  label('U-01     /     HOLD BEGINS 29 DEC',105,946,36,red)
+ }else if(t<29.03){
+  cap('03','SENTRY   /   WATERFALL')
+  title(22.34,'Two calls and a lookup',95,290,116)
+  const m=plate('before',[252,39,1324,390],1702+43*ease(t,23,28),655)
+  if(t>24.66)pointer(...m(741+253*ease(t,25.6,27.13),328+39*ease(t,25.6,27.13)),t,25.48,green)
+ }else if(t<35.36){
+  cap('04','SENTRY   /   FIRST TRACE')
+  title(29.08,'0.16 ms',93,417,181,green)
+  label('LOOKUP DURATION',103,507,30)
+  title(31.24,'4,358 bytes',93,747,144,ink,'left',740)
+  label('RESPONSE BODY',103,826,30)
+  plate('baseline',[280,158,660,232],884+24*ease(t,30,35),514,1352)
+  label('AGENT ACTIVITY',1355,756,28,sub,'center')
+ }else if(t<42){
+  cap('05','THE TOOL RESPONSE')
+  title(35.51,'24 rows',95,332,157)
+  title(36.12,'to check.',95,493,125)
+  for(let i=0;i<24;i++){
+   const p=out(t,35.45+.067*i,36.13+.067*i)
+   c.save();c.translate(890+i%4*241,235+Math.floor(i/4)*134+(1-p)*85);c.globalAlpha=p;c.scale(.85,.85)
+   tag(0,0,222,'U-'+String(i+1).padStart(2,'0'),i===0&&t>39.25?red:ink)
+   c.restore()
+  }
+  title(39.32,'One missed hold.',99,847,76,red)
+ }else if(t<48.4){
+  box(0,0,1920,1080,green)
+  label('THE CHANGE     /     CHECK AVAILABILITY IN LOOKUP',94,100,30,paper)
+  title(42.08,'Keep only ready props.',92,298,107,paper)
+  title(42.67,'Exclude every active hold.',92,436,107,paper)
+  const d=out(t,43.7,45.22)
+  for(let i=0;i<7;i++){
+   let x=124+i*246
+   line(x,631,x,828,paper,1.5);label(String(26+i>31?'01':26+i),x+118,714,48,paper,'center')
+   if(i>=3&&i<6)box(x+2,750,242*d,48,'#ff9a7b')
+  }
+  label('U-01     /     29 DEC THROUGH 31 DEC',124,954,34,paper)
+ }else if(t<54.69){
+  cap('06','FILTERED   /   TRIAL 01')
+  title(48.42,'Two ready props.',92,298,126,green)
+  const m=plate('verified',[32,376,1529,389],1700+45*ease(t,48.8,54),634)
+  pointer(...m(791,456),t,50.5,green)
+  label('275 BYTES    /    BOTH IDS MATCH',101,978,31,green)
+ }else if(t<61.31){
+  cap('07','SENTRY   /   MODEL CALL 2')
+  for(let i=0;i<2;i++){
+   const x=96+895*i,col=i?green:red
+   title(54.8+i*.58,i?'448':'1,901',x,365,161,col)
+   label('INPUT TOKENS     /     '+(i?'AFTER':'BEFORE'),x+5,435,26,col)
+   plate(i?'compact':'baseline',[920,204,634,229],828,658,x+413)
+   box(x,892,(i?190:810)*out(t,56.81+i*.8,58.04+i*.86),31,col,3)
+  }
+ }else if(t<68){
+  cap('08','FOUR PAIRED TRIALS')
+  title(61.38,'Correct pairs',95,309,110)
+  title(61.82,'0 / 4',95,550,149,red)
+  label('UNFILTERED',104,611,29,red)
+  title(62.57,'4 / 4',95,803,149,green)
+  label('FILTERED',104,863,29,green)
+  plate('summary',[27,413,1524,578],1149+54*ease(t,62,66),595,1229)
+ }else if(t<71.42){
+  cap('09','LIMITS')
+  title(68.08,'One request.',93,472,147)
+  title(68.56,'One fictional ledger.',93,664,141,green)
+  label('LOCAL INFERENCE   /   MODEL CACHE AND MACHINE LOAD CAN AFFECT TIME',105,883,28)
+ }else{
+  box(0,0,1920,1080,green)
+  title(71.43,'Prop Call',960,513,209,paper,'center')
+  label('REPLAY THE RUNS     /     CHECK THE LEDGER',960,636,35,paper,'center')
+  label('SENTRY AGENT TRACING CHALLENGE',960,883,25,paper,'center')
+ }
+ for(const cut of [5.57,11.3,16.83,22.31,29.03,35.36,42,48.4,54.69,61.31,68,71.42]){
+  const progress=ease(t,cut-.25,cut+.25)
+  if(progress>0&&progress<1){
+   const x=-2040+progress*4020
+   box(x,0,2020,1080,'#deaa5c')
+   for(let j=0;j<10;j++){line(x+112+j*202,0,x+112+j*202,1080,'#184b37',31);line(x+43+j*202,0,x+43+j*202,1080,paper,7)}
+  }
+ }
+ line(0,1075,1920*t/75,1075,'#d19858',10)
+}})
+</script>
+</html>
