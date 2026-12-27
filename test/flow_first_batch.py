@@ -1,0 +1,60 @@
+from playwright.sync_api import expect
+import csv
+
+def run(p,narrow,snap,out):
+    q=p.locator
+    def op(id):q('#'+id).click()
+    def close():op('close')
+    expect(q('#expected')).to_have_text('$187.45')
+    expect(q('#savings')).to_have_text('+$18.42 vs. the usual plan')
+    expect(q('#boundary')).to_have_text('Below 65% rain, the plan changes.')
+    expect(q('#occupancy')).to_have_text('9 of 10 trays')
+    assert p.evaluate("Array.from(document.fonts,f=>f.status).every(s=>s=='loaded')")
+    snap('plan',{'rain':'#rain','count':'#occupancy','margin':'#expected','compare':'#compare'})
+    op('edit')
+    snap('ingredients',{'table':'#inputs table'})
+    close()
+    op('compare')
+    expect(q('#contents')).to_contain_text('286 possible')
+    expect(q('tbody .selected').last).to_contain_text('65–100%')
+    snap('comparison',{'summary':'#contents table','action':'#csv'})
+    with p.expect_download() as info:op('csv')
+    rows=list(csv.reader(info.value.path().read_text(encoding='utf8').splitlines()))
+    assert len(rows)==287 and max(float(row[6]) for row in rows[1:])==187.445
+    close()
+    p.evaluate('window.scrollTo(0,0)')
+    for x in ((65,64,50) if narrow else (68,66,65,64,62,60,58,56,54,52,50)):
+        q('#rain').fill(str(x))
+        expect(q('#occupancy')).to_have_text(('9' if x>=65 else '10')+' of 10 trays')
+        if not narrow and x!=50:snap('rain'+str(x))
+        if x==50:
+            expect(q('#expected')).to_have_text('$189.18')
+            expect(q('.item strong').last).to_have_text('3 trays')
+            snap('fifty',{'rain':'#rain','count':'#occupancy','margin':'#expected'})
+    op('less')
+    expect(q('#limit')).to_have_text('9')
+    op('more')
+    op('edit')
+    q('[name="0-yield"]').fill('0')
+    q('#inputs button').click()
+    expect(q('#drawer')).to_be_visible()
+    q('[name="0-yield"]').fill('6')
+    for i in range(3):q('[name="'+str(i)+'-cost"]').fill('20')
+    q('#inputs button').click()
+    expect(q('#expected')).to_have_text('$0.00')
+    op('reset')
+    expect(q('#expected')).to_have_text('$187.45')
+    op('how')
+    expect(q('#contents')).to_contain_text('Exact ties')
+    close()
+    if not narrow:
+        p.evaluate('window.print=()=>{window.printRequested=true}')
+        op('print')
+        assert p.evaluate('window.printRequested')
+        p.emulate_media(media='print')
+        expect(q('#expected')).to_be_visible()
+        expect(q('nav')).to_be_hidden()
+        if p.context.browser.browser_type.name=='chromium':
+            pdf=p.pdf(format='A4',landscape=True,print_background=True,path=out/'bake-plan.pdf')
+            assert len(pdf)>10000
+        p.emulate_media(media='screen')
