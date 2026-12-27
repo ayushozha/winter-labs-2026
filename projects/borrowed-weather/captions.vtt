@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.380 --> 00:00:06.600
+Tomorrow morning, how many people will rent a bike? One detail can make that question look deceptively easy.
+
+00:00:07.100 --> 00:00:13.100
+A historical file tells us what the weather was. A planner working a day ahead doesn't have that answer.
+
+00:00:13.600 --> 00:00:20.200
+Borrowed Weather tests how much that difference matters, using hourly rental counts from Washington, D.C.
+
+00:00:20.600 --> 00:00:27.860
+The test covers eight thousand six hundred and forty six hours in twenty twelve. Every model faces the same hours.
+
+00:00:28.300 --> 00:00:35.260
+At the start of each month, training stops a full day before the first target. Earlier rental counts stay available.
+
+00:00:35.680 --> 00:00:42.410
+First, give the model yesterday's weather. Its average absolute error is nearly fifty six rentals per hour.
+
+00:00:42.860 --> 00:00:50.730
+Now give it the weather that actually happened. The error falls to just over forty four. That input arrives too late.
+
+00:00:51.200 --> 00:00:58.530
+The gap appears in all twelve months. It grows from under four rentals in July, to over twenty in September.
+
+00:00:59.060 --> 00:01:05.820
+In hours flagged for rain or snow, the gap reaches almost thirty seven rentals. A second model shows a similar pattern.
+
+00:01:06.280 --> 00:01:13.810
+Could we just replace the future observations with yesterday's values? For those wet hours, that shortcut made the error worse.
+
+00:01:14.240 --> 00:01:21.790
+This study covers one system and one test year. We didn't have archived weather forecasts, so their value remains an open question.
+
+00:01:22.320 --> 00:01:31.310
+Before trusting a forecast, check each input against the clock. What did you actually know when you had to decide?
