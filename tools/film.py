@@ -22,6 +22,11 @@ def work(slug,a):
     shutil.copyfile(scripts.parent/'templates'/'kit.js',folder/'kit.js')
     for lib in ('camera.js','sequence.js'):
         if (Path('motion')/lib).is_file():shutil.copyfile(Path('motion')/lib,folder/lib)
+    assets=folder/'assets'
+    assets.mkdir(exist_ok=True,parents=True)
+    if (src/'assets').is_dir():
+        for f in (src/'assets').iterdir():
+            if f.is_file() and f.suffix in {'.woff2','.png','.svg','.webp'}:shutil.copyfile(f,assets/f.name)
     if a.sheet:
         step('render.py',html,'--sheet','--quiet')
         return
@@ -40,6 +45,17 @@ def work(slug,a):
     mp4=renders/(slug+'.mp4')
     if not mp4.is_file():mp4=renders/(slug+'_16x9.mp4')
     assert mp4.stat().st_size>10000
+    # The upstream -shortest mux can truncate final reordered video packets with some FFmpeg builds.
+    def picture_frames(f):
+        return int(step('ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=nb_frames','-of','csv=p=0',f,result=True))
+    if picture_frames(mp4)!=round(duration*24):
+        picture=renders/'.cache'/mp4.name
+        assert picture_frames(picture)==round(duration*24)
+        step('ffmpeg','-nostdin','-loglevel','error','-y','-i',picture,'-i',audio/'mix.wav','-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',mp4)
+        delivery=renders/'deliver.json'
+        sheet=json.loads(delivery.read_text(encoding='utf8'))
+        sheet['items'][0]['size_bytes']=mp4.stat().st_size
+        delivery.write_text(json.dumps(sheet,indent=2),encoding='utf8')
     step('check.py',mp4,'--sync',audio/'sfx_events.json')
     step('ffmpeg','-nostdin','-loglevel','error','-xerror','-i',mp4,'-f','null','-')
     info=json.loads(step('ffprobe','-v','error','-of','json','-show_entries','stream=codec_name,width,height,duration,nb_frames',mp4,result=True))

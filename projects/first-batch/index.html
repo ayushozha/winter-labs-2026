@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning bake plan · First Batch</title>
+<meta name="theme-color" content="#fff6df">
+<meta name="description" content="Compare bake plans for two sample days. Find the forecast at which a different tray mix would earn more.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23b60019'/%3E%3Cpath fill='%23fff6df' d='M10 6h22v6H18v6h11v6H18v10h-8Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="bake.css">
+</head>
+<body>
+<header>
+<div class="brand"><span class="etch croissant"></span>First Batch</div>
+<nav>
+<button id="how">How it works</button>
+<button id="reset">Reset <span aria-hidden="true">➜</span></button>
+<button class="red" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V2h12v6m0 9h4V8H2v9h4m0-4h12v9H6zM6 11h1"/></svg>Print plan</button>
+</nav>
+</header>
+<main>
+<h1>Morning bake plan</h1>
+<div id="spread">
+<section class="settings">
+<h2>Oven &amp; forecast</h2>
+<div class="row-label" id="tray-heading">Tray limit</div>
+<div class="stepper" role="group" aria-labelledby="tray-heading"><button id="less" aria-label="Use one fewer tray">−</button><output id="limit">10</output><button id="more" aria-label="Allow one more tray">+</button></div>
+<label class="rain-label" for="rain">Chance of rain <output id="chance" for="rain">70%</output></label>
+<input id="rain" type="range" min="0" max="100" value="70">
+<div class="ends"><span>0%</span><span>100%</span></div>
+<button class="thin" id="edit" aria-haspopup="dialog">Edit demand &amp; costs <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg></button>
+<p class="note" id="note">Based on two sample days.</p>
+</section>
+<section class="plan" aria-label="Recommended bake plan">
+<div class="lead"><span>Recommended batch</span><strong id="occupancy"></strong></div>
+<div id="items"></div>
+<div class="money" aria-live="polite" aria-atomic="true"><div><h2>Expected margin</h2><p id="savings"></p></div><strong id="expected"></strong></div>
+<div class="band"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M2 28a24 22 0 0 1 48 0q-6-5-13 0-10-5-22 0-7-5-13 0ZM26 2v4c-7 5-10 13-11 22m11-22c8 5 10 13 11 22m-11-2v18a5 5 0 0 1-10 0"/></svg><span id="boundary"></span><button id="compare">See comparison</button></div>
+</section>
+</div>
+</main>
+<dialog id="drawer" aria-labelledby="dialog-title">
+<div class="drawer-head"><h2 id="dialog-title"></h2><button aria-label="Close" id="close">×</button></div>
+<div id="contents"></div>
+</dialog>
+<script type="module" src="bake.mjs"></script>
+</body>
+</html>

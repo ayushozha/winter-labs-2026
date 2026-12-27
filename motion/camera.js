@@ -6,11 +6,15 @@ function makeStage({duration,poster,hits,names,draw}) {
   const screen=document.getElementById('stage')
   const ctx=screen.getContext('2d',{alpha:false,willReadFrequently:true})
   const images={}
-  window.ready=Promise.all([document.fonts.ready,...names.map(async n=>{
+  // Keep each local renderer worker to one concurrent image request.
+  window.ready=(async()=>{
+   await document.fonts.ready
+   for(const n of names){
     const im=images[n]=new Image()
     im.src='assets/'+n+'.png'
     await im.decode()
-  })])
+   }
+  })()
   const mix=(a,b,p)=>a+(b-a)*p
   const seg=(t,a,b)=>K.seg(t,a,b)
   const ease=(t,a,b)=>K.ease.inOutCubic(seg(t,a,b))

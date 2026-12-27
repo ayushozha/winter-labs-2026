@@ -13,6 +13,7 @@ async function copyWeb(from,to){
     if(f.name.startsWith('.')||f.isSymbolicLink())continue
     const src=path.join(from,f.name),dest=path.join(to,f.name)
     if(f.isDirectory() && ['assets','public','data'].includes(f.name))await copyWeb(src,dest)
+    if(f.isFile() && /^OFL-[a-z0-9-]+\.txt$/.test(f.name))await copyFile(src,dest)
     if(f.isFile() && /\.(?:html|m?js|css|webmanifest|json|wasm|svg|webp|png|jpe?g|woff2|vtt|csv)$/i.test(f.name) &&
        !/\.test\.|\.local\.|^project\.json|^package/.test(f.name))await copyFile(src,dest)
   }

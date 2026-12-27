@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>First Batch · The tenth tray</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+const face=new FontFace('Bake','url(assets/anton-latin-400-normal.woff2)')
+document.fonts.add(face);face.load()
+const font=new FontFace('Black','url(assets/barlow-latin-900-normal.woff2)')
+document.fonts.add(font);font.load()
+const states=[70,68,66,65,64,62,60,58,56,54,52,50]
+const still=v=>v===70?'plan':v===50?'fifty':'rain'+v
+makeStage({
+ duration:48,poster:6.4,names:['art','ingredients','comparison',...states.map(still)],
+ hits:[
+ ...Array.from({length:10},(_,i)=>[.2+i*.155,'tray'+i,'tick',{gain:-5,pan:i%5*.3-.6}]),
+ [2.43,'mystery','thud'],[4.43,'brand','impact'],[5.14,'bun','rustle'],[6.82,'order','whoosh'],
+ [9.52,'forecast','swoosh'],[10.02,'mist','sizzle',{len:4.9,gain:-9}],[11.24,'rolls','tick'],[12.6,'rye','tick'],[13.29,'twists','tick'],
+ [15.65,'space','whoomp'],[16.29,'sheets','rustle',{len:3.5}],[19.16,'last','tick',{gain:1}],
+ [21.49,'load','whoosh'],[22.36,'rain','click'],[24.26,'result','swoosh'],[26.64,'tenth','pop'],
+ [27.75,'margin','whoosh'],[29.69,'expected','thud'],[31.25,'compare','click'],[33.75,'slider','swoosh'],
+ [34.41,'drag','click'],[35.14,'threshold','tick'],[36.34,'drop','click'],[37.04,'tenth-tray','rustle'],
+ [39.4,'one-more','whoomp'],[40.26,'extra-twist','tick',{gain:4}],[44.32,'stamp','impact']
+ ],
+ draw(t,A){
+   const {ctx:c,seg,ease,out,mix,pad,box,line,disc,type,reveal,shot,images,pointer,halo}=A
+   const paper='#fff6df',ink='#230810',red='#bb001b',rose='#ffc8c9'
+   function label(s,y,fill=ink,x=960,align='center'){
+     type(s,x,y,33,fill,'Consolas,monospace',align,'bold',1610,2.3)
+   }
+   function big(s,y,h,fill=ink,x=960,w=1650){type(s,x,y,h,fill,'Bake','center','400',w,-h*.012)}
+   function etch(i,x,y,w,tilt=0){
+     const im=images.art,h=w*im.height/im.width
+     c.save();c.translate(x,y);c.rotate(tilt)
+     c.drawImage(im,(i%2)*im.width/2,(i>1?1:0)*im.height/2,im.width/2,im.height/2,-w/2,-h/2,w,h);c.restore()
+   }
+   function table(src,crop,width,cy=540){
+     const h=crop[3]*width/crop[2],x=960-width/2,y=cy-h/2
+     halo(x,y,width,h,16)
+     return shot(src,crop,[x,y,width,h],16)
+   }
+   function rule(y,fg=red){line(112,y,1808,y,fg,4)}
+   function rays(u){
+     c.save();c.translate(960,536);c.rotate(.022*u)
+     c.globalAlpha=.17
+     for(let i=0;i<54;i++){line(0,300,0,1500,paper,4);c.rotate(Math.PI/27)}
+     c.restore()
+   }
+   function oven(number,dt,end=false){
+     c.save();c.translate(960,520);const z=.978+.009*dt;c.scale(z,z);c.translate(-960,-520)
+     for(let i=0;i<10;i++){
+       let u=end?1:out(dt,.1+i*.155,.62+i*.155)
+       let x=143+332*(i%5),y=271+247*Math.floor(i/5)+80*(1-u)
+       c.save();c.globalAlpha=u
+       box(x,y,300,218,i===9?red:ink,13)
+       box(x+5,y+5,290,208,paper,10)
+       if(i<number){
+         let j=end?(i<3?1:i<7?2:3):[1,2,1,3,2,1,3,2,2,3][i]
+         const v=(i===9&&end)?out(dt,.47,1.02):1
+         c.globalAlpha*=v
+         etch(j,x+150,y+110-(1-v)*190,258,(1-v)*.4)
+       }else if(!end){
+         const v=out(dt,2.02,2.46)
+         c.globalAlpha*=v;big('?',y+161,130,red,x+150)
+       }
+       c.restore()
+     }
+     c.restore()
+   }
+   function change(at){
+     if(Math.abs(t-at)>.37)return
+     const p=ease(t,at-.37,at+.37),x=mix(-1250,3160,p)
+     c.save();c.translate(x,0);c.transform(1,0,-.14,1,0,0)
+     box(-1030,-5,2210,1100,red)
+     for(let i=-5;i<=5;i++){c.save();c.translate(204*i,0);box(-25,-3,55,1087,rose);c.restore()}
+     c.restore()
+   }
+   box(0,0,1920,1080,paper)
+   if(t<4.43){
+     label('THE MORNING SHIFT     /     05.00',132)
+     rule(192,ink);oven(9,t)
+     reveal(t,1.76,'Fill all ten trays?',960,954,141,ink,'Bake','center','400')
+   }else if(t<6.82||t>44.32){
+     const end=t>44,dt=t-(end?44.32:4.43)
+     box(0,0,1920,1080,red);rays(dt)
+     const k=out(dt,-.02,.6)
+     c.save();c.translate(960,534);c.scale(k*(1+.012*dt),k*(1+.012*dt))
+     box(-687,-292,1374,584,paper,274)
+     box(-673,-278,1346,556,red,260);box(-665,-270,1330,540,paper,251)
+     etch(0,-429,1,306,Math.sin(dt*2)*.056)
+     big('First Batch',87,196,ink,143,826);c.restore()
+     label(end?'CHECK THE PLAN BEFORE YOU BAKE':'WHEN THE WEATHER CHANGES THE BAKE',954,paper)
+   }else if(t<9.52){
+     box(0,0,1920,1080,ink);rays(t)
+     const w=1398+26*(t-6.82)
+     table('plan',[0,0,1584,990],w,525)
+     label('TWO FICTIONAL MORNINGS',1040,paper)
+   }else if(t<15.65){
+     box(0,0,1920,1080,ink)
+     for(let i=0;i<138;i++){
+       let x=(i*191+2340-93*t)%1990,y=(i*257+t*(421+i%19*13))%1190-70
+       line(x,y,x-9,y+56,'#ffc8c934',3)
+     }
+     label('INPUTS    /    PIECES PER DAY',129,paper)
+     const loc=table('ingredients',[368,411,846,245],1650+48*ease(t,9.52,15.65),517)
+     for(let [at,row] of [[11.14,1],[12.46,0],[13.26,2]]){
+       let u=out(t,at,at+.37)
+       if(u)line(...loc(740,522+row*56),...loc(740+180*u,522+row*56),red,4)
+     }
+     type('In the rain, demand shifts toward rolls.',960,927,66,paper,'Black','center')
+   }else if(t<21.49){
+     rule(153,ink);rule(920,ink)
+     label('EVERY FEASIBLE MIX    /    INCLUDING UNUSED SLOTS',104)
+     const count=Math.round(286*(1-(1-seg(t,15.7,19.18))**2))
+     for(let i=0;i<286;i++){
+       const x=138+i%26*35,y=268+Math.floor(i/26)*51+7*Math.sin(2*t+i%26*.28)
+       box(x,y,26,38,i<count?red:'#f0dcbf',3);if(i<count)line(x+7,y+9,x+18,y+9,paper,3)
+     }
+     big(String(count),693,341+4*(t-15.6),red,1438,608)
+     type('possible plans',1438,801,58,ink,'Black','center')
+     label('RYE   +   ROLLS   +   TWISTS   ≤   10 TRAYS',1003)
+   }else if(t<24.26){
+     const u=t-21.49
+     box(0,0,1920,1080,red);rays(u)
+     label('SAMPLE FORECAST',183,paper)
+     const map=table('plan',[7,540,461,200],1380+22*u,550)
+     pointer(...map(314+106*(1-ease(t,21.58,22.36)),662-52*(1-ease(t,21.58,22.36))),t,22.36)
+   }else if(t<27.75||t>=37.04&&t<39.4){
+     const second=t>37,at=second?37.04:24.26
+     box(0,0,1920,1080,ink)
+     label(second?'50% RAIN    /    ALL TEN TRAYS':'70% RAIN    /    ONE SLOT OPEN',108,paper)
+     const loc=table(second?'fifty':'plan',[483,271,1091,480],1690+12*(t-at),554)
+     const u=out(t,at+.19,at+.9)
+     if(u>0)line(...loc(1288,329),...loc(1288+263*u,329),red,4)
+     const z=out(t,at+.1,at+.86)
+     type(second?'3 rye   /   4 rolls   /   3 twists':'3 rye   /   4 rolls   /   2 twists',960,1011+80*(1-z),57,paper,'Black','center')
+   }else if(t<31.25){
+     label('EXPECTED MARGIN     /     SAMPLE DAYS',126)
+     rule(175,ink)
+     const map=table('plan',[482,753,1090,234],1684+12*(t-27.75),519)
+     reveal(t,28.49,'An $18.42 advantage.',960,939,111,red,'Bake','center','400')
+     if(t>30.41){const p=ease(t,30.41,31.21);pointer(...map(942+477*p,844+88*p),t,31.25)}
+   }else if(t<33.75){
+     box(0,0,1920,1080,ink)
+     label('RECOMMENDED    /    USUAL',168,paper)
+     table('comparison',[372,168,839,220],1644+22*(t-31.25),497)
+     type('Subtract first. Round at the end.',960,899,69,paper,'Black','center')
+   }else if(t<37.04){
+     box(0,0,1920,1080,red);rays(t)
+     const u=ease(t,34.41,36.34),v=states.reduce((a,b)=>Math.abs(a-(70-u*20))<Math.abs(b-(70-u*20))?a:b)
+     const m=table(still(v),[7,540,461,200],1450,541)
+     const x=314-77*u+82*(1-ease(t,33.77,34.4))
+     pointer(...m(x,662),t,t<35.4?34.41:36.34)
+     label('CHANGE ONLY THE FORECAST',145,paper)
+     type('Watch what happens below 65%.',960,974,59,paper,'Black','center')
+   }else{
+     rule(187,ink);label('THE SAME COSTS     /     A DIFFERENT FORECAST',118)
+     oven(10,t-39.4,true)
+     reveal(t,39.74,'One more tray of twists.',960,947,119,red,'Bake','center','400')
+   }
+   for(const at of [4.43,6.82,9.52,15.65,21.49,24.26,27.75,33.75,37.04,39.4,44.32])change(at)
+ }
+})
+</script></html>
