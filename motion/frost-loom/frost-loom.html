@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Frost Loom · First light</title>
+<style>html,body{margin:0;background:#032435;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script src="assets/ice.js"></script>
+<script src="assets/paint.js"></script>
+<script>
+for(const [name,file,weight] of [['Shore','source-serif-4-latin-wght-normal','200 900'],['Snow','outfit-latin-wght-normal','100 900']]){
+  const face=new FontFace(name,'url(assets/'+file+'.woff2)',{weight})
+  document.fonts.add(face);face.load()
+}
+const white='#fff7e8',gold='#ffd17b',aqua='#81f9ff',navy='#042432'
+const {panes,cells,solve,start,place,choose,missing}=Loom
+const {W,H,sprite,xy,draw,snowfall,glow,ring,twig}=IceArt
+const pane=panes[0],base=start(pane),route=solve(base),states=[base]
+for(const r of route)states.push(place(states.at(-1),r.from,r.to))
+const taps=[9.4,12.05,14.35,16.4,19.25]
+const contacts=taps.flatMap((s,i)=>[[s,'branch '+(i+1),'click',{gain:-3,pan:i%2?.2:-.2}],
+ [s+.43,'crystal '+(i+1),i===4?'shimmer':'chime',{gain:i===4?-6:-10,reverb:.27}]])
+function center(g,x,y,s,fn){
+  g.save();g.translate(x,y);g.scale(s,s);g.translate(-W/2,-H/2);fn();g.restore()
+}
+function label(A,value,x,y){
+  A.type(value,x,y,35,gold,'Snow','left','510',680,6)
+}
+function title(A,t,final){
+  const {ctx:g,images:im,out,seg,mix,type,reveal,ease}=A
+  const u=final?t-28:t
+  const v=out(u,0,1.4)
+  const size=final?.94+v*.13:1.4-.18*ease(t,0,4)
+  const x=final?960:542
+  const y=final?414:573
+  center(g,x,y,size,()=>{
+    const length=final?155:255
+    const progress=final?out(u,0,.9):.24+.76*out(t,0,1.5)
+    g.save();g.translate(W/2,H/2)
+    g.rotate(final?-.07+.075*ease(u,0,3.8):.15-.19*ease(u,0,4))
+    for(let j=0;j<6;j++){
+      g.rotate(Math.PI/3)
+      g.save()
+      const reach=length*progress
+      g.beginPath();g.rect(0,-48,reach,96);g.clip()
+      for(let k=0;k<3;k++)g.drawImage(im.gems,81,838,511,182,k*length/3,-23,length/3+4,46)
+      g.restore()
+      glow(g,reach,0,38,'143,230,255',.72)
+      if(!final)sprite(g,im.gems,1,reach,0,41*progress)
+    }
+    g.restore()
+    glow(g,W/2,H/2,156,'0,211,255',.82)
+    sprite(g,im.gems,0,W/2,H/2,169+4*Math.sin(2*t))
+  })
+  if(final){
+    reveal(u,0,'Frost Loom',960,763,172,white,'Shore','center','325')
+    const alpha=out(u,.57,1.43)
+    g.save();g.globalAlpha=alpha
+    type('PLAY IN YOUR BROWSER',960,855,34,gold,'Snow','center','470',1500,7)
+    g.restore()
+  }else{
+    type('Frost Loom',964,610+9*(1-v),166,white,'Shore','left','325',840,-6)
+    g.save();g.globalAlpha=out(t,.4,1.45)
+    type('A puzzle on the ice',974,711,54,gold,'Snow','left','340',820,1)
+    g.restore()
+  }
+}
+function first(A,t){
+  const {ctx:g,ease,out,images:im,shot,pointer}=A
+  const u=t-4
+  const size=1.02+.095*ease(u,0,4)
+  const alpha=out(u,0,.85)
+  center(g,510,574,size,()=>{
+    draw(g,im.gems,pane,base,{time:t,grid:alpha,seed:[0,.24,.48].map(v=>out(u,v,v+1.1)),options:choose(base,t<6.68?1:2)})
+  })
+  A.reveal(u,0,'Three lengths.',1018,419,104,white,'Shore','left','330',788)
+  A.reveal(u,.3,'Five branches.',1018,535,104,white,'Shore','left','330',788)
+  const y=618+48*(1-out(u,.62,1.32))
+  g.save();g.globalAlpha=out(u,.58,1.2)
+  const map=shot(t<6.68?'first':'hinted',[1072,510,451,149],[1015,y,781,258],28)
+  const [x1,y1]=map(1131,618),[x2,y2]=map(1329,604)
+  if(t>=5.15&&t<7.6)pointer(x1+(x2-x1)*ease(t,5.51,6.51),y1+(y2-y1)*ease(t,5.51,6.51),t,6.68,navy)
+  g.restore()
+}
+function solveBoard(A,t){
+  const {ctx:g,images:im,seg,ease,out,mix}=A
+  const count=taps.filter(s=>s<=t).length
+  const prev=count?route[count-1]:null
+  const next=route[count]
+  const s=states[count]
+  const age=count?t-taps[count-1]:10
+  const focus=next&&t>taps[count]-1.26
+  const x=602,y=570
+  const z=1.21+.14*ease(t,8,15)-.11*ease(t,18.8,22.35)
+  center(g,x,y,z,()=>{
+    draw(g,im.gems,pane,s,{time:t,grow:prev,age,celebrate:t-19.68,options:focus?choose(s,next.span,next.from):new Map(),anchor:focus?next.from:-1,hover:focus?next.to:-1})
+  })
+  const idx=focus?count:count-1
+  if(idx>=0&&t-taps[idx]<.7){
+    const target=route[idx],when=taps[idx]
+    const a=xy(target.from),b=xy(target.to),p=ease(t,when-1.18,when-.14)
+    const xx=x+(mix(a[0],b[0],p)-W/2)*z
+    const yy=y+(mix(a[1],b[1],p)-H/2)*z
+    g.save();g.globalAlpha=out(t,when-1.26,when-.98)*(1-ease(t,when+.22,when+.61))
+    A.pointer(xx+3,yy+5,t,when,navy);g.restore()
+  }
+  const reached=6-missing(states[Math.max(0,count-(age<.43?1:0))])
+  label(A,'FIRST LIGHT',1190,368)
+  A.type(reached+' / 6',1174,580,196,white,'Shore','left','340',590,-8)
+  A.type('crystals reached',1190,652,49,aqua,'Snow','left','365')
+  A.line(1190,704,1710,704,'#6ab0c8',2)
+  const message=reached===6?'Pane complete':(5-count===1?'1 branch left':(5-count)+' branches left')
+  A.type(message,1190,793,52,gold,'Snow','left','390')
+  if(reached===6)glow(g,1430,590,370,'72,217,255',.22*Math.sin(Math.PI*seg(t,19.68,22)))
+}
+makeStage({duration:32,poster:2.7,names:['lake','gems','first','hinted','lantern'],hits:[
+ [.22,'ice forms','swell',{gain:-7}], [1.25,'facets','shimmer',{gain:-7}], [3.95,'lake','whoosh',{gain:-7}],
+ [4.55,'grow','scrape',{len:.74,gain:-12}],[6.68,'length','click'],[7.97,'closer','swoosh',{gain:-9}],
+ ...contacts,[22.07,'crossing','whoosh',{gain:-9}],[23.6,'legend','tick'],[27.9,'surface','swell',{gain:-8}],
+ [28.48,'seal','shimmer',{gain:-6}],[29.48,'close','tick',{gain:-5}]
+],draw(t,A){
+  const {ctx:g,images:im,seg,ease}=A
+  g.drawImage(im.lake,0,-48,1920,1201)
+  snowfall(g,1920,1080,t,148)
+  if(t<4)title(A,t,false)
+  else if(t<8)first(A,t)
+  else if(t<22)solveBoard(A,t)
+  else if(t<28){
+    const size=1.0+.07*ease(t,22,27.95)
+    center(g,1370,579,size,()=>{
+      const p=panes[7],s=start(p)
+      draw(g,im.gems,p,s,{time:t,options:choose(s,1+Math.min(2,Math.floor((t-22)/2)))})
+    })
+    A.reveal(t,22.03,'Eight panes.',202,531,118,white,'Shore','left','315',800)
+    A.reveal(t,22.75,'Take your time.',203,664,81,aqua,'Snow','left','315',795)
+    const width=650*ease(t,23.35,24.2)
+    A.line(208,729,209+width,729,gold,2)
+  }else title(A,t,true)
+  for(const cut of [4,8,22,28]){
+    if(Math.abs(t-cut)>.41)continue
+    g.save()
+    const b=seg(t,cut-.4,cut+.4)
+    const x=-860+3600*ease(t,cut-.4,cut+.4)
+    const alpha=Math.sin(b*Math.PI)**2
+    g.globalAlpha=.57*alpha
+    glow(g,x,540,1060,'153,246,255',1)
+    g.restore()
+  }
+}})
+</script>
+</html>
