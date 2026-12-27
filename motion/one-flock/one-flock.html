@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>One Flock · How many birds?</title>
+<style>html,body{margin:0;background:#133920;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [key,file] of [['Book','source-serif-4-latin-wght-normal'],['Body','inter-latin-wght-normal']]){
+ const f=new FontFace(key,'url(assets/'+file+'.woff2)',{weight:'100 900'})
+ document.fonts.add(f);f.load()
+}
+const paper='#fcf6e2',pine='#0f4028',rust='#aa390c',rule='#b8b99b'
+makeStage({duration:47,poster:3.1,names:['marsh','birds','pier','hide','path','path2','path3','path4','invite','report'],hits:[
+ [.58,'open','whoosh'],[2.8,'title','tick'],[5,'page','whoosh'],[7.92,'hide','click'],[10.6,'cross','whoosh'],[12,'left','tick'],[13.5,'right','tick'],[15.9,'new','whoosh'],[17,'egret','tick'],[18.2,'mallard','tick'],[19.4,'stilt','tick'],[20.5,'perch','tick'],[21.9,'practice','whoosh'],[23.3,'path','click'],[25.65,'first','click'],[29,'second','click'],[31.7,'third','click'],[33.2,'share','whoosh'],[35.3,'create','click'],[38.9,'compare','whoosh'],[42.2,'gap','tick'],[44.35,'close','whoosh']
+],draw(t,A){
+ const {ctx:c,box,line,type,disc,shot,pointer,reveal,seg,ease,out,mix}=A
+ const label=(s,x,y,sz=30,col=pine,a='left')=>type(s,x,y,sz,col,'Body',a,670,1680,2)
+ const title=(at,s,x,y,sz,col=pine,a='left',max=1700)=>reveal(t,at,s,x,y,sz,col,'Book',a,690,max)
+ const paperShot=(n,from,x,y,w,h,corner=18)=>{
+  A.halo(x,y,w,h,corner,'#13230f25')
+  return shot(n,from,[x,y,w,h],corner)
+ }
+ const bird=(i,x,y,w)=>{
+  c.save();c.translate(x,y);c.globalCompositeOperation='multiply'
+  const im=A.images.birds,bw=im.width/2,bh=im.height/2
+  c.drawImage(im,bw*(i%2),bh*Math.floor(i/2),bw,bh,-w/2,-w/3,w,2*w/3);c.restore()
+ }
+ const landscape=()=>{
+  const im=A.images.marsh,w=3500-135*Math.sin(t*.32),h=w*im.height/im.width
+  c.drawImage(im,1410-w*.76,314-h*.37,w,h)
+  const g=c.createLinearGradient(0,0,1360,40)
+  g.addColorStop(0,'#fbf6e5dc');g.addColorStop(.65,'#fbf6e58e');g.addColorStop(1,'#fbf6e500')
+  box(0,0,1920,1080,g)
+  for(let j=0;j<24;j++){
+   const x=(j*477+t*(10+j%6))%1910,y=1025-(t*12+j*387)%1000
+   disc(x,y,2+(j%4)*.8,'#fff6d98a')
+  }
+ }
+ box(0,0,1920,1080,paper)
+ if(t<5||t>=44.35){
+  const start=t<5?0:44.35
+  landscape()
+  label('LAGOON WATCH     /     01',115,261,34)
+  line(115,302,115+615*out(t,start,start+1.2),302,pine,3)
+  title(start+.1,'One Flock',102,552,215,pine,'left',1120)
+  title(start+.65,t<5?'How many birds?':'Three views. One count.',117,683,78,rust,'left',1090)
+ }else if(t<10.6){
+  label('01     /     SIMULTANEOUS SIGHTINGS',115,116)
+  title(5.1,t<7.92?'Three at the pier.':'Two at the hide.',107,292,128)
+  const w=1730+56*ease(t,5,10.6),h=w*312/968
+  const m=paperShot(t<7.92?'pier':'hide',[20,385,968,312],960-w/2,381,w,h)
+  pointer(...m(628+112*ease(t,6.7,7.9),466),t,7.92,pine)
+ }else if(t<15.9){
+  label('02     /     OVERLAP',112,118)
+  title(10.7,'Which birds did we both see?',105,275,113)
+  const converged=ease(t,12.6,14.3)
+  const x=522+322*converged,y=1398-316*converged
+  c.save();c.globalAlpha=.25;c.fillStyle='#7eae83';c.beginPath();c.ellipse(x,630,412,267,0,0,Math.PI*2);c.fill()
+  c.fillStyle='#f5a954';c.beginPath();c.ellipse(y,630,380,267,0,0,Math.PI*2);c.fill();c.restore()
+  label('PIER    3',x-180,460,30,pine,'center');label('HIDE    2',y+172,460,30,rust,'center')
+  const left=[x-242,x-5,x+224]
+  left.forEach((u,j)=>bird(0,u,667-28*Math.sin(t+j),245))
+  c.save();c.globalAlpha=1-converged
+  ;[-1,1].forEach((s,j)=>bird(0,mix(y+s*128,left[j+1],converged),665,247))
+  c.restore()
+  title(14.1,'Three could explain both views.',960,991,59,rust,'center')
+ }else if(t<21.9){
+  label('03     /     THE LOWER BOUND',115,112)
+  title(16,'Keep the highest count for each species.',105,252,100)
+  let sum=0
+  ;[3,6,4,1].forEach((v,i)=>{
+   const at=[16.65,17.85,19.05,20.15][i],p=out(t,at,at+.75)
+   if(p>.25)sum+=v
+   const x=287+i*365
+   c.save();c.globalAlpha=p
+   bird(i,x,512+70*(1-p),338)
+   type(v,x,812,150,rust,'Book','center',700)
+   if(i)label('+',x-179,786,58,pine,'center')
+   c.restore()
+  })
+  line(108,880,1812,880,rule,3)
+  label('MINIMUM OBSERVED',115,988,38)
+  type(sum+' birds',1795,999,96,pine,'Book','right',700)
+ }else if(t<33.2){
+  const w=1810+27*ease(t,22,32.8),h=w*595/1544
+  label('04     /     PRACTICE ROUND',105,102)
+  const caption=t<25.65?'Try the path.':t<31.7?'The minimum holds at 14.':'Now the minimum is 15.'
+  title(t<25.65?22:t<31.7?25.65:31.7,caption,100,253,107)
+  const n=t<23.3?'pier':t<25.65?'path':t<29?'path2':t<31.7?'path3':'path4'
+  const m=paperShot(n,[20,384,1544,595],960-w/2,320,w,h)
+  const mixIn=ease(t,23.55,25)
+  pointer(...m(871+40*mixIn,465+95*mixIn),t,t<24?23.3:t<28?25.65:t<30.5?29:31.7,pine)
+ }else if(t<38.9){
+  box(0,0,1920,1080,pine)
+  label('05     /     LIVE ROOM',95,155,33,paper)
+  title(33.25,'Invite a',95,410,146,paper)
+  title(33.53,'friend.',95,557,146,paper)
+  title(34.36,'Two hours to count',96,757,54,'#d4e4bc')
+  title(34.6,'from different stations.',96,830,54,'#d4e4bc')
+  if(t<35.3){
+   const m=paperShot('path4',[992,399,580,580],838,64,947,947)
+   pointer(...m(1301,914),t,35.3,rust)
+  }else{
+   const w=976+36*ease(t,35.3,38.9)
+   paperShot('invite',[429,185,726,616],1320-w/2,540-w*308/726,w,w*616/726)
+  }
+ }else{
+  label('06     /     COMPARE',94,169)
+  title(39,'At least 15.',92,419,113)
+  title(40,'At most 37.',92,573,113,rust)
+  title(41.48,'Check the mallards first.',98,773,50)
+  const w=882+36*ease(t,39,44.3)
+  paperShot('report',[442,94,700,804],1350-w/2,540-w*402/700,w,w*804/700)
+ }
+ for(const cut of [5,10.6,15.9,21.9,33.2,38.9,44.35])A.wipe(t,cut,pine,'#d9af57')
+}})
+</script></html>
