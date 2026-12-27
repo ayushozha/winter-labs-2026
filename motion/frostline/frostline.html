@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Frostline · One stroke, six arms</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+
+const sky='#02081e',ink='#62f6fc',milk='#f2f7ff'
+const styles=['glacier','ink6','ink12','ink18','ink24','ink30','drawn','fine','plates','violet','petals']
+function paintArm(A,len,lace){
+  const {ctx,line}=A
+  ctx.save();ctx.beginPath();ctx.rect(-280,-len,560,len+2);ctx.clip()
+  line(0,0,0,-444,ink,6)
+  if(lace>0){
+    ctx.globalAlpha*=lace
+    for(let sign of [-1,1]){
+      for(let i=0;i<7;i++){
+        const y=-84-i*51,L=42+93*Math.sin((i+.8)*Math.PI/7.6)
+        line(0,y,sign*L,y-L*.57,milk,3)
+        for(let j=1;j<L/14;j++){
+          let u=j*13,v=y-u*.57,twig=(1-u/L)*38
+          line(sign*u,v,sign*u,v-twig,ink,2)
+          line(sign*u,v,sign*(u+twig),v,ink,1.4)
+        }
+      }
+      for(let i=1;i<7;i++)line(0,-i*12,sign*10.392*i,-6*i,milk,1.4)
+    }
+  }
+  ctx.restore()
+}
+function field(A,t,x,y){
+  const {box,disc,line,ctx}=A
+  box(0,0,1920,1080,sky)
+  let g=ctx.createRadialGradient(x,y,5,x,y,860)
+  g.addColorStop(0,'#11859c');g.addColorStop(.2,'#0c3661');g.addColorStop(1,sky);box(0,0,1920,1080,g)
+  for(let j=0;j<245;j++){
+    let z=(j*19%17)/17,px=(j*1911+31*t*z)%1920,py=(j*j*29+95*t*(.21+z))%1100-10
+    disc(px,py,z*2.25,'rgba(200,243,255,'+(.09+.54*z)+')')
+  }
+}
+function snow(A,t,x,y,z,angle=0){
+  const {ease,out,ctx,disc}=A
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(z,z)
+  for(let i=0;i<6;i++){
+    const u=i===0?ease(t,.2,3.24):out(t,5.08+(i-1)*.68,6.22+(i-1)*.68)
+    ctx.save();ctx.rotate(i*Math.PI/3);paintArm(A,u*449,out(t,3.06,5))
+    if(u&&u<1)disc(0,-443*u,7,milk)
+    ctx.restore()
+  }
+  disc(0,0,6,milk);ctx.restore()
+}
+makeStage({duration:42,poster:11.28,names:styles,
+ hits:[[.28,'start','tick'],[3.13,'bloom','whoosh'],...Array.from({length:5},(_,i)=>[5.08+i*.68,'ice'+i,'click',{pan:i*.34-.68}]),
+ [9.65,'title','impact'],[13.1,'pad','whoosh'],[14.4,'stroke','click'],[19.36,'fine','tick'],[22.2,'plates','click'],
+ [25.6,'lilac','tick'],[29.95,'grow','whoosh'],[35.34,'save','click'],[37.55,'out','whoosh']],
+ draw(t,A){
+ const {ctx,box,disc,seg,mix,ease,out,shot,pointer,type,reveal,line,wipe}=A
+ let turn=ease(t,4.32,8.95),title=ease(t,8.9,10.25),cx=mix(585,960,turn)+405*title,cy=780-240*turn
+ field(A,t,cx,cy)
+ if(t<13.1){
+   snow(A,t,cx,cy,1.45-.46*turn+.02*Math.sin(t*1.3),-.22+.022*t)
+   if(t<5){
+     ctx.save();ctx.globalAlpha=1-ease(t,4.12,4.9)
+     reveal(t,.42,'One line.',1005,540,154,milk,'Georgia','left','400')
+     type('01    /    06',1014,638,32,ink,'Consolas','left','400',600,6);ctx.restore()
+   }else if(t<9.4){
+     const count=Math.min(6,2+Math.floor((t-5.08)/.68))
+     type(String(count).padStart(2,'0'),130,566,112,milk,'Segoe UI','left','300')
+     type('×  60°',146,655,43,ink,'Consolas')
+   }
+   if(t>9.4){
+     reveal(t,9.46,'Frostline',116,558,199,milk,'Segoe UI','left','600',820)
+     reveal(t,9.97,'Draw in six directions.',130,657,56,ink,'Georgia','left','400')
+   }
+ }else if(t<29.95){
+   const u=seg(t,14.4,17.38),frame=Math.min(6,Math.floor(u*6.08))
+   const state=t<19.36?styles[frame]:t<22.2?'fine':t<25.6?'plates':'violet'
+   const zoom=ease(t,13.4,14.5)-ease(t,17.35,19.05)
+   const sc=1.02+zoom*.58+ease(t,19.35,22.2)*.049
+   const map=shot(state,[0,0,1584,992],[960-792*sc+385*zoom+39*Math.sin((t-13.1)*.64),540-496*sc+315*zoom+6*Math.cos((t-13.1)*.77),1584*sc,992*sc],20)
+   let px=176+820*(.54+.2*u),py=90.5+820*(.11+.12*u+.046*Math.sin(u*2*Math.PI))
+   const goals=[[17.65,19.36,1248,489],[20.16,22.2,1340,331],[23.94,25.6,1264,757],[27.9,29.85,947,949]]
+   let tap=14.4
+   for(const [a,b,x,y] of goals){
+     const g=ease(t,a,b);px=mix(px,x,g);py=mix(py,y,g)
+     if(t>a)tap=b
+   }
+   pointer(...map(px,py),t,tap,'#142955')
+ }else if(t<37.55){
+   const map=shot('violet',[0,0,1584,992],[144,29,1632,1022],18)
+   const [x,y]=map(586,500)
+   if(t<34.3){
+     ctx.save();const rad=430*(1-ease(t,30.15,34.25))
+     ctx.beginPath();ctx.arc(x,y,398,0,7);ctx.moveTo(x+430-rad,y);ctx.arc(x,y,430-rad,0,7,true)
+     ctx.clip('evenodd');const g=ctx.createRadialGradient(x,y,0,x,y,396);g.addColorStop(0,'#177d9b');g.addColorStop(1,'#050e28');box(x-410,y-410,820,820,g);ctx.restore()
+   }
+   const g=ease(t,33.85,35.34)
+   pointer(...map(947+505*g,949-911*g),t,t<33?30:35.34)
+   const h=out(t,35.34,36.25)
+   if(h>0){box(1275,132,471,99*h,milk,13);ctx.save();ctx.globalAlpha=h;type('frostline-A7F9C2.svg',1510,196,34,sky,'Consolas','center');ctx.restore()}
+ }else{
+   field(A,t,1430,540)
+   snow(A,t,1430,540,.85+(t-37.55)*.025,(t-37.55)*.17)
+   reveal(t,37.63,'Frostline',120,546,183,milk,'Segoe UI','left','600')
+   reveal(t,38.3,'Make a crystal of your own.',135,644,54,ink,'Georgia','left','400')
+ }
+ for(const cut of [13.1,29.95,37.55])wipe(t,cut,'#0d385b',ink)
+ box(0,0,1920,1080,'rgba(0,5,20,'+(.48*(1-out(t,0,.4)+ease(t,41.5,42)))+')')
+}})
+</script>
+</html>
