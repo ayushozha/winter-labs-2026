@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Shelter Run · A blank is a question</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+
+const face=new FontFace('Bay','url(assets/anton-latin-400-normal.woff2)')
+document.fonts.add(face);face.load()
+const dark='#091626',ivory='#fff6df',red='#ff5515',mint='#9ae6c5'
+function shelter(A,x,y,r){
+ const {ctx,box,path,disc,line}=A
+ ctx.save();ctx.translate(x,y);ctx.scale(r,r)
+ path('M-221-220H222L279-141H-275Z',null,0,red)
+ box(-275,-141,554,27,ivory)
+ box(-241,-114,31,354,ivory);box(209,-114,31,354,ivory)
+ box(-143,78,289,30,red);box(-128,108,22,70,red);box(103,108,22,70,red)
+ for(let j=0;j<3;j++)line(-160+j*37,-12,-110+j*37,-61,ivory,7)
+ ctx.restore()
+}
+function cards(A,t){
+ const {ctx,box,type,line,seg,ease,disc}=A
+ const u=ease(t,0,4.48)
+ ctx.save();ctx.translate(960,540);ctx.rotate(-.09+.09*u);ctx.scale(.85+.17*u,.85+.17*u)
+ box(-1410,-900,2820,1830,ivory)
+ for(let i=-6;i<7;i++){
+   const y=i*151
+   if(i===0)box(-1400,y-76,2800,150,'#ffdfbc')
+   line(-1400,y-76,1400,y-76,'#bcb39b',2)
+   type(String([3578,3579,3580,3582,3585,3588,6549,6245,6160,3565,6159,6158,3563][i+6]),-940+t*38,y+31,97,dark,'Consolas')
+   type(i===0?'SUNSET BLVD':'SAN FRANCISCO',-451+t*38,y+30,66,dark,'Consolas')
+   box(296+t*38,y-62,363,124,i===0?red:'#eae2cd',3)
+   if(i===0&&Math.floor(t*2.6)%2===0)line(323+t*38,y-42,323+t*38,y+42,ivory,8)
+   if(i!==0)type('—',475+t*38,y+22,70,'#a8a08f','Consolas','center')
+   type('SF',860+t*38,y+28,77,dark,'Bay')
+ }
+ ctx.restore()
+ type('SHELTER',1445+38*t,420,36,dark,'Consolas','center','700',260,6)
+}
+makeStage({duration:46,poster:18.2,names:['plan','search','eight','shelter','second','unsure','log'],
+ hits:[[.41,'row','tick'],[1.63,'row2','tick'],[3.28,'row3','tick'],[4.72,'records','impact'],[10.97,'ask','whoosh'],
+ [14,'uncertain','click'],[15.6,'station','impact'],[19.85,'map','whoosh'],[21.67,'choice','click'],[23.86,'count','tick'],
+ [26.23,'loop','click'],[33.95,'shelter','click'],[35.22,'stop','click'],[37.02,'unsure','tick'],[39.21,'file','click'],[42,'sign','impact']],
+ draw(t,A){
+ const {ctx,disc,box,line,reveal,type,ease,seg,mix,out,pointer,shot,wipe}=A
+ box(0,0,1920,1080,dark)
+ if(t<4.72)cards(A,t)
+ else if(t<10.97){
+   const n=Math.round(2268*out(t,4.8,8.7))
+   for(let i=0;i<3260;i++){
+     const col=i%50,row=Math.floor(i/50)
+     box(1035+col*15.5,91+row*13.7+Math.sin(t*1.7+col*.1)*11,10,8,i<n?red:'#334154',1)
+   }
+   type('APRIL 2026    /    DATASF',105,221,31,ivory,'Consolas','left','700',900,5)
+   type(n.toLocaleString('en-US'),92,589,322,ivory,'Bay','left','400',852)
+   reveal(t,5.24,'blank shelter fields',111,707,67,red,'Segoe UI','left','600')
+   reveal(t,6.55,'3,260 Muni stops',111,804,48,ivory,'Consolas','left','400')
+ }else if(t<15.6){
+   for(let j=0;j<24;j++)line(j*109-t*27,0,j*109+290-t*27,1080,'#122238',3)
+   ctx.save();ctx.globalAlpha=1-.82*ease(t,11.8,14.2)
+   shelter(A,1417,535,.92+.055*(t-11));ctx.restore()
+   reveal(t,11,'No shelter?',113,528,159,ivory,'Bay')
+   if(t>13.8)reveal(t,13.8,'Unknown.',116,719,146,red,'Bay')
+ }else if(t<19.85||t>=42){
+   const a=t<20?15.6:42
+   ctx.save();ctx.translate(1402,520);ctx.rotate(-.09+.027*(t-a))
+   for(let i=-6;i<7;i++){line(i*136,-760,i*136,760,'#2c3746',2);line(-630,i*163,730,i*163,'#2c3746',2)}
+   ctx.restore()
+   shelter(A,1447,530,(.89+.15*out(t,a,a+1.25)+.017*(t-a)))
+   reveal(t,a,'SHELTER RUN',120,585,181,ivory,'Bay','left','400',952)
+   reveal(t,a+.35,t<20?'A field plan for San Francisco.':'Leave a usable field log.',127,714,53,red,'Segoe UI','left','600')
+ }else if(t<38.48){
+   const state=t<21.67?'search':t<23.86?'plan':t<26.23?'eight':t<33.95?'plan':t<35.22?'shelter':t<37.02?'second':'unsure'
+   const mapZoom=ease(t,26.25,27.65)-ease(t,29.5,31.5),zoom=ease(t,31.5,33.7)
+   const k=.969+.36*mapZoom+.46*zoom
+   const m=shot(state,[0,0,1584,992],[960-792*k+256*mapZoom-497*zoom+27*Math.sin(t*.87),539-496*k+18*Math.sin(t*1.2),1584*k,992*k],14)
+   let px=223,py=210,tap=21.67
+   for(const [a,b,x,y] of [[21.82,23.86,1514,246],[25.58,26.23,1443,252],[26.58,28.67,629,456],[31,33.95,1144,516],[34.39,35.22,1124,543],[35.54,37.02,1470,592]]){
+     const f=ease(t,a,b);px=mix(px,x,f);py=mix(py,y,f);if(t>=a)tap=b
+   }
+   if(t<29.4||t>31.5)pointer(...m(px,py),t,tap,dark)
+   if(t>27.2&&t<31.3){
+     const u=out(t,27.2,27.8)
+     box(124,816,772*u,111,dark,8)
+     if(u>.95)type('Straight-line estimate',167,887,48,ivory,'Consolas','left','600')
+   }
+   if(t>31.8){
+     box(64,52,510,67,red,7)
+     type('SAMPLE OBSERVATIONS',319,98,32,dark,'Consolas','center','700',470,3)
+   }
+ }else{
+   const z=1.09+.07*ease(t,38.6,39.2),m=shot('unsure',[0,0,1584,992],[1855-1584*z,65,1584*z,992*z],14)
+   pointer(...m(1466,42+55*(1-out(t,38.48,39.21))),t,39.21,dark)
+   const u=out(t,39.21,40)
+   ctx.save();ctx.translate(87,1100-804*u-20*(t-39.21));box(0,0,1090,541,dark,16)
+   type('SAMPLE CSV   /   LOOP 02',67,100,45,red,'Consolas','left','700')
+   line(67,146,1023,146,'#687381',1.5)
+   type('STOP ID       SOURCE      CHECK',68,228,44,ivory,'Consolas')
+   type('6549          missing     shelter',68,332,44,mint,'Consolas')
+   type('3565          missing     unsure',68,436,44,mint,'Consolas')
+   ctx.restore()
+ }
+ for(const cut of [4.72,10.97,15.6,19.85,38.48,42])wipe(t,cut,red,ivory)
+}})
+</script>
+</html>
