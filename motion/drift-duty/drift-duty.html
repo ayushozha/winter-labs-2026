@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Drift Duty · Snowed in</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+</script><script src="assets/plow.js"></script><script>
+for(const [n,f,w] of [['Plow','barlow-condensed-latin-800-normal','800'],['UI','inter-latin-wght-normal','100 900'],['Mono','ibm-plex-mono-latin-500-normal','500']]){
+ const face=new FontFace(n,'url(assets/'+f+'.woff2)',{weight:w})
+ document.fonts.add(face);face.load()
+}
+const navy='#081932',gold='#ffbf34',white='#fffcf8',mint='#83ffda'
+const plans=duty.roads.map(l=>duty.plan(l))
+let drawWorld
+function run(t,n,at,speed,steps=plans[n]){
+ let l=duty.roads[n],s=duty.start(l),elapsed=Math.max(0,t-at)*speed,dir='right'
+ for(let d of steps){
+  const m=duty.leg(l,s,d)
+  if(elapsed<m.time)return [l,s,m,elapsed/m.time,dir,t]
+  elapsed-=m.time;dir=d;s=duty.step(l,s,d)
+ }
+ return [l,s,null,0,dir,t]
+}
+makeStage({duration:49,poster:46.25,names:['map','shifts','village','score'],hits:[
+ [.65,'snow','tick'],[2.3,'glow','tick'],[4.94,'plow','whoosh'],[6.48,'beam','tick'],[9.32,'go','whoosh'],[10.8,'up','click'],[12.25,'turn','click'],[14.5,'first','tick'],[16.8,'second','tick'],[19.43,'last','tick'],[21.42,'change','whoosh'],[23.42,'barrier','click'],[26.57,'empty','tick'],[29.68,'crate','click'],[31.74,'shift','whoosh'],[33.8,'salt','tick'],[36.55,'next','tick'],[38.38,'time','whoosh'],[41.33,'record','tick'],[44.03,'home','whoosh'],[46.45,'light','tick']
+],draw(t,A){
+ const {ctx:c,box,shot,type,reveal,ease,out,seg,line}=A
+ drawWorld??=duty.renderer(c,A.images.map)
+ const head=(at,s,y,size,color=white,x=960,align='center')=>{
+  c.save();c.translate(x,y);c.transform(1,0,-.11,1,0,0);c.translate(-x,-y)
+  c.shadowBlur=22;c.shadowColor='#021332';c.shadowOffsetY=9
+  reveal(t,at,s,x,y,size,color,'Plow',align,800,1760);c.restore()
+ }
+ function lower(at,caption,n){
+  box(0,910,1920,170,'#061934f5')
+  type(n,71,1011,31,gold,'Mono','left',500)
+  reveal(t,at,caption,1855,1024,61,white,'UI','right',730,1330)
+ }
+ function paint(data,cx,cy,k){
+  c.save();c.translate(960,540);c.scale(k,k);c.translate(-cx,-cy)
+  drawWorld(...data,{noArrows:true,snow:390});c.restore()
+ }
+ box(0,0,1920,1080,navy)
+ if(t<4.93){
+  const p=ease(t,0,5)
+  paint(run(t,0,7,1,[]),642+170*p,289,1.91-.18*p)
+  box(0,0,1920,1080,'#06163336')
+  head(.32,'SNOWED IN',813-42*p,211)
+  box(638,846,644,78,navy,13);type('05:40    /    EARLY SHIFT',960,898,34,gold,'Mono','center',500)
+ }else if(t<9.35){
+  const v=run(t,0,5.53,.39,['right','right'])
+  const [x,y]=v[2]?duty.position(v[2],v[3]):duty.xy(v[1].pos)
+  paint(v,Math.min(1198,x+78),y,2.98-.56*ease(t,5,9.4))
+  lower(5.02,'One plow on duty.','VILLAGE  /  06:00')
+ }else if(t<21.35){
+  const v=run(t,0,10.8,.47)
+  paint(v,800,438,1.245)
+  const elapsed=Math.max(0,t-10.8)*.47
+  head(9.38,'DRIFT DUTY',82,56,gold,42,'left')
+  const a=t<12.22?'↑':t<14.47?'←':'→'
+  box(1592,33,260,95,navy,12)
+  type('TURN   '+a,1722,100,43,white,'UI','center',730)
+  lower(t<14.7?9.45:14.7,t<14.7?'One arrow. One block.':'Cross under every pin.','01   /   FIRST LIGHT')
+ }else if(t<31.68){
+  let v=run(t,1,23.56,1.02)
+  const p=ease(t,21.45,24.12)
+  paint(v,865-65*p,468+19*p+78*ease(t,27.15,29.5),1.56-.33*p)
+  lower(t<26.34?21.47:26.34,t<26.34?'The shortcut is closed.':'Restock at a yellow crate.','02   /   THE LONG WAY')
+  box(71,45,302,80,navy,10)
+  type('SALT   '+v[1].salt+' / 2',222,101,41,gold,'Mono','center',500)
+ }else if(t<38.28){
+  const v=run(t,3,29.11,1.31)
+  paint(v,800,480+83*(1-ease(t,34.4,35.9)),1.25)
+  lower(31.9,'One bag at a time.','04   /   LAST ROUND')
+  box(71,45,302,80,navy,10);type('SALT   '+v[1].salt+' / 1',222,101,41,mint,'Mono','center',500)
+ }else if(t<44.01){
+  paint(run(t,2,33,1),800,492,1.27)
+  box(0,0,1920,1080,'#021638bf')
+  const w=921+64*ease(t,38.6,44)
+  shot('shifts',[487,220,610,561],[500-w/2,540-w*.46,w,w*.92],23)
+  head(38.48,'FOUR SHIFTS',441,137,gold,1046,'left')
+  head(39.89,'TIMED OR FREE',588,108,white,1046,'left')
+  type('CHASE YOUR BEST ROUTE',1054,714,32,white,'Mono','left',500)
+ }else{
+  const v=run(t,0,44.01,.25,['right','right'])
+  paint(v,800,460,1.24)
+  box(0,0,1920,1080,'#02163855')
+  head(44.12,'DRIFT DUTY',527,248,gold)
+  box(411,811,1098,109,navy,18)
+  type('SNOWED IN     /     PLAY IN YOUR BROWSER',960,881,36,white,'Mono','center',500)
+ }
+ for(let i=0;i<64;i++){
+  const x=(i*1993+t*53)%1932-6,y=(i*571.49+(i%15+11)*t*8)%1100-10
+  c.save();c.globalAlpha=.22+i%5*.1;box(x,y,4+i%9,4+i%9,white);c.restore()
+ }
+ for(let cut of [4.93,9.35,21.35,31.68,38.28,44.01]){
+  const p=seg(t,cut-.19,cut+.19)
+  if(p>0&&p<1){
+   c.save();c.globalAlpha=.88*Math.sin(Math.PI*p)**3
+   for(let i=0;i<48;i++)box(0,i*23,1920,25,i%3?'#d6edff':'#7bb6ef')
+   c.restore()
+  }
+ }
+}})
+</script>
+</html>
