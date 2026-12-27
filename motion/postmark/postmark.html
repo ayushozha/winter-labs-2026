@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Postmark · Reading Room Two</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,file,w] of [['Book','source-serif-4-latin-wght-normal','200 900'],['Text','inter-latin-wght-normal','100 900'],['Code','ibm-plex-mono-latin-500-normal','500']]){
+ const f=new FontFace(n,'url(assets/'+file+'.woff2)',{weight:w})
+ document.fonts.add(f);f.load()
+}
+const ink='#0d213b',fog='#d7e5eb',paper='#fff3dd',red='#bc3024',sun='#ffcb58'
+function transport(t,A){
+ const {ctx,shot,box,line,disc,type,ease,out,seg,mix,path}=A
+ const stop=3.89,brake=ease(t,stop-.08,stop+.18),v=Math.min(t,stop)
+ const dt=600*v,scale=mix(1.03,1.35,seg(t,0,6.1)),jolt=brake*Math.sin((t-stop)*42)*22*Math.exp(-Math.max(0,t-stop)*4)
+ box(0,0,1920,1080,'#09182b')
+ ctx.save()
+ ctx.translate(974,581);ctx.scale(scale,scale);ctx.rotate(-.105)
+ box(-1300,-166,2600,351,'#243853')
+ for(let k=-10;k<10;k++){
+  const x=129*k
+  const g=ctx.createLinearGradient(x,0,x+100,0)
+  const a=.5+.5*Math.sin(dt/48+k)
+  g.addColorStop(0,'#0b1827');g.addColorStop(.34,'#64798a');g.addColorStop(.46+.16*a,'#9badbb');g.addColorStop(.96,'#0f2236')
+  box(x,-144,116,291,g,18)
+  ctx.save();ctx.translate(x+58,167)
+  disc(0,0,38,'#0a172a');disc(0,0,29,'#55697c')
+  ctx.rotate(dt/58);line(-23,0,23,0,'#16283b',7)
+  ctx.restore()
+ }
+ const x=mix(-1330,-216,out(t,.02,5.12))+jolt, y=mix(-635,-38,ease(t,0,1.06))+Math.sin(42*t)*2*(1-brake)
+ ctx.save();ctx.translate(x,y);ctx.rotate(-.048+Math.sin(35*t)*.004)
+ ctx.shadowColor='#040e1ec9';ctx.shadowOffsetY=21;ctx.shadowBlur=25
+ box(-264,-156,528,312,paper,6)
+ ctx.shadowColor='transparent';path('M-263 150L-10 -36L264 150 M-263 -151L0 60L263 -151','#b9a680',3)
+ disc(0,51,34,red);disc(0,51,27,'#a52521')
+ type('L-0042',-232,114,20,ink,'Code')
+ ctx.restore()
+ box(44,-330,159,660,'#081728',18);box(53,-324,142,648,'#465b70',12)
+ box(82,-275,84,550,'#14233b',16)
+ for(const y of [-300,300]){disc(125,y,13,'#91a3ae');line(118,y+5,132,y-5,ink,4)}
+ for(let i=0;i<3;i++){
+  const c=t<stop?(t>i+.55?'#c6e8bf':'#4e6675'):i===0?'#ff492e':'#4e6675'
+  ctx.shadowBlur=36;ctx.shadowColor=c;disc(124,i*77-79,21,c);ctx.shadowBlur=0
+ }
+ ctx.restore()
+ type('READING ROOM TWO    /    TUBE 01',112,116,36,paper,'Code')
+ const err=t>stop
+ if(err){box(1180,795,640,188,red,6);type('LETTER JAM',1230,914,84,paper,'Text','left',820)}
+ else type('SORTING  L-0042',1810,982,36,sun,'Code','right')
+}
+makeStage({duration:58,poster:10.83,names:['letter','history','reorder','coal'],hits:[
+ [.91,'landing','click'],[2.17,'roller','tick'],[3.89,'stop','click'],[6.02,'desk','whoosh'],[9.25,'name','tick'],[12,'read','click'],
+ [18.02,'catalogue','whoosh'],[20.09,'bike','tick'],[21.44,'set','tick'],[22.9,'puppy','tick'],[24.38,'score','click'],
+ [29.79,'ticket','tick'],[32.74,'code','click'],[36.17,'events','click'],[38.52,'audit','tick'],[42.17,'test','whoosh'],
+ [43.44,'try','click'],[46.68,'sort','click'],[48.83,'bo','tick'],[50.2,'coal','click'],[53.56,'end','whoosh']
+],draw(t,A){
+ const {ctx,type,box,line,disc,ease,out,shot,mix,reveal,pointer,seg}=A
+ const word=(str,x,y,s,c=paper,align='left')=>type(str,x,y,s,c,'Code',align,500)
+ const say=(at,str,x,y,s,c=ink,w=1010,f='Book')=>reveal(t,at,str,x,y,s,c,f,'left',680,w)
+ function panel(n,cx,cy,w){
+  const h=w*.523,x=Math.max(0,Math.min(1584-w,cx-w/2)),y=Math.max(0,Math.min(992-h,cy-h/2))
+  return shot(n,[x,y,w,h],[104,134,1712,895],12)
+ }
+ function head(n,v){
+  word('POSTMARK   /   '+n,104,87,29,sun)
+  word(v,1816,87,30,paper,'right')
+ }
+ function card(end){
+  box(0,0,1920,1080,fog)
+  const a=end?53.56:6.02,p=out(t,a,a+1),q=seg(t,a,a+(end?4.44:6))
+  ctx.save();ctx.translate(1430+(1-p)*584,542+q*20);ctx.rotate(.126-.069*q)
+  ctx.shadowColor='#1234515c';ctx.shadowBlur=38;ctx.shadowOffsetY=22;box(-433,-412,866,824,paper,12)
+  ctx.shadowColor='transparent';shot('letter',[80,269,644,612],[-434,-413,868,826],8);ctx.restore()
+  word('NORTH POLE STATION    /    01',112,211,34,red)
+  if(t<9.24){
+   say(a,'What made',97,484,149)
+   say(a+.28,'it through?',99,648,149)
+  }else{
+   say(end?a:9.24,'Postmark',86,546,208,ink,858)
+   say(end?a+.41:9.63,end?'One traceable decision.':'A record at every handoff.',111,690,57,ink,865,'Text')
+   word('ADVENT OF WORKFLOW     /     DAPR',113,939,30,red)
+  }
+ }
+ box(0,0,1920,1080,ink)
+ if(t<6.02)transport(t,A)
+ else if(t<12||t>=53.56)card(t>=53.56)
+ else if(t<18.02){
+  head('01','The saved run')
+  const k=ease(t,13.08,16.7)
+  panel('letter',mix(412,792,k),mix(633,533,k),mix(738,1584,k))
+ }else if(t<35.24){
+  head('02',t<24.38?'01   Read the wishes':t<29.78?'02   Check the score':'03   Assign the gift')
+  const a=ease(t,23.85,25.33),b=ease(t,29.65,31.51),c=ease(t,32.53,34.88)
+  const m=panel('letter',1144+10*c,378+173*a+148*b+28*c,818-91*c)
+  for(const [i,s] of [20.09,21.44,22.9].entries()){
+   if(t>s&&t<23.89){
+    const [x,y]=m(883+99*i,380)
+    line(x,y,x+173*out(t,s,s+.35),y,red,6)
+   }
+  }
+  if(t>32.2){let [x,y]=m(921,792);line(x,y,x+550*out(t,32.75,33.32),y,red,5)}
+ }else if(t<42.17){
+  head('03','Dapr Dev Dashboard   /   Event history')
+  if(t<36.17){const m=panel('letter',792,534,1584);pointer(...m(1426,858),t,36.17,red)}
+  else{
+   const k=ease(t,36.45,38.3),q=ease(t,38.5,41.82)
+   const m=panel('history',mix(792,733,k),mix(530,578+144*q,k),mix(1584,538,k))
+   if(t>=38.38&&t<41.65){
+    const y=t<39.52?548:t<40.58?644:738
+    disc(...m(606,y),7,red)
+   }
+  }
+ }else{
+  head('04','Local simulation   /   Saved run unchanged')
+  const k=ease(t,43.73,45.01)-ease(t,46.11,47.15),q=ease(t,50.24,51.94)
+  const m=panel(t<43.44?'letter':t<50.2?'reorder':'coal',792-k*387+q*350,408+59*ease(t,43.53,44.36)+136*k+155*q,1584-861*k-786*q)
+  if(t<43.84)pointer(...m(mix(999,694,out(t,42.57,43.4)),mix(233,43,out(t,42.57,43.4))),t,43.44,red)
+  if(t>46.49&&t<47.19)pointer(...m(197,808),t,46.68,red)
+  if(t>47.8&&t<50.36){
+   const c=ease(t,49.09,50.19)
+   pointer(...m(mix(346,205,c),mix(490,807,c)),t,t<49.4?48.83:50.2,red)
+  }
+ }
+ for(const at of [6.02,12,18.02,42.17,53.56]){
+  const p=ease(t,at-.52,at+.52)
+  if(!p||p===1)continue
+  ctx.save();ctx.translate(5000*p-2670,0);ctx.transform(1,0,-.23,1,0,0)
+  box(0,0,2600,1080,paper)
+  for(let i=0;i<14;i++)box(82+189*i,0,75,1080,i%2?red:ink)
+  ctx.restore()
+ }
+}})
+</script>
+</html>
