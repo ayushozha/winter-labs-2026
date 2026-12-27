@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Spoolroom · What’s left?</title>
+<style>html,body{background:#fcf9f4;margin:0;overflow:hidden}canvas{display:block;width:min(100vw,177.7778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script><script>
+for(const [key,file,weight] of [['Bold','inter-latin-wght-normal','100 900'],['Mono','ibm-plex-mono-latin-500-normal','500']]){
+ const f=new FontFace(key,'url(assets/'+file+'.woff2)',{weight});document.fonts.add(f);f.load()
+}
+const paper='#fcf9f4',ink='#0c0b0a',blue='#1138da',sun='#ffb200',red='#9c1033'
+makeStage({duration:46,poster:2.3,names:['rolls','reels','bestfit','next','forecast','choices','replay','model'],hits:[
+ [.45,'open','whoosh'],[1.7,'name','tick'],[4.8,'ribbon','whoosh'],[5.42,'tear','tick'],[6.8,'snap','click'],[8.7,'app','whoosh'],[10.62,'edit','tick'],[12.2,'list','click'],[14.6,'fit','whoosh'],[16.2,'cut44','tick'],[17.4,'cut32','tick'],[18.8,'cut28','click'],[20.62,'forecast','whoosh'],[21.63,'method','click'],[22.66,'plan','click'],[24.48,'inspect','tick'],[26.92,'swap','whoosh'],[29.28,'shift','click'],[31.1,'count','tick'],[32.63,'check','whoosh'],[35.48,'result','tick'],[37.68,'compare','click'],[39.7,'limit','whoosh'],[43.5,'end','whoosh']
+],draw(t,A){
+ const {ctx:c,type,box,line,disc,shot,pointer,reveal,mix,out,ease,seg}=A
+ const text=(s,x,y,size=34,col=ink,alignment='left')=>type(s,x,y,size,col,'Mono',alignment,500)
+ const title=(at,s,x,y,sz,col=ink,max=1700)=>reveal(t,at,s,x,y,sz,col,'Bold','left',833,max)
+ function slide(cut){
+  if(Math.abs(t-cut)>.34)return
+  const p=ease(t,cut-.34,cut+.34)
+  for(let i=0;i<4;i++)box((p*5320-2770)+(i%2)*130,i*270,2430,271,[blue,'#fc4a00',sun,red][i])
+ }
+ function windowShot(name,frame,width,x,y){
+  const h=frame[3]*width/frame[2],dx=x-width/2,dy=y-h/2
+  A.halo(dx,dy,width,h,15,'#120b062e')
+  return shot(name,frame,[dx,dy,width,h],15)
+ }
+ function mast(label){
+  line(100,133,1820,133,ink,3);text('SPOOLROOM',100,98);text(label,1820,98,32,ink,'right')
+ }
+ function studio(at){
+  const im=A.images.reels,w=3220-86*ease(t,at,at+4.8)
+  c.drawImage(im,1110-w*.51,509-w*.152,w,w/3)
+  const g=c.createLinearGradient(0,0,1160,0)
+  g.addColorStop(0,paper);g.addColorStop(.57,paper+'b3');g.addColorStop(1,paper+'00');box(0,0,1200,1080,g)
+ }
+ box(0,0,1920,1080,paper)
+ if(t<4.8){
+  studio(0);text('THE CUTTING TABLE   /   01',100,251,34)
+  title(.06,'Spoolroom',89,478,165,ink,916)
+  title(.55,'One order.',98,645,107,blue)
+  title(.98,'Two cut plans.',98,770,107,blue)
+ }else if(t<8.7){
+  mast('THE QUESTION')
+  title(4.9,'178 cm left either way.',88,360,139)
+  const ribbon=(at,values,y)=>{
+    let x=110
+    values.forEach((v,i)=>{
+     const w=v*9
+     box(x,y,w*out(t,at+i*.1,at+i*.1+.94),88,[blue,'#f85211',sun,red][i])
+     text(v+' cm',x+w/2,y-22,v<19?27:33,ink,'center')
+     x+=w+33
+    })
+  }
+  ribbon(5.15,[20,4,100,54],512);ribbon(6.35,[20,4,72,82],774)
+  title(7.03,'Which pieces can you use?',105,1002,70)
+ }else if(t<14.6){
+  box(0,0,1920,1080,blue)
+  const z=ease(t,9.8,12.8)
+  const w=mix(1620,1730,z)
+  const m=windowShot('bestfit',[0,0,1584,966],w,960,539)
+  pointer(...m(955+245*ease(t,10.55,12.12),468+215*ease(t,10.55,12.12)),t,12.2,ink)
+ }else if(t<20.62){
+  mast('01    /    BEST FIT')
+  title(14.73,'Use the shortest roll that fits.',85,296,106)
+  const m=windowShot('bestfit',[26,500,1012,466],1375,775,686)
+  ;[[44,16.2,680],[32,17.4,562],[28,18.8,900]].forEach(([n,at,y],i)=>{
+   const p=out(t,at-.32,at+.33),end=m(1013,y)
+   line(1520,end[1],1520+p*206,end[1],[ '#f04d09',blue,red][i],8)
+   if(p>.87)text(n,1808,end[1]+15,49,ink,'right')
+  })
+ }else if(t<26.92){
+  mast('02    /    FORECAST')
+  title(20.73,'Nine similar',97,390,112)
+  title(20.96,'orders.',97,521,112)
+  title(22.95,'What came',97,764,91,blue)
+  title(23.15,'next?',97,868,91,blue)
+  if(t<23.5){
+   const m=windowShot(t<21.63?'bestfit':t<22.66?'next':'forecast',[1075,412,500,565],740,1350,601)
+   const v=ease(t,21.7,22.55)
+   pointer(...m(1414-125*v,810+89*v),t,t<22.2?21.63:22.66,ink)
+  }else{
+   windowShot('choices',[403,56,778,782],856+21*ease(t,23.5,26.92),1350,606)
+  }
+ }else if(t<32.63){
+  mast('THE 28 CM CUT')
+  title(27.0,t<29.28?'Before':'After',92,302,115)
+  const m=windowShot(t<29.28?'bestfit':'forecast',[24,726,1009,234],1700,960,576)
+  const pos=ease(t,28.55,29.68)
+  pointer(...m(420,912-110*pos),t,29.28,ink)
+  title(29.72,'72 cm and 82 cm stay available.',104,984,82,blue)
+ }else if(t<39.7){
+  box(0,0,1920,1080,blue)
+  text('SIMULATED REPLAY',98,164,35,paper)
+  title(32.8,'24 new',83,380,150,paper)
+  title(33.04,'orders.',83,541,150,paper)
+  title(35.13,'21 with forecast',97,757,79,paper,705)
+  title(37.12,'20 with best fit',97,860,79,paper,705)
+  windowShot('replay',[399,116,786,765],948+33*ease(t,33,39.7),1335,540)
+ }else if(t<43.5){
+  text('MODEL   /   YOUR OWN HISTORY',102,177)
+  title(39.88,'Try your',92,395,123)
+  title(40.2,'own data.',92,544,123,blue)
+  title(41,'Stays in this tab.',98,786,63)
+  windowShot('model',[404,75,776,855],847+23*ease(t,39.7,43.5),1354,540)
+ }else{
+  studio(43.5)
+  text('AT THE CUTTING TABLE',103,299,31)
+  title(43.65,'Spoolroom',92,546,161,ink,906)
+  title(43.9,'Plan the next cut.',99,707,78,blue)
+ }
+ for(const cut of [4.8,8.7,14.6,20.62,23.5,26.92,32.63,39.7,43.5])slide(cut)
+}})
+</script></html>
