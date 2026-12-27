@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frostline · Draw in six directions</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="studio.mjs"></script>
+</head>
+<body>
+<canvas id="night" aria-hidden="true"></canvas>
+<header>
+  <h1><svg viewBox="-16 -16 32 32" aria-hidden="true" id="emblem"></svg>Frostline</h1>
+  <button id="undo" title="Undo (Ctrl + Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="m7 3-5 5 5 5M2 8h13a6 6 0 1 1 0 12H9"/></svg></button>
+  <button id="redo" title="Redo (Ctrl + Shift + Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m17 3 5 5-5 5m5-5H9a6 6 0 1 0 0 12h6"/></svg></button>
+  <button id="save" class="action">Export SVG <svg viewBox="0 0 24 24"><path d="M12 3v15m-6-6 6 6 6-6M4 21h16"/></svg></button>
+</header>
+<main>
+ <section>
+  <div id="pad">
+   <svg id="dial" viewBox="-535 -535 1070 1070" aria-hidden="true"></svg>
+   <svg id="drawing" viewBox="-535 -535 1070 1070" role="img" aria-label="Crystal with sixfold symmetry. Drag to add ink, or use the controls to change the pattern."><g id="snow"/></svg>
+  </div>
+  <footer><small id="hint" role="status">Drag on the crystal to draw</small>
+    <button id="play"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></svg><span>Watch it grow</span></button>
+  </footer>
+ </section>
+ <aside>
+  <div class="row"><h2>Crystal</h2><output id="number"></output></div>
+  <div id="presets" role="group" aria-label="Crystal shapes"></div>
+  <div id="sliders"></div>
+  <div id="colors" role="group" aria-label="Ice color"></div>
+  <button id="shuffle" class="action"><svg viewBox="0 0 24 24"><path d="M3 6h2q4 0 7 6t7 6h3m-4-4 4 4-4 4M3 18h2q2 0 4-3m6-6q2-3 4-3h3m-4-4 4 4-4 4"/></svg>New variation</button>
+ </aside>
+</main>
+</body></html>
