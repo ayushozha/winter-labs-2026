@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Twelve Bells · The midnight run</title>
+<style>html,body{margin:0;background:#400810;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script src="assets/movement.js"></script><script src="assets/show.js"></script>
+<script>
+const serif=new FontFace('Theatre','url(assets/source-serif-4-latin-wght-normal.woff2)',{weight:'200 900'})
+document.fonts.add(serif);serif.load()
+const {fresh,reading,begin,advance,perfectGame}=Bells
+const {face,sprite,confetti,staticFace}=BoxOffice
+const route=perfectGame()
+const last=route.at(-1).time+2
+const strikes=route.slice(1).map((s,i)=>[s.time+2,'strike '+String(i+1),'chime',{gain:-5,pan:i%2?.25:-.25,reverb:.18}])
+let paper=null
+function stateAt(t){
+  if(t<2)return fresh()
+  const s=route.findLast(s=>s.time<=t-2)
+  const age=t-2-s.time
+  return s.hits===12?{...s,age}:advance(s,age)
+}
+function ticket(g,A,t,x,y,w,copy,active=false){
+  g.save();g.translate(x,y)
+  const press=active?.935:1;g.scale(press,press)
+  sprite(g,A.images.ornaments,'ticket',0,0,w,w*.33)
+  A.type(copy,0,w*.05,w*.153,'#3d1006','Theatre','center','830',w*.65,-1)
+  g.restore()
+}
+makeStage({duration:26,poster:1.1,names:['theatre','instrument','ornaments'],hits:[
+ [.33,'velvet','rustle',{len:.68,gain:-8}],[2,'start','click'],...strikes,[last+.31,'gold','shimmer',{gain:-8}]
+],draw(t,A){
+  const {ctx:g,images:im,type,reveal,ease,out,seg,mix,pointer}=A
+  const s=stateAt(t),d=reading(s),final=s.mode==='midnight'
+  if(!paper){
+    paper=document.createElement('canvas');paper.width=paper.height=1200
+    const c=paper.getContext('2d');c.setTransform(1.25,0,0,1.25,600,600)
+    staticFace(c,im)
+  }
+  g.drawImage(im.theatre,0,-69,1920,1201)
+  const mid=ease(t,2.25,5.2)-ease(t,21.5,23.6)
+  const x=1265-39*mid,y=528+5*Math.sin(t*.86)
+  const z=1.018+.058*mid+.012*Math.cos(t*.7)
+  g.save();g.translate(x,y);g.scale(z,z)
+  face(g,im,s,t,{cache:paper,celebrate:t-last})
+  g.restore()
+  const intro=t<2,end=t>=last
+  const titleSize=478-116*mid
+  sprite(g,im.ornaments,'title',411,330-41*mid,titleSize)
+  if(intro){
+    type('Follow the gold.',409,664,52,'#fff0bd','Theatre','center','600')
+    ticket(g,A,t,411,804,455,'START',t>1.91)
+    if(t>1.07){
+      const u=ease(t,1.07,1.96)
+      g.save();g.globalAlpha=out(t,1.07,1.46)
+      pointer(mix(690,519,u),mix(929,826,u),t,2,'#661021');g.restore()
+    }
+  }else if(final){
+    const u=t-last
+    reveal(u,.02,'Happy New Year!',408,685,78,'#fff0bd','Theatre','center','700',647)
+    reveal(u,.3,'12 perfect strikes',408,777,50,'#ffca60','Theatre','center','540',610)
+    confetti(g,1920,1080,u,180)
+  }else{
+    const hour=d.target||12
+    type('BELL '+String(hour).padStart(2,'0'),410,625-76*mid,51,'#ffca60','Theatre','center','740',630,5)
+    type(d.dir>0?'Clockwise':'Reverse',410,693-64*mid,59,'#fff0bd','Theatre','center','580')
+    const near=route[s.hits+1].time+2
+    const a=Math.max(0,t-2-route[s.hits].time)
+    ticket(g,A,t,410,798-45*mid,440,'STRIKE',a<.135)
+    const p=out(t,near-.37,near)
+    if(t>near-.37||a<.28){
+      g.save()
+      g.globalAlpha=a<.28?1-seg(a,0,.28):p
+      const after=a<.28
+      pointer(503+(after?0:15*(1-p)),821-45*mid+(after?0:52*(1-p)),t,after?t-a:near,'#6a121c')
+      g.restore()
+    }
+    type('PERFECT STREAK  '+s.chain,410,929-32*mid,35,'#ffe6a5','Theatre','center','670',575,3.4)
+  }
+}})
+</script>
+</html>
