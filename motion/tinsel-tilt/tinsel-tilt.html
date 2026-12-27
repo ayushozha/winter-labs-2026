@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>🟢 Tinsel Tilt · Two tables</title>
+<style>body,html{margin:0;background:#051b3a;overflow:hidden}canvas{width:min(100vw,177.77778vh);height:auto;margin:auto;display:block}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script src="assets/tilt.js"></script><script src="assets/scene.js"></script>
+<script>
+const font=new FontFace('Slab','url(assets/alfa-slab-one-latin-400-normal.woff2)')
+document.fonts.add(font);font.load()
+const {tables,directions,start,roll,solution}=Tilt
+const {background,village,flakes,headline,drawBoard,travel,duration}=Christmas
+const ink='#063b44',paper='#fff1c0',gold='#ffcb25'
+const hits=[[.21,'lanterns','shimmer',{gain:-9}],[10.7,'steam board','whoosh',{gain:-4}],[23.45,'curtain','swoosh',{gain:-3}]]
+const sections=[]
+for(const [i,begin,spacing] of [[0,2.46,1.71],[3,12.03,1.81]]){
+  const moves=[]
+  let s=start(tables[i])
+  for(const [k,dir] of solution(s).entries()){
+    const {state:end,path}=roll(s,dir)
+    const d=duration(path),at=begin+k*spacing
+    moves.push({from:s,end,path,d,at,dir})
+    hits.push([at,'roll '+i+' '+k,'scrape',{gain:-14,len:Math.max(.09,d-.21)}])
+    if(end.done)hits.push([at+d,'snowman '+i,'pop',{gain:0}])
+    else if(s.size!==end.size)hits.push([at+d,'size '+i+' '+k,s.size>end.size?'sizzle':'click',{gain:-1}])
+    s=end
+  }
+  if(!s.done)throw Error('Invalid solution')
+  sections.push({i,moves,final:s})
+}
+function moment(t,{moves,final}){
+  for(const move of moves){
+    if(t<move.at)return {state:move.from,pose:{},dir:move.dir,wait:move.at-t}
+    if(t<move.at+move.d)return {...travel(move.from,move.path,(t-move.at)/move.d),dir:move.dir,wait:0}
+  }
+  return {state:final,pose:{},dir:'',wait:4}
+}
+function arrows(A,dir,wait){
+  const {ctx:g,box,line,type}=A
+  for(const [i,key] of ['left','up','down','right'].entries()){
+    const pulse=dir===key&&wait<.41
+    const x=268+(i%2)*149,y=751+Math.floor(i/2)*115
+    const dx=i%2?1:-1,dy=i>1?1:-1
+    g.save();g.translate(x,y+(pulse?7:0))
+    box(-65,-50,130,98,'#979d85',20)
+    box(-65,-55,130,96,pulse?gold:paper,20)
+    g.save();g.translate(-13,-7);g.scale(dx,dy)
+    line(-22,-20,18,20,ink,11)
+    line(-16,20,18,20,ink,11);line(18,-14,18,20,ink,11)
+    g.restore()
+    type(directions[key].key,39,4,31,ink,'Arial','center','760')
+    g.restore()
+  }
+}
+makeStage({duration:27,poster:1.38,hits:hits.sort((a,b)=>a[0]-b[0]),names:[],draw(t,A){
+  const {ctx:g,box,type,ease,seg,out,wipe}=A
+  const chapter=sections[t<10.7?0:1],end=t>=23.45
+  const m=moment(t,chapter)
+  background(g,1920,1080);village(g,1920,1080,chapter.i+Number(m.state.done));flakes(g,1920,1080,t)
+  const z=end?1.18+.03*seg(t,23.45,27):1.15+.085*ease(t,2,7)-.075*ease(t,9,11)+.064*ease(t,15,19)
+  g.save();g.translate(1238,553+4*Math.sin(t*.93));g.scale(z,z)
+  drawBoard(g,t,m.state,m.pose);g.restore()
+  headline(g,342,end?359:270,end?620:571)
+  if(end){
+    type('Six tables.',346,671,69,paper,'Slab','center','400',620)
+    type('Six snowmen.',346,761,69,gold,'Slab','center','400',620)
+  }else{
+    type(m.state.done?'Snowman ready!':m.state.table.name,342,542,55,paper,'Slab','center','400',585)
+    type('Snowball '+m.state.size+' / '+m.state.table.goal,342,612,48,'#fff','Arial','center','700')
+    if(!m.state.done)arrows(A,m.dir,m.wait)
+    else {
+      box(135,704,414,116,gold,22)
+      type(m.state.turns+' rolls',342,782,52,ink,'Slab','center','400')
+    }
+  }
+  for(const cut of [10.7,23.45])wipe(t,cut,paper,'#c31b2f')
+}})
+</script>
+</html>
