@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<title>Fair Circuit · The ninth student</title>
+<style>html,body{margin:0;background:#191418;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+const face=new FontFace('Fair','url(assets/outfit-latin-wght-normal.woff2)',{weight:'100 900'})
+document.fonts.add(face);face.load()
+const ink='#191418',paper='#fffbf0',lilac='#e4c1ff',sky='#a1dbff',green='#dcf750',hot='#ff7106'
+const tones=[lilac,sky,green]
+const cuts=[5,10,15,25,35,40,50,55,65,75,81.72,85,90,95,105,115,120]
+const hits=cuts.map((c,i)=>[c,'turn-'+i,'swoosh',{gain:-13}])
+for(const [at,label] of [[.3,'clock'],[1.82,'minute'],[3.38,'extra'],[5.46,'seat'],[8.21,'last'],[11.16,'circuit'],[13.47,'mark'],[16.35,'one'],[17.13,'two'],[17.94,'three'],[21.11,'left'],[22.9,'right'],[24.53,'edit'],[26.14,'roster'],[28.12,'fern'],[31.6,'blocked'],[35.57,'mira'],[38.88,'skip'],[41.28,'stars'],[44.23,'score'],[46.67,'shuffle'],[48.52,'moved'],[52.14,'equal'],[54.47,'more'],[56.13,'echo'],[58.37,'plants'],[61.45,'paper'],[63.37,'blocked-1'],[64.56,'try'],[66.76,'full'],[69.24,'one-more'],[71.63,'disabled'],[74.56,'edit-room'],[78.39,'seat-4'],[81.72,'build'],[83.46,'all'],[86.14,'first-visit'],[88.63,'next-visit'],[91.43,'diamond'],[93.33,'star'],[96.24,'route-a'],[97.67,'route-b'],[99.14,'route-c'],[101.45,'excluded'],[103.78,'valid'],[106.75,'left-path'],[108.45,'reuse'],[111.3,'top'],[113.17,'second'],[116.27,'cards'],[118.24,'print'],[121.34,'nine'],[124.34,'done']])hits.push([at,label,'click'])
+makeStage({duration:126,poster:12.74,hits:hits.sort((a,b)=>a[0]-b[0]),names:['eight','requests','redraw','echo','short','rooms','extra','nine','passes'],
+draw(t,A){
+ const {ctx,type,reveal,box,line,disc,shot,pointer,mix,ease,out,seg,pad,path}=A
+ const text=(s,x,y,size,c=ink,w=1730,a='left',weight=875)=>type(s,x,y,size,c,'Fair',a,weight,w,-size*.038)
+ const note=(s,x,y,size=45,c=ink,w=1650,a='left')=>text(s,x,y,size,c,w,a,580)
+ const enter=(s,at,x,y,size,c=ink,w=1720)=>reveal(t,at,s,x,y,size,c,'Fair','left',870,w)
+ const shade=c=>box(0,0,1920,1080,c)
+ const frame=(n,src,x,y,w,r=9)=>shot(n,src,[x-w/2,y-w*src[3]/src[2]/2,w,w*src[3]/src[2]],r)
+ function stamp(x,y,size,c=hot){
+   ctx.save();ctx.translate(x,y);ctx.scale(size/100,size/100)
+   path('M0 -50 15 -17 50 -12 24 13 31 48 0 30 -31 48 -24 13 -50 -12 -15 -17Z',null,0,c)
+   ctx.restore()
+ }
+ function outline(m,x,y,w,h,c=hot,thick=7){
+   const [a,b]=m(x,y),[d,e]=m(x+w,y+h)
+   ctx.save();pad(a,b,d-a,e-b,12);ctx.strokeStyle=c;ctx.lineWidth=thick;ctx.stroke();ctx.restore()
+ }
+ function perforation(y,c=ink){
+   ctx.save();ctx.strokeStyle=c;ctx.lineWidth=4;ctx.setLineDash([8,21]);ctx.lineDashOffset=-91*t
+   line(90,y,1830,y,c,4);ctx.restore()
+ }
+ function mini(x,y,w,h,c,bg,label,rotation=0){
+   ctx.save();ctx.translate(x,y);ctx.rotate(rotation)
+   box(-w/2,-h/2,w,h,c,10)
+   disc(-w/2,0,h*.13,bg);disc(w/2,0,h*.13,bg)
+   for(let j=0;j<7;j++)disc(w*.24,h*(-.43+j*.143),h*.014,ink)
+   if(label)text(label,-w*.078,h*.134,h*.43,ink,w*.57,'center')
+   stamp(w*.359,0,h*.31,ink)
+   ctx.restore()
+ }
+ function clock(){
+   shade(green)
+   const u=seg(t,0,5)
+   const x=501,y=516,r=309+28*u
+   disc(x,y,r+9,ink);disc(x,y,r,paper)
+   for(let i=0;i<12;i++){
+     const a=i*Math.PI/6
+     line(x+Math.cos(a)*(r-45),y+Math.sin(a)*(r-45),x+Math.cos(a)*(r-20),y+Math.sin(a)*(r-20),ink,11)
+   }
+   line(x,y,x+118,y-75,ink,17)
+   line(x,y,x+215*Math.cos(-2.62+u*.73),y+215*Math.sin(-2.62+u*.73),ink,13)
+   disc(x,y,24,hot)
+   text('School fair',983,386,139,ink,840)
+   enter('Ten minutes',.48,983,540,120,ink,804)
+   enter('until opening',.67,983,661,120,ink,816)
+   const p=out(t,2.91,3.8)
+   mini(1112+261*p,1245-392*p,654,147,lilac,green,'+1 student',-.08)
+   perforation(997)
+ }
+ function shortage(){
+   shade(ink)
+   const labels=['Fern','Pip','Lark','Mira','Jules','Rowan','Sage','Vale']
+   text('Eight places',103,175,116,paper)
+   for(let i=0;i<8;i++){
+     const u=out(t,5+.158*i,5.56+.158*i)
+     mini(315+430*(i%4),344+240*Math.floor(i/4)-679*(1-u),376,162,tones[i%3],ink,labels[i],.04*Math.sin(t*1.65+i))
+   }
+   const q=out(t,7.4,8.3)
+   mini(1260+252*q,1280-412*q,460,172,hot,ink,'Echo',-.12+.028*Math.sin(t*2))
+   enter('Who gets left out?',7.16,111,913,109,paper,1077)
+ }
+ function logo(){
+   shade(lilac)
+   const k=seg(t,10,15)
+   ctx.save();ctx.translate(960,520);ctx.scale(1+.054*k,1+.054*k)
+   text('Fair Circuit',0,67,284,ink,1580,'center',900)
+   note('Two workshops for every student',0,221,71,ink,1590,'center')
+   mini(0,-269,281,125,green,lilac,'01',-.09+.047*Math.sin(t))
+   ctx.restore()
+   perforation(964)
+ }
+ function show(){
+   shade(ink)
+   if(t<20){
+     text('Three workshops, two rounds',93,154,95,paper)
+     const m=frame('eight',[52,291,1480,614],960,575,1631+111*seg(t,15,20))
+     for(let j=0;j<3;j++){
+       const u=out(t,16.35+.8*j,16.62+.81*j)
+       if(u>0)stamp(...m(549,452+180*j),54*u,hot)
+     }
+   }else{
+     text('One visit',102,315,99,paper,478)
+     text('per round',102,421,99,paper,478)
+     note('No repeats',111,572,57,green,430)
+     const m=frame('eight',[34,5,1516,966],1219,537,1161+69*seg(t,20,25))
+     if(t<23.5){
+       const right=t>22.65
+       const x=right?1088:616
+       outline(m,x,302,340,52,hot,5)
+     }else pointer(...m(mix(1030,1232,ease(t,23.56,24.44)),mix(521,176,ease(t,23.61,24.41))),t,24.53)
+   }
+   perforation(1003,sky)
+ }
+ function roster(){
+   shade(sky)
+   const u=seg(t,25,35)
+   text(t<30?'Pick two favorites':'Block a slot if needed',98,160,101,ink,1711)
+   const m=frame('requests',[252,120,1080,752],966,599,1116+79*u,25)
+   if(t<30){
+     const x=mix(376,848,ease(t,26.21,28.1))
+     pointer(...m(x,337),t,t<27?26.14:28.12)
+   }else{
+     outline(m,982,473,275,67)
+     pointer(...m(1142,mix(332,502,ease(t,30.54,31.54))),t,31.6)
+   }
+   for(let i=0;i<3;i++)mini(211,348+215*i,216,117,tones[i],sky,String(i+1),.056*Math.sin(t+i))
+ }
+ function mira(){
+   shade(lilac)
+   text('Mira’s request',118,227,118)
+   note('Avoid Stargazing in round two',126,342,56)
+   const k=seg(t,35,40)
+   const m=frame('requests',[271,477,1040,59],953,555,1584+90*k,13)
+   outline(m,986,478,265,57,ink,5)
+   const r=frame('requests',[1003,780,124,80],1417,814,308+25*k)
+   pointer(...r(mix(1014,1066,ease(t,37.46,38.7)),818),t,38.88)
+   perforation(954)
+ }
+ function board(){
+   shade(paper)
+   const u=seg(t,40,45)
+   text('8 students, 8 first choices',102,157,105,ink)
+   const m=frame('eight',[46,293,1492,614],960,570,1650+101*u)
+   const pts=[[653,453],[653,496],[1125,410],[653,628],[653,671],[1125,589],[653,794],[653,837]]
+   pts.forEach(([x,y],i)=>{
+     const p=out(t,40.35+i*.32,40.74+i*.32)
+     if(p>0)stamp(...m(x,y),38*p)
+   })
+   perforation(1002)
+ }
+ function redraw(){
+   shade(ink)
+   const u=seg(t,45,50)
+   const after=t>=46.67,n=after?'redraw':'eight'
+   text('Follow Fern',109,183,123,sky)
+   const r=frame(n,[1329,137,201,76],1494,145,415+37*u)
+   pointer(...r(mix(1326,1420,ease(t,45.57,46.55)),176),t,46.67)
+   const m=frame(n,[57,296,1470,426],959,591,1620+101*u)
+   const at=after?[632,390]:[1102,390]
+   outline(m,...at,192,45,hot,6)
+   note(after?'Paper lab moves to round one':'Paper lab in round two',105,959,64,paper)
+ }
+ function ties(){
+   shade(green)
+   const u=seg(t,50,55)
+   text('Only tied plans can change',99,174,109)
+   const a=frame('eight',[43,213,1501,80],951,391,1609+95*u)
+   const b=frame('redraw',[43,213,1501,80],951,583,1609+95*u)
+   const r=frame('redraw',[1142,139,188,73],1448,839,413+44*u)
+   note('8 first and 8 second choices',115,854,65,ink,1005)
+   pointer(...r(mix(1166,1233,ease(t,53.46,54.43)),174),t,54.47)
+   perforation(998)
+ }
+ function join(){
+   shade(ink)
+   const u=seg(t,55,65)
+   text('Add a ninth student',107,185,119,paper)
+   if(t<57){
+     const m=frame('requests',[252,120,1080,752],982,601,1027+178*u,24)
+     pointer(...m(mix(644,351,ease(t,55.4,56.11)),812),t,56.13)
+     mini(235,395,289,148,hot,ink,'Echo',-.13)
+   }else{
+     const m=frame('echo',[252,741,1080,159],960,546,1500+221*u,16)
+     const [x,time]=t<60?[658,58.37]:t<62?[875,61.45]:t<64?[1119,63.37]:[1211,64.56]
+     const prior=t<60?390:t<62?659:t<64?873:1120
+     const k=ease(t,time-.53,time-.05)
+     pointer(...m(mix(prior,x,k),mix(771,t<64?771:845,k)),t,time)
+     note(t<60?'1   Plant press':t<62?'2   Paper lab':'Block Plant press in round one',109,861,78,green)
+   }
+   perforation(1016,lilac)
+ }
+ function short(){
+   shade(hot)
+   const u=seg(t,65,75)
+   text(t<70?'A seat short in both rounds':'No outdated passes',102,160,103)
+   if(t<70){
+     const m=frame('short',[45,210,1494,490],960,548,1550+189*u,13)
+     if(t>66.76)outline(m,119,439,664,65,ink,4)
+     note('3 + 3 + 2 = 8 seats',119,940,68)
+     note('9 requests',1782,940,68,ink,660,'right')
+   }else{
+     const a=frame('short',[1067,0,498,101],964,397,1100+91*u,12)
+     const b=frame('short',[78,342,758,259],954,747,1121+106*u,12)
+     pointer(...b(mix(489,242,ease(t,73.16,74.47)),531),t,74.56)
+   }
+ }
+ function extra(){
+   shade(lilac)
+   const u=seg(t,75,81.72)
+   text('One extra seat',105,162,109)
+   const m=frame(t<78.39?'rooms':'extra',[252,280,1080,433],960,562,1465+178*u,28)
+   const k=ease(t,79.49,81.52)
+   pointer(...m(mix(1023,1219,k),mix(460,650,k)),t,t<80?78.39:81.72)
+   note(t<78.39?'Paper lab holds three':'Paper lab can now hold four',113,968,59)
+   perforation(1023)
+ }
+ function nine(){
+   shade(ink)
+   const u=seg(t,81.72,85)
+   text('9 first choices',95,166,119,green)
+   const m=frame('nine',[42,201,1500,745],965,592,1458+138*u)
+   if(t>83.12)outline(m,58,222,333,61,hot,5)
+ }
+ function trace(){
+   shade(t<90?green:sky)
+   const isEcho=t<90
+   text(isEcho?'Follow Echo':'Look at Rowan',99,156,103)
+   const k=seg(t,isEcho?85:90,isEcho?90:95)
+   const m=frame('nine',[60,300,1466,634],958,559,1576+105*k)
+   if(isEcho){
+     if(t>85.54)outline(m,633,509,179,50,ink,5)
+     if(t>88.13)outline(m,1108,842,164,48,ink,5)
+     note(t<88.13?'Round one    Paper lab':'Round two    Plant press',114,1005,51)
+   }else{
+     if(t>90.83)outline(m,632,466,192,49,ink,5)
+     if(t>92.98)outline(m,1107,692,201,50,ink,5)
+     note('Third choice in Paper lab, first choice in Stargazing',111,1005,51)
+   }
+ }
+ function routes(){
+   shade(ink)
+   const u=seg(t,95,105)
+   const blocked=t>101.45
+   text(t<100?'Six possible routes':'Remove blocked routes',100,164,106,paper)
+   note(t<100?'A different workshop in each round':'Echo cannot attend Plant press in round one',105,265,52,sky)
+   const paths=[[0,1],[0,2],[1,0],[1,2],[2,0],[2,1]],names=['Paper','Stars','Plants']
+   const spread=478+37*u
+   paths.forEach(([a,b],i)=>{
+     const y=415+193*(i%3),x=i<3?136:1019
+     const p=out(t,95.42+i*.52,95.91+i*.52)
+     if(p===0)return
+     const disabled=blocked&&a===2
+     ctx.save();ctx.globalAlpha=disabled ? .33 : p
+     const shift=(1-p)*123
+     mini(x+163,y+shift,311,120,tones[a],ink,names[a])
+     const end=x+spread+138
+     mini(end,y+shift,311,120,tones[b],ink,names[b])
+     line(x+349,y+shift,end-195,y+shift,paper,6)
+     line(end-218,y+shift-22,end-195,y+shift,paper,6)
+     line(end-218,y+shift+22,end-195,y+shift,paper,6)
+     ctx.restore()
+     if(disabled)line(x+8,y+63,end+140,y-62,hot,10)
+   })
+   if(t>102.75)enter('Check the remaining seats',102.75,124,982,60,green)
+ }
+ function solve(){
+   shade(t<110?sky:lilac)
+   if(t<110){
+     text('Same seats left?',105,186,136)
+     note('Same remaining students',104,288,59)
+     const k=seg(t,105,110)
+     const p=out(t,106.19,107.28)
+     const q=out(t,106.92,108.01)
+     const end=958+86*k
+     mini(371,475,465,141,green,sky,'Path A',-.024)
+     mini(371,769,465,141,green,sky,'Path B',.024)
+     line(619,475,mix(619,end,p),mix(475,624,p),ink,8)
+     line(619,769,mix(619,end,q),mix(769,624,q),ink,8)
+     const h=out(t,107.78,108.59)
+     line(end,624,end+173*h,624,ink,8)
+     disc(end,624,21*h,hot)
+     if(h>0){
+       ctx.save();ctx.globalAlpha=h
+       box(1200,482,551,290,ink,29)
+       text('Reuse the',1476,605,77,paper,499,'center')
+       text('best plan',1476,705,77,green,499,'center')
+       ctx.restore()
+     }
+   }else{
+     text('Two priorities',103,186,136)
+     const u=seg(t,110,115)
+     for(let i=0;i<2;i++){
+       const v=out(t,110.1+i*1.48,110.84+i*1.48)
+       ctx.save();ctx.globalAlpha=v
+       const x=192+75*u,y=413+i*248
+       mini(x+14,y,208,144,i?sky:green,lilac,String(i+1))
+       text(i?'Then second choices':'Most first choices',491,y+35,98,ink,1232)
+       ctx.restore()
+     }
+     note('Local JavaScript   /   dynamic programming',108,927,46)
+   }
+   perforation(1004)
+ }
+ function passes(){
+   shade(green)
+   const u=seg(t,115,120)
+   text('One pass each',114,193,111)
+   note('Review with the group',119,322,69,ink,860)
+   const m=frame('passes',[362,23,860,946],1438,518,739+91*u,27)
+   const r=frame('passes',[390,727,397,143],538,570,760+52*u)
+   const link=frame('nine',[1081,932,258,60],535,849,537+50*u)
+   pointer(...m(1128,mix(749,911,ease(t,117.15,118.13))),t,118.24)
+ }
+ function close(){
+   shade(ink)
+   const u=seg(t,120,126)
+   const names=['Fern','Pip','Lark','Mira','Jules','Rowan','Sage','Vale','Echo']
+   for(let i=0;i<9;i++){
+     const k=out(t,120+.21*i,120.64+.21*i)
+     const x=263+327*(i%3),y=259+Math.floor(i/3)*210
+     mini(x-(1-k)*1178+u*28,y,302,145,tones[i%3],ink,names[i],.032*Math.sin(t*1.75+i))
+   }
+   text('Fair Circuit',1162,388,128,paper,666)
+   note('Up to 12 students',1176,540,62,green,632)
+   note('Three workshops',1176,627,62,green,632)
+   note('Two rounds',1176,714,62,green,632)
+   perforation(879,sky)
+   note('Cosmo Hacks 2026     /     Built with Codex, OpenAI Sound and Motion Studio',109,993,37,paper)
+ }
+ if(t<5)clock()
+ else if(t<10)shortage()
+ else if(t<15)logo()
+ else if(t<25)show()
+ else if(t<35)roster()
+ else if(t<40)mira()
+ else if(t<45)board()
+ else if(t<50)redraw()
+ else if(t<55)ties()
+ else if(t<65)join()
+ else if(t<75)short()
+ else if(t<81.72)extra()
+ else if(t<85)nine()
+ else if(t<95)trace()
+ else if(t<105)routes()
+ else if(t<115)solve()
+ else if(t<120)passes()
+ else close()
+ for(const c of cuts){
+   if(Math.abs(t-c)>.28)continue
+   const p=ease(t,c-.28,c+.28)
+   ctx.save();ctx.translate(0,-1420+p*2740)
+   box(-10,0,1940,1380,ink)
+   for(let i=0;i<9;i++){
+     const y=i*173
+     box(0,y,1920,149,tones[i%3])
+     for(let j=70;j<1920;j+=182)stamp(j,y+75,72,ink)
+   }
+   ctx.restore()
+ }
+}})
+</script>
+</html>

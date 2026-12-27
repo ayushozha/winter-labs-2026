@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fair Circuit · Workshop rotations</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:,">
+<script src="./app.mjs" type="module"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="ticket" viewBox="0 0 80 40"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M3 1H77Q79 1 79 4V13A7 7 0 0 0 79 27V36Q79 39 77 39H3Q1 39 1 36V27A7 7 0 0 0 1 13V4Q1 1 3 1ZM16 36H27L63 4H52Z"/></symbol>
+ <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6ZM17 11h1"/></symbol>
+ <symbol id="die" viewBox="0 0 24 24"><path d="M2 6 12 1l10 5v12l-10 5-10-5Z M2 6l10 5 10-5 M12 11v12M6 10v.3M8 16v.3M17 14v.3M12 6v.3"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="m7 12 3 3 7-7"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v14M6 10l6 6 6-6M3 15v6h18v-6"/></symbol>
+ <symbol id="undo" viewBox="0 0 24 24"><path d="M4 5v6H10M4.5 10a8 8 0 1 1 .5 6"/></symbol>
+ <symbol id="bird" viewBox="0 0 120 100">
+   <path d="M28 72 4 28 50 53 85 7 73 59 99 24 105 23 116 38 99 33 83 88 58 77 13 92 42 52 73 63 83 88M13 92 73 63M99 24 99 33M50 53 73 63"/>
+ </symbol>
+ <symbol id="sky" viewBox="0 0 120 100">
+   <path d="M18 47 81 14M24 64l68-22M18 47q-4 7 6 17M81 14c12-5 24 24 11 28-11 4-24-23-11-28ZM18 50 5 56l5 11 12-4M40 36q-3 13 7 20M49 57q3 11 12 6t0-10M54 65 34 93M61 65 78 93M57 67v26M100 15l5-10M105 23l11-5M106 32l10 2"/>
+ </symbol>
+ <symbol id="plant" viewBox="0 0 120 100">
+   <path d="M36 69h48l-4 25H40ZM32 61h56v8H32ZM57 60Q52 39 29 28M62 59Q61 31 84 15M65 60q7-17 32-17M48 45Q25 57 9 20q38-6 39 25ZM66 34Q53 6 94 4 93 33 66 34ZM77 48q7-24 36-7-21 19-36 7ZM35 34l-9 1M73 26l10-1M53 77v7M66 77v7"/>
+ </symbol>
+</svg>
+<div class="app">
+ <header>
+   <div class="brand"><svg aria-hidden="true"><use href="#ticket"/></svg>Fair Circuit</div>
+   <button id="help">How it works</button>
+   <button class="solid" id="passes"><svg aria-hidden="true"><use href="#printer"/></svg>Print passes</button>
+ </header>
+ <main>
+   <div class="tools">
+     <h1>Workshop rotations</h1>
+     <button id="workshops">Edit workshops</button>
+     <button id="requests">Edit requests</button>
+     <button id="shuffle"><svg aria-hidden="true"><use href="#die"/></svg>New draw</button>
+   </div>
+   <div id="status" role="status">
+     <span id="result"><svg aria-hidden="true"><use href="#check"/></svg><span id="score"></span></span>
+     <span id="filled"></span><span id="draw"></span>
+   </div>
+   <div id="empty" hidden><h2>No complete rotation</h2><p id="reason"></p><button id="change" class="solid">Review seat limits</button></div>
+   <div id="board">
+     <div class="head"><span>Workshop</span><span>Round 1</span><span>Round 2</span></div>
+     <div id="tickets"></div>
+   </div>
+   <footer>
+     <div class="legend">
+     <span class="key"><span class="mark top" aria-hidden="true"></span>First choice</span>
+     <span class="key"><span class="mark middle" aria-hidden="true"></span>Second choice</span>
+     <span class="key" id="other"><span class="mark last" aria-hidden="true"></span>Third choice</span>
+     </div>
+     <button id="csv" class="link"><svg aria-hidden="true"><use href="#download"/></svg>Download CSV</button>
+     <button id="reset" class="link"><svg aria-hidden="true"><use href="#undo"/></svg>Reset demo</button>
+   </footer>
+ </main>
+</div>
+<dialog id="edit" aria-labelledby="editorTitle">
+ <form id="form">
+   <div class="heading"><h2 id="editorTitle"></h2><button type="button" class="link quit" aria-label="Cancel">×</button></div>
+   <p id="hint"></p>
+   <div id="fields"></div>
+   <p id="errors" role="alert"></p>
+   <div class="bottom">
+     <button type="button" id="add">+ Add student</button>
+     <button type="button" id="cancel" class="link quit">Cancel</button>
+     <button class="solid" id="apply">Build rotations</button>
+   </div>
+ </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="heading"><h2 id="guideTitle">How it works</h2><button class="link quit" aria-label="Close">×</button></div>
+ <p>Plan two rounds for 1 to 12 students at three workshops. This sample uses fictional aliases. Edits stay in this tab until reset or reload.</p>
+ <ol>
+  <li><strong>Edit workshops.</strong> Set a real seat limit per round. Each workshop runs twice.</li>
+  <li><strong>Edit requests.</strong> Give each student a short alias, two different preferences and optionally one blocked slot. The remaining workshop is a third choice.</li>
+  <li><strong>Build rotations.</strong> Everyone gets two different workshops, one per round. The planner respects seat limits and blocked slots. If it cannot include everyone, it shows the conflict.</li>
+  <li><strong>Compare schedules.</strong> The planner maximizes first choices, then second choices. A new draw changes the order used to break ties. An equally good plan may repeat.</li>
+  <li><strong>Check before printing.</strong> The draw is repeatable for the same roster, order and settings. It is not a uniform lottery. Review the plan with the group and export before leaving.</li>
+ </ol>
+</dialog>
+<dialog id="preview" aria-labelledby="previewTitle">
+ <div class="heading"><h2 id="previewTitle">Student passes</h2><button class="link quit" aria-label="Close">×</button></div>
+ <div class="passgrid" id="cards"></div>
+ <div class="bottom"><button class="link quit">Back</button><button class="solid" id="print"><svg aria-hidden="true"><use href="#printer"/></svg>Print</button></div>
+</dialog>
+<div id="printable" class="passgrid"></div>
+</body>
+</html>
