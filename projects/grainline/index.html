@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#101d31">
+ <title>Grainline · Offcut planner</title>
+ <link rel="icon" href="assets/mark.svg">
+ <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+ <div class="bar">
+  <h1><img src="assets/mark.svg" alt="">Grainline</h1>
+  <select id="example" aria-label="Example plans">
+   <option value="sample">Side panel</option><option value="rail">Long rail</option><option value="custom" disabled>My offcut</option>
+  </select>
+  <nav aria-label="Plan files">
+   <button id="open">Open plan</button><input type="file" id="file" accept=".json,application/json" hidden>
+   <button id="save">Save plan</button>
+   <button id="svg">Save drawing</button>
+  </nav>
+ </div>
+</header>
+<main>
+ <div id="work">
+  <section aria-label="Sheet layout" id="drawing">
+   <div class="toolbar">
+    <button id="sheet">Sheet size <i></i></button>
+    <button id="edit" aria-pressed="false">Mark defects</button>
+    <section id="modes" aria-label="Placement method">
+     <button id="first" aria-pressed="false">First fit</button>
+     <button id="best" aria-pressed="true">Best fit</button>
+    </section>
+    <section id="repair" aria-label="Blocked cells" hidden>
+     <button id="undo">Undo</button>
+     <button id="clear">Clear</button>
+    </section>
+   </div>
+   <div id="canvas"></div>
+   <div class="legend">
+    <span id="material"></span>
+    <span id="legend">Horizontal grain <b>⟶</b></span>
+   </div>
+  </section>
+  <aside>
+   <div class="heading"><h2>Cut list</h2><button id="help">How it works</button></div>
+   <form id="cutlist" novalidate>
+    <div class="head row" aria-hidden="true"><span>Part</span><span>Length <em>(mm)</em></span><span>Width <em>(mm)</em></span><span>Qty</span><span>Grain</span></div>
+    <div id="rows"></div>
+    <button id="add" type="button"><strong>＋</strong> Add piece</button>
+    <p class="note">Use 100 mm steps. Include cutting margins in each size. Lock grain to keep the length horizontal.</p>
+    <button id="fit">Fit pieces</button>
+   </form>
+   <div id="outcome"><p id="message" role="status" aria-live="polite"></p><p id="detail"></p></div>
+  </aside>
+ </div>
+ <section class="result" aria-label="Layout summary">
+  <div id="tally"></div><div id="usage"></div><div id="proof"></div><button id="table">Part locations <span>→</span></button>
+ </section>
+ <p id="transfer" role="status"></p>
+ <p id="limit">Planning guide only. Verify defects, dimensions, blade clearance and cut order on the actual sheet.</p>
+</main>
+<dialog id="sheetBox">
+ <form id="sizeForm">
+  <div class="heading"><h2>Sheet size</h2><button type="button" data-close aria-label="Close sheet settings">×</button></div>
+  <div class="dimensions">
+   <label>Length (mm)<input type="number" id="sw" step="100" min="300" max="1200" required></label>
+   <label>Width (mm)<input type="number" id="sh" step="100" min="300" max="800" required></label>
+  </div>
+  <p>Grain runs horizontally along the length. Squares outside a smaller sheet will lose their marks.</p>
+  <button class="primary">Apply size</button>
+ </form>
+</dialog>
+<dialog id="locations">
+ <div class="heading"><h2>Part locations</h2><button data-close aria-label="Close part locations">×</button></div>
+ <p>Measure in millimeters from the top-left corner. X goes right and Y goes down.</p>
+ <table><thead><tr><th>Part</th><th>X</th><th>Y</th><th>Length</th><th>Width</th><th>Turn</th></tr></thead><tbody id="placements"></tbody></table>
+ <p id="leftover"></p>
+ <button id="download" class="primary">Save drawing</button>
+</dialog>
+<dialog id="about">
+ <div class="heading"><h2>How it works</h2><button data-close aria-label="Close guide">×</button></div>
+ <h3>1. Measure the offcut</h3>
+ <p>Choose the sheet dimensions, then select <b>Mark defects</b>. Tap missing or damaged cells. A grid cell measures 100 × 100 mm. Use the arrow keys and Space to mark cells with a keyboard.</p>
+ <h3>2. List the pieces</h3>
+ <p>Use up to six rows and twelve parts. Add your own cutting and trimming margins. A closed padlock keeps the first dimension horizontal. An open padlock also permits a quarter turn.</p>
+ <h3>3. Fit and compare</h3>
+ <p><b>First fit</b> takes the largest part, scans left to right and top to bottom, then tries a turn if allowed. <b>Best fit</b> explores alternatives. It prioritizes the number of parts, then their total area. Utilization divides fitted area by clear area.</p>
+ <p><b>Optimal</b> means every part fits or the search checked all relevant alternatives on this grid. <b>Best found</b> means it stopped at 45,000 search steps. All layouts are checked for overlap, boundaries and orientation.</p>
+ <p>Grainline does not model a saw path. Save a JSON plan to resume later or an SVG drawing with coordinates. Files stay on your device.</p>
+</dialog>
+<script type="module" src="app.mjs"></script>
+</body></html>

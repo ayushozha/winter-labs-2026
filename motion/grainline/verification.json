@@ -1,0 +1,20 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "duration": "64.000000",
+      "nb_frames": "1536"
+    },
+    {
+      "codec_name": "aac",
+      "duration": "64.000000",
+      "nb_frames": "3001"
+    }
+  ],
+  "sha256": "df1b6267587bf6ca8b5e944a7325e5e0449ada90f380e67288ede3d8085f3d68",
+  "bytes": 24357702
+}
