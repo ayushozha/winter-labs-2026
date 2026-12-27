@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridgecraft · Paper stencil studio</title>
+<meta name="theme-color" content="#fffaf5">
+<link rel="icon" href="./assets/snips.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+  <h1><img src="./assets/snips.svg" alt="">Bridgecraft</h1>
+  <button id="help" class="plain" aria-label="How it works"><span>How it works</span><b aria-hidden="true">?</b></button>
+  <button id="print" aria-label="Print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/></svg><span>Print</span></button>
+  <button id="save" class="primary" aria-label="Download SVG"><span><span>Download </span>SVG</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></button>
+</header>
+<main>
+  <section id="bench" aria-label="Preview">
+    <div class="group" aria-label="Preview mode" role="group">
+      <button id="stencil" aria-pressed="true">Stencil</button>
+      <button id="ink" aria-pressed="false">Ink preview</button>
+    </div>
+    <div class="design">
+      <div class="paper">
+        <svg id="art" viewBox="0 0 1440 672" role="img" aria-label="Stencil">
+          <path id="cut" fill-rule="evenodd"/>
+          <path id="loose" fill-rule="evenodd"/>
+        </svg>
+      </div>
+      <div class="dimension"><span id="measure">160 mm</span></div>
+      <div id="status" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 12 6 6L21 6"/></svg><span>Preparing paper…</span>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <h2>Stencil settings</h2>
+    <section class="word">
+      <label for="word">Text <output id="length" for="word">5 / 9</output></label>
+      <input type="text" id="word" value="BLOOM" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A–Z, 0–9">
+      <p id="notice" role="status"></p>
+      <label for="font">Typeface</label>
+      <select id="font"><option value="Anton">Anton</option><option value="Inter">Inter Black</option></select>
+    </section>
+    <div class="meter">
+      <label for="width">Paper width</label>
+      <div class="number"><input id="widthValue" aria-label="Paper width in millimeters" type="number" value="160" min="90" max="180" step="1"><span>mm</span></div>
+      <input type="range" id="width" min="90" max="180" step="1" value="160">
+    </div>
+    <div class="meter">
+      <label for="weight">Bridge width</label>
+      <div class="number"><input id="weightValue" aria-label="Bridge width in millimeters" type="number" value="3" min="1" max="8" step="0.5"><span>mm</span></div>
+      <input type="range" id="weight" min="1" max="8" step="0.5" value="3">
+    </div>
+    <section class="direction">
+      <h3 id="direction">Direction</h3>
+      <div class="group" role="group" aria-labelledby="direction">
+        <button id="auto" aria-pressed="true">Auto</button>
+        <button id="vertical" aria-pressed="false">Vertical</button>
+        <button id="horizontal" aria-pressed="false">Horizontal</button>
+      </div>
+    </section>
+    <label class="switch">Add bridges<input type="checkbox" id="on" checked></label>
+    <button class="plain" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 9a9 9 0 0 0-16-3L3 9m0-6v6h6M3 15a9 9 0 0 0 16 3l2-3m0 6v-6h-6"/></svg> Reset settings</button>
+  </aside>
+</main>
+<dialog id="guide">
+  <div class="rail"><h2>How it works</h2><form method="dialog"><button aria-label="Close help">✕</button></form></div>
+  <p>Type up to nine letters, numbers or spaces. A stencil is the paper left around the dark shapes you remove. The center of an O becomes a loose piece called an island.</p>
+  <p>Turn off <b>Add bridges</b> to show loose islands in coral. Choose <b>Ink preview</b> to see what happens if those pieces fall out. Turn bridges back on to join each island to the surrounding paper. Auto chooses a short horizontal or vertical connection through the lettering.</p>
+  <p>Download a self-contained SVG of the openings or print at actual size. The printout includes a 50 mm scale check. Both use your current bridge setting. Colored highlights stay in the editor.</p>
+  <p>Large bridges can hide thin letter details. Check the preview. Connectivity is checked on a 1,440-pixel grid. Paper strength and printer scaling vary.</p>
+</dialog>
+<div id="printArea"><svg id="printed" viewBox="0 0 1440 672"><path fill-rule="evenodd"/></svg>
+  <p>Bridgecraft · Remove the dark shapes.</p><div id="check">50 mm</div>
+</div>
+<noscript>Enable JavaScript for the local stencil editor.</noscript>
+</body>
+</html>
