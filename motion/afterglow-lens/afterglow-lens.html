@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Afterglow Lens · Exhibition night</title>
+<style>html,body{margin:0;overflow:hidden;background:#170e20}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script src="assets/exposure.js"></script><script src="assets/festival.js"></script>
+<script>
+const font=new FontFace('Gallery','url(assets/source-serif-4-latin-wght-italic.woff2)',{weight:'200 900',style:'italic'})
+document.fonts.add(font);font.load()
+const {bursts,names,judge,side}=Exposure
+const {picture,finder,print}=Festival
+const paper='#fff3d9',ink='#1b0c1f'
+const taps=[5.47,10.51,15.55]
+const prints=taps.map((when,i)=>{
+  const t=i*2.4,target=bursts(1920,1080,t).find(b=>b.kind===i&&b.scale>.95)
+  const score=judge(1920,1080,t,target,i)
+  if(score.points!==100)throw Error('No clean exposure')
+  return {when,i,t,target,score,cache:null}
+})
+const hits=[[.15,'river','rustle',{len:.8,gain:-8}],[2.75,'focus','swoosh',{gain:-7}]]
+for(const shot of prints){
+  hits.push([shot.when,'shutter '+shot.i,'click',{gain:0}])
+  hits.push([shot.when+.43,'paper '+shot.i,'rustle',{len:.35,gain:-7}])
+}
+hits.push([18.77,'mount','whoosh',{gain:-4}],[20.19,'exhibition','tick',{gain:-2}])
+function title(A,word,x,y,size,color=paper,limit=1620){
+  A.type(word,x,y,size,color,'Gallery','center','italic 560',limit,-size*.037)
+}
+function framed(A,shot,x,y,size,angle){
+  const {ctx:g,images:im,box,type}=A
+  if(!shot.cache){
+    const cache=document.createElement('canvas');cache.width=cache.height=870
+    print(cache.getContext('2d'),im.river,shot.t,1920,1080,shot.target,0,0,870)
+    shot.cache=cache
+  }
+  const u=size/490
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(u,u)
+  g.shadowColor='#130a28bb';g.shadowBlur=24;g.shadowOffsetY=16
+  box(-267,-267,534,609,paper)
+  g.shadowBlur=0;g.shadowOffsetY=0
+  g.drawImage(shot.cache,-245,-245,490,490)
+  title(A,names[shot.i],-45,306,47,ink,370)
+  type('100',238,302,34,ink,'monospace','right','700')
+  g.restore()
+}
+function trim(A,t){
+  const g=A.ctx
+  const edge=g.createLinearGradient(0,728,0,1080)
+  edge.addColorStop(0,'#16071a00');edge.addColorStop(1,'#110617e9')
+  A.box(0,728,1920,352,edge)
+}
+makeStage({duration:25,poster:1.69,names:['river'],hits,draw(t,A){
+  const {ctx:g,images:im,box,disc,type,mix,ease,seg,out}=A
+  if(t<2.75){
+    const clock=(t-1.7)*.51
+    picture(g,im.river,1920,1080,clock);trim(A,t)
+    title(A,'Afterglow Lens',960,932,161,paper,1540)
+    type('THE RIVER FESTIVAL',960,1015,40,paper,'monospace','center','600',1460,8)
+  }else if(t<18.77){
+    const i=t<7.79?0:t<12.83?1:2,shot=prints[i]
+    const age=t-shot.when
+    const now=shot.t+Math.min(0,age)*.97
+    picture(g,im.river,1920,1080,now);trim(A,t)
+    const target=shot.target,start=i===0?{x:891,y:509}:prints[i-1].target
+    const u=ease(age,-2.15,-.45)
+    finder(g,1920,1080,mix(start.x,target.x,u),mix(start.y,target.y,u))
+    title(A,'Afterglow Lens',297,115,67,paper,502)
+    type('FRAME 0'+(i+1)+' / 03',960,98,38,paper,'monospace','center','640',820,4)
+    type('FIND THE',82,888,38,paper,'monospace','left','560',760,5)
+    title(A,names[i],333,991,82,paper,542)
+    disc(960,923,83,paper);disc(960,923,77,ink);disc(960,923,64-11*seg(age,-.075,0),paper)
+    if(age<0&&age>-.71){
+      const v=ease(age,-.71,-.13)
+      g.save();g.globalAlpha=out(age,-.71,-.43)
+      A.pointer(968+164*(1-v),923+79*(1-v),t,shot.when,ink);g.restore()
+    }
+    if(age>=0){
+      const f=out(age,0,.68)
+      box(0,0,1920,1080,'rgba(17,7,25,'+f*.83+')')
+      const d=ease(age,1.55,2.35)
+      framed(A,shot,mix(target.x,960,f),mix(target.y,495,f)-d*974,490+121*f,(-.089+i*.084)*f)
+    }
+  }else{
+    picture(g,im.river,1920,1080,4.8+(t-18.77)*.46)
+    box(0,0,1920,1080,'#1c0e24c9')
+    for(const shot of prints){
+      const i=shot.i,f=out(t,18.73+i*.31,19.76+i*.31)
+      const wind=ease(t,20.1,24.83)
+      framed(A,shot,364+596*i+(i-1)*16*wind,420+(1-f)*870+Math.sin(t*.9+i)*9-14*wind,490+16*wind,(i-1)*(.07+.036*wind))
+    }
+    const show=out(t,19.68,20.29)
+    title(A,'Afterglow Lens',960,925+(1-show)*245,126,paper,1470)
+    type('SAVE YOUR THREE PHOTOS',960,1010+(1-show)*201,38,paper,'monospace','center','570',1460,6)
+  }
+  for(const cut of [2.75,7.79,12.83,18.77]){
+    const d=Math.abs(t-cut)
+    if(d<.22){
+      const h=(1-seg(d,0,.22))**2*553
+      box(0,0,1920,h,ink);box(0,1080-h,1920,h,ink)
+    }
+  }
+}})
+</script>
+</html>
