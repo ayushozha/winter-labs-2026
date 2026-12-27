@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Borrowed Weather</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+const face=new FontFace('Main','url(assets/inter-latin-wght-normal.woff2)',{weight:'100 900'})
+document.fonts.add(face);face.load()
+const ink='#071e36',water='#b2dbe3',paper='#fbf8f2',rust='#ad3711',fire='#ff6928',sea='#28627e'
+const monthly=[10.51,8.44,12.70,19.94,12.35,8.47,3.59,11.47,20.59,12.59,7.13,8.58]
+makeStage({duration:92,poster:16.6,names:['bicycle'],hits:[
+ [.51,'alarm','tick'],[3.88,'start','tick'],[7.05,'past','whoosh'],[10.1,'target','tick'],
+ [13.5,'name','impact'],[20.5,'sample','whoosh'],[23.7,'match','tick'],[28.3,'clock','tick'],[32.36,'day','tick'],
+ [35.7,'ahead','whoosh'],[38.88,'lag','tick'],[43,'actual','tick'],[46.3,'gap','tick'],[51.1,'months','whoosh'],
+ [55.05,'low','tick'],[57.18,'high','tick'],[59.1,'rain','impact'],[63.22,'forest','tick'],
+ [66.3,'swap','whoosh'],[70.5,'cost','tick'],[74.28,'limits','tick'],[78.1,'next','tick'],[82.26,'end','whoosh'],[86.9,'ask','tick']
+],draw(t,A){
+ const {ctx,K,box,mix,type,reveal,ease,out,line,disc,seg,images,wipe}=A
+ const label=(v,x,y,s=32,c=ink,w=540,a='left',max=1710)=>type(v,x,y,s,c,'Main',a,w,max,-s*.025)
+ const r=(start,v,x,y,s,c=ink,w=630,max=1700)=>reveal(t,start,v,x,y,s,c,'Main','left',w,max)
+ function rain(x,y,w,h,num,color){
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
+  for(let i=0;i<num;i++){
+   const depth=.36+K.rand(77,i)*.64
+   const cy=y+((K.rand(18,i)*h+t*(590+depth*535))%(h+100))-50
+   const cx=x+w*K.rand(7,i)-14*(cy-y)/h
+   ctx.globalAlpha=depth*.53
+   line(cx,cy,cx-1,cy+36*depth,color,depth*2)
+  }
+  ctx.restore()
+ }
+ function clock(cx,cy,rad,p,fill,stroke,angle=0){
+  disc(cx,cy,rad,fill)
+  const ang=Math.PI/30
+  for(let j=0;j<60;j++){
+    let a=ang*j
+    line(cx+Math.sin(a)*(rad-12),cy-Math.cos(a)*(rad-12),cx+Math.sin(a)*(rad-(j%5?27:48)),cy-Math.cos(a)*(rad-(j%5?27:48)),stroke,j%5?2:7)
+  }
+  for(const [a,l,w,col] of [[angle+Math.PI*4/3+Math.PI*p*2,.49,18,stroke],[angle+p*24*Math.PI,.79,10,stroke],[t*Math.PI/6,.86,4,fire]])line(cx,cy,cx+Math.sin(a)*rad*l,cy-Math.cos(a)*rad*l,col,w)
+  disc(cx,cy,15,fire)
+ }
+ const h=(i,s,title,sub='',dark=false)=>{
+  const color=dark?paper:ink
+  box(0,0,1920,1080,dark?ink:paper)
+  label('BORROWED WEATHER',106,95,26,color,670)
+  label(i,1816,95,26,dark?water:sea,560,'right')
+  line(106,132,1814,132,dark?sea:'#a9bbc4',2)
+  r(s,title,104,274,84,color,630)
+  if(sub)r(s+.38,sub,109,355,39,dark?water:sea,440)
+  label('UCI Bike Sharing   /   Washington, DC   /   2012',106,990,28,dark?water:sea,450)
+ }
+ if(t<7.05){
+  box(0,0,1920,1080,ink);rain(985,0,935,1080,420,'#8ebed2')
+  const p=ease(t,2.77,4.99)
+  clock(1400,539,325+18*p,p,ink,paper)
+  r(.12,'Tomorrow',95,441,160,paper,580,843);r(.5,'at 8 am',95,618,160,fire,580)
+  r(2.02,'How many rentals?',101,788,65,water,460)
+ }else if(t<13.5){
+  h('01   /   Decision time',7.05,'A day ahead, the sky is still unknown','The archive records both sides of the decision.')
+  const at=8.22, y=614
+  line(236,y,236+1448*out(t,at,10.05),y,ink,6)
+  disc(236,y,19,ink);r(7.72,'Plan today',216,535,60);r(8.26,'Known history',217,722,43,sea,480)
+  disc(1684,y,19*out(t,9.98,10.48),rust)
+  r(9.66,'Rentals tomorrow',1144,535,60);r(10.48,'Weather recorded later',1147,722,43,rust,500)
+ }else if(t<20.5||t>=82.26){
+  const end=t>80,d=end?82.26:13.5
+  box(0,0,1920,1080,water);ctx.drawImage(images.bicycle,840,0,1080,1080)
+  const grad=ctx.createLinearGradient(840,0,1035,0)
+  grad.addColorStop(0,water);grad.addColorStop(1,'#b2dbe300');box(840,0,195,1080,grad)
+  rain(880,0,448,818,121,'#ffffff')
+  label(end?'FORECAST AUDIT':'WASHINGTON, DC    /    2012',93,147,28,ink,620)
+  if(!end){
+   r(d,'Borrowed',83,457,155,ink,660,734);r(d+.19,'Weather',83,617,155,ink,660,744)
+   r(d+1.3,'A 24-hour test of bike rental forecasts',93,795,45,ink,470,713)
+   r(d+3,'UCI Bike Sharing  /  17,379 hours',94,929,32,sea)
+  }else{
+   r(d,'Check each input',86,370,85,ink,650,725);r(d+.47,'against the clock',86,469,85,ink,650,720)
+   r(86.1,'What could you know',91,675,56,ink,480);r(86.45,'at decision time?',91,748,56,ink,480)
+   label('OpenAI Codex  /  ImageGen  /  Sound',90,944,28,sea);label('Winter Labs   ·   Motion Studio',90,986,28,sea)
+  }
+ }else if(t<28.3){
+  h('02   /   Sample',20.5,'Every comparison uses the same hours','Hourly rentals across the entire system')
+  const n=seg(t,20.93,23.7)
+  label(Math.round(8646*(1-(1-n)**3)).toLocaleString('en-US'),93,728,320,ink,630)
+  r(23.74,'matched test hours',107,828,58,rust)
+  r(24.5,'8,734 recorded in 2012',1140,581,46,ink,570)
+  r(25.45,'88 lacked a daily',1140,689,43,sea,430)
+  r(25.66,'or weekly match',1140,749,43,sea,430)
+ }else if(t<35.7){
+  h('03   /   Evaluation',28.3,'Twelve monthly fits keep time in order','Training ends at least 24 hours before the first target.',true)
+  for(let j=0;j<12;j++){
+   const x=110+j*141,p=out(t,29+j*.18,30+j*.18)
+   box(x,702-160*p,122,160*p,fire)
+   box(x,720,122,12,sea)
+   label('JFMAMJJASOND'[j],x+61,804,40,water,560,'center')
+  }
+  r(32.38,'Each prediction uses counts from one day and one week earlier.',110,914,37,paper,440)
+ }else if(t<51.1||t>=66.3&&t<74.28){
+  const swap=t>60, start=swap?66.3:35.7
+  h(swap?'07   /   Input substitution':'04   /   Main result',start,swap?'A late swap raises the wet-hour error':'Hindsight reduces the measured error','Mean absolute error in rentals per hour  /  Histogram gradient boosting')
+  const bar=(s,x,y,v,lg,col)=>{
+   const p=out(t,s,s+1.86),w=1040*(v/(swap?106:58))*p
+   r(s-.66,lg,109,y+80,50,ink,550,467)
+   box(x,y,w,123,col)
+   if(t>s+.32)label((v*p).toFixed(2),x+w+29,y+83,61,col,640)
+  }
+  bar(start+1,584,468,swap?96.37:55.70,'Yesterday’s weather',sea)
+  bar(swap?69.78:43,584,652,swap?101.84:44.34,swap?'Substituted at test':'Target-hour weather',rust)
+  r(swap?70.84:46.2,swap?'Same inputs at test, different inputs during training':'11.36 fewer rentals of error   /   95% block interval 9.37 to 13.59',109,900,44,ink,520)
+ }else if(t<59.1){
+  h('05   /   Seasonality',51.1,'The gap appears in every month','Error with yesterday’s weather minus error with observed weather, in rentals per hour')
+  const base=816
+  monthly.forEach((v,j)=>{
+   const x=113+j*141,p=out(t,51.76+j*.1,53.28+j*.1),y=base-v*16.3*p,c=j===6||j===8?rust:sea
+   box(x,y,103,base-y,c)
+   label('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[j],x+52,879,34,ink,510,'center')
+   if(t>53+j*.1)label(v.toFixed(2),x+52,y-23,33,c,690,'center')
+   if(j===6&&t>=55.05||j===8&&t>=57.18)disc(x+52,917,8,fire)
+  })
+  line(107,base,1815,base,ink,2)
+ }else if(t<66.3){
+  h('06   /   Precipitation',59.1,'The gap more than triples in wet hours','634 target hours with weather code 3 or 4, including rain or snow',true)
+  rain(0,390,1920,521,360,'#64a8c9')
+  for(const [j,val] of ['36.94','35.88'].entries()){
+   const s=59.45+j*3.59,x=99+854*j
+   r(s,val,x,722,211,j?water:fire,650);r(s+.39,j?'Extra Trees':'Gradient boosting',x+10,830,50,paper,500)
+  }
+  label('Gap in rentals per hour',1808,990,28,water,430,'right')
+ }else{
+  h('08   /   Limits',74.28,'Archived forecasts are still missing','One system and one test year limit what we can infer.')
+  r(74.82,'2012',91,740,305,ink,670,748)
+  r(76.1,'Washington, DC',107,841,53,sea,480)
+  r(78.09,'Next test',1042,592,49,rust,630)
+  r(78.44,'Replay forecasts issued',1042,688,53,ink,520)
+  r(78.68,'before each decision.',1042,751,53,ink,520)
+ }
+ for(const cut of [7.05,13.5,20.5,28.3,35.7,51.1,59.1,66.3,74.28,82.26])if(Math.abs(t-cut)<.41){
+  const x=mix(-1570,3490,ease(t,cut-.41,cut+.41))
+  box(x-1196,0,2392,1080,sea);box(x-1216,0,29,1080,fire);rain(x-1162,0,2284,1080,800,water)
+ }
+}})
+</script>
+</html>
