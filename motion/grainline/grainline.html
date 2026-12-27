@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Grainline · A fourth piece</title>
+<style>html,body{margin:0;background:#101d31;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+const face=new FontFace('Draft','url(assets/inter-latin-wght-normal.woff2)',{weight:'100 900'})
+document.fonts.add(face);face.load()
+const ink='#101d31',paper='#f7f4ed',white='#fffcf6',amber='#ffc31e',blue='#76c5d1',oak='#efd2aa',sub='#adbdcd',dark='#073042',warm='#403025'
+const cuts=[4.54,9.58,14.23,19.13,24.49,29.38,34.32,39.41,43.99,48.85,53.64,57.84,61.47]
+const hits=cuts.map((at,k)=>[at,'shift-'+k,'swoosh',{gain:-16}])
+for(const [j,at] of [.26,.77,1.18,1.77,2.56,3.53,4.79,6,7.37,8.67,10.2,10.84,11.78,12.54,14.51,15.64,16.42,18.41,19.48,20.56,21.73,23.46,24.74,26.59,27.6,28.48,29.84,31.41,32.56,34.7,35.75,37.11,38.28,39.72,40.52,41.31,42.1,44.22,45.3,47.57,49.13,50.36,52.63,53.94,55.61,57.23,58.33,59.79,60.69,61.73,62.23,63.32].entries())hits.push([at,'mark-'+j,'click'])
+makeStage({duration:64,poster:30.7,hits:hits.sort((a,b)=>a[0]-b[0]),names:['home','blank','corner','marked','entered','greedy','solved','details','rail','unlocked','turned','turnedDetails'],
+draw(t,A){
+ const {ctx,line,box,path,disc,shot,pointer,seg,ease,mix,out,reveal,type}=A
+ const scene=cuts.filter(c=>t>=c).length,start=[0,...cuts][scene],end=[...cuts,64][scene]
+ const progress=seg(t,start,end)
+ const fill=c=>box(0,0,1920,1080,c)
+ const text=(v,x,y,s,c=ink,w=1650,a='left',b=775)=>type(v,x,y,s,c,'Draft',a,b,w,-s*.045)
+ const label=(v,x,y,s=38,c=ink,w=1680,a='left')=>type(v,x,y,s,c,'Draft',a,580,w,-s*.021)
+ const rise=(v,at,x,y,s,c=ink,w=1660)=>reveal(t,at,v,x,y,s,c,'Draft','left',805,w)
+ const crop=(name,source,x,y,width,push=.035)=>{
+  const w=width*(1+push*(progress-.5)),h=w*source[3]/source[2]
+  return shot(name,source,[x-w/2,y-h/2,w,h],0)
+ }
+ function ticks(x,y,w,h,c,move=0){
+  line(x,y,x+w,y,c,3)
+  for(let j=0;j<=w/16;j++){
+   const d=(16*j+move)%w
+   line(x+d,y,x+d,y+h*(j%10===0?1:j%5===0?.68:.31),c,j%10===0?3.3:1.7)
+  }
+ }
+ function plate(s,light=false){
+  const fg=light?ink:white
+  text('Grainline',105,103,60,fg,750)
+  label(s,1815,99,39,fg,1020,'right')
+  line(105,143,1815,143,fg,2.1)
+ }
+ function arrow(x,y,width,c){
+  line(x,y,x+width,y,c,4)
+  line(x+width-19,y-10,x+width,y,c,4)
+  line(x+width-19,y+10,x+width,y,c,4)
+ }
+ function timber(w,h){
+  box(0,0,w,h,oak)
+  for(let j=0;j<h/14;j++){
+   const y=j*14
+   ctx.beginPath()
+   for(let x=0;x<=w;x+=5)ctx.lineTo(x,Math.min(h,Math.max(0,y+7*Math.sin(x/65+j/4)+3*Math.sin(x/22-j/6))))
+   ctx.strokeStyle='#72482935';ctx.lineWidth=1.45;ctx.stroke()
+  }
+ }
+ function hatch(x,y,u){
+  box(x,y,u,u,'#bfa48c')
+  for(let i=0;i<10;i++){
+   const d=u*i/10
+   line(x+d,y,x,y+d,warm,2)
+   line(x+d,y+u,x+u,y+d,warm,2)
+  }
+ }
+ function stock(u,bad){
+  timber(u*10,u*7)
+  for(const k of bad)hatch((k%10)*u,Math.floor(k/10)*u,u)
+  for(let i=0;i<=10;i++)line(i*u,0,i*u,u*7,'#55443288',1.7)
+  for(let i=0;i<=7;i++)line(0,i*u,u*10,i*u,'#55443288',1.7)
+ }
+ function part(x,y,w,h,s,c,alpha=1){
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha*=alpha
+  box(0,0,w,h,c)
+  ctx.lineWidth=4;ctx.strokeStyle=ink;ctx.strokeRect(0,0,w,h)
+  text(s,26,69,57,ink,w-45)
+  arrow(29,107,85,ink)
+  ctx.restore()
+ }
+ function ring(x,y,r,c){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.lineWidth=6;ctx.strokeStyle=c;ctx.stroke()
+ }
+ function overlay(v,t0,draw){
+  const p=out(t,t0,t0+.55)
+  ctx.save();ctx.globalAlpha*=v*p;draw(p);ctx.restore()
+ }
+ fill(ink)
+ if(scene===0){
+  ticks(95,97,1728,73,amber,95*progress)
+  text('One offcut.',94,421,158,white,876)
+  rise('Four pieces?',1.03,93,617,151,amber,905)
+  overlay(1,2.08,()=>label('1,000 × 700 mm',103,803,62,blue,784))
+  ctx.save();ctx.translate(1073-35*progress,241);ctx.scale(.94+.085*progress,.94+.085*progress)
+  stock(76,[8,9,27,28])
+  const p=out(t,.48,1.74)
+  part(-255*(1-p),228,380,304,'B1',blue,p)
+  const a=out(t,1.04,2.25)
+  part(380+365*(1-a),228,380,228,'A1',amber,a)
+  for(let j=0;j<2;j++){
+   const q=out(t,1.68+j*.54,2.75+j*.54)
+   part(j*228,-215*(1-q),228,228,'C'+(j+1),white,q)
+  }
+  ctx.restore()
+  label('GRAINLINE',101,989,39,white)
+ }else if(scene===1){
+  fill(paper)
+  const m=crop('home',[0,0,1584,969],960,540,1627,.064)
+  const target=m(mix(343,220,ease(t,5.02,7.19)),mix(530,198,ease(t,5.02,7.19)))
+  pointer(...target,t,7.37)
+  overlay(1,7.44,()=>{const [x,y]=m(146,198),[b]=m(225,198);line(x,y+4,b,y+4,'#ad3900',6)})
+ }else if(scene===2){
+  plate('Mark missing or damaged material')
+  const m=crop(t<10.84?'blank':t<12.54?'corner':'marked',[35,95,983,769],960,592,1053)
+  const x=t<11?mix(810,892,ease(t,9.91,10.82)):mix(898,741,ease(t,11.03,11.76))+79*ease(t,12,12.53)
+  const y=mix(264,421,ease(t,11.03,11.76))
+  pointer(...m(x,y),t,t<11.52?10.84:12.54)
+ }else if(scene===3){
+  fill(paper);plate('Each dimension includes the cutting allowance',true)
+  rise('Two squares',14.29,102,394,103,ink,776)
+  rise('300 × 300 mm',15.01,102,533,99,ink,810)
+  overlay(1,16.16,()=>{label('Keep the grain horizontal.',107,681,48,ink,762);arrow(108,766,369+171*progress,ink)})
+  const m=crop('entered',[1052,99,502,634],1376,590,621,.072)
+  pointer(...m(1391-83*ease(t,17.01,18.36),427+248*ease(t,17.01,18.36)),t,18.41)
+ }else if(scene===4){
+  fill(ink)
+  const m=crop(t<19.48?'solved':'greedy',[0,0,1584,969],960,540,1640,.046)
+  pointer(...m(868,130),t,19.48)
+  overlay(1,21.41,()=>{const [x,y]=m(1075,781),[x2]=m(1422,781);line(x,y,x2,y,amber,6)})
+ }else if(scene===5){
+  plate('Side panel     /     Best fit')
+  const u=101
+  ctx.save();ctx.translate(145-40*progress,239)
+  stock(u,[8,9,27,28])
+  part(5*u,3*u,5*u,3*u,'A1',amber)
+  const lift=ease(t,24.53,25.23)
+  part(-428*lift,4*u,3*u,3*u,'C1',white,1-lift)
+  part(0,3*u*ease(t,25.09,26.64),5*u,4*u,'B1',blue)
+  for(let j=0;j<2;j++){
+   const q=ease(t,26.54+j*.57,27.64+j*.57)
+   part(3*u*j,-213*(1-q),3*u,3*u,'C'+(j+1),white,q)
+  }
+  ctx.restore()
+  text('Move B1',1253,442,99,blue,540)
+  rise('down first.',25.16,1254,563,95,white,554)
+  overlay(1,26.96,()=>label('C1 and C2 now fit above it.',1257,704,43,white,542))
+ }else if(scene===6){
+  fill(paper)
+  const m=crop('solved',[0,0,1584,969],960,540,1651,.048)
+  pointer(...m(mix(950,560,ease(t,30.19,32.52)),mix(123,905,ease(t,30.19,32.52))),t,32.56)
+ }else if(scene===7){
+  plate('Validate each placement')
+  const m=crop('details',[472,201,640,590],620,590,842,.042)
+  const items=['No overlap','Grain direction','Inside the sheet']
+  items.forEach((v,j)=>{
+   const n=34.54+j*1.24,y=397+161*j
+   overlay(1,n,()=>{ring(1160,y-20,29,blue);path('M1147 '+(y-22)+'l10 11 18 -19',blue,6)})
+   rise(v,n+.08,1224,y,59,white,581)
+  })
+ }else if(scene===8){
+  fill(paper)
+  const m=crop('rail',[0,0,1584,969],960,540,1640,.042)
+  for(let j=0;j<3;j++){
+   const [x,y]=m(503,346+158.8*j)
+   overlay(1,40.15+.61*j,q=>ring(x,y,43+17*(1-q),'#9e330d'))
+  }
+ }else if(scene===9){
+  plate('Long rail     /     Grain locked')
+  ctx.save();ctx.translate(144,244);stock(100,[14,34,54])
+  const y=32+453*ease(t,44.04,48.91)
+  part(136,y,700,200,'A1',amber,.75)
+  for(let j=0;j<3;j++){
+   const cy=150+200*j
+   if(Math.abs(y+100-cy)<147)ring(450,cy,41,'#a3240d')
+  }
+  ctx.restore()
+  text('700 mm',1209,477,111,amber,580)
+  text('× 200 mm',1209,609,94,white,580)
+  label('No horizontal space.',1213,748,51,white,600)
+ }else if(scene===10){
+  fill(ink);plate('Allow A1 to turn')
+  const m=crop(t<50.36?'rail':'unlocked',[1058,98,489,639],1387,595,617,.055)
+  rise('Only if the',48.87,104,387,110,white,830)
+  rise('material allows',49.16,104,513,109,white,835)
+  rise('a quarter turn.',49.48,104,644,109,amber,817)
+  pointer(...m(1467-170*ease(t,51.19,52.65),261+414*ease(t,51.19,52.65)),t,t<51.5?50.36:52.63)
+ }else if(scene===11){
+  fill(paper)
+  const m=crop('turned',[0,0,1584,969],960,540,1651,.057)
+  pointer(...m(mix(640,1296,ease(t,55.61,57.61)),mix(331,920,ease(t,55.61,57.61))),t,57.72)
+ }else if(scene===12){
+  plate('Save a measured drawing')
+  const m=crop('turnedDetails',[469,202,646,587],624,586,883,.041)
+  text('X = 500 mm',1176,455,78,white,600)
+  rise('Y = 0 mm',58.35,1176,566,79,white,600)
+  rise('Turn 90°',58.74,1176,679,79,amber,600)
+  pointer(...m(mix(1022,845,ease(t,58.17,59.77)),mix(457,713,ease(t,58.17,59.77))),t,59.79)
+ }else{
+  ticks(100,104,1720,69,amber,104*progress)
+  text('Grainline',99,478,193,white,1700)
+  rise('Check the actual sheet before cutting.',61.55,104,696,87,amber,1694)
+  overlay(1,62.22,()=>label('Planning guide only',111,855,54,sub))
+ }
+}})
+</script></html>
