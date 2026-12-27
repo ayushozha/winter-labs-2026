@@ -1,0 +1,2 @@
+# One Flock
+A 47-second field observation lesson. The first observation happens in the panorama. A turn of the field notebook reveals two observers recording the same birds, then a live exercise in which one egret changes the upper bound. The view moves from individual taps to a comparison of the full room. Preserve real app captures and label practice counts. Warm naturalist paper, lagoon green and burnt sienna, original egret and waterfowl plates, close narration with a soft page sound at the cuts. 1920 × 1080 at 24 fps.
