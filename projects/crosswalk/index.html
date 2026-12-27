@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crosswalk · Inventory import</title>
+<link rel="stylesheet" href="app.css"><script type="module" src="app.mjs"></script>
+</head><body>
+<header><div class="logo"><svg viewBox="0 0 64 36" aria-hidden="true"><path d="M18 2h19L22 18H3ZM41 2H60L48 15H29ZM21 21H40L28 34H9ZM46 18h16L47 34H29Z"/></svg>Crosswalk</div>
+<span>Inventory import</span><span class="local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 5V11Q3 17 12 22Q21 17 21 11V5ZM8 11l3 3 5-5"/></svg>On this device</span><button id="method">Method</button></header>
+<main>
+<section class="bar" id="intro"><div><h1>Stock intake</h1><p>Check a supplier file before it reaches your inventory.</p></div>
+<div class="actions"><button id="open">Open CSV</button><button class="dark" id="run">Run agent</button></div></section>
+<input type="file" id="file" accept=".csv,.tsv,.txt" hidden>
+<p id="alert" role="alert" hidden></p>
+<div class="work">
+ <section class="left">
+  <div class="bar" id="fileBar">
+   <div class="source"><div class="badge"><svg viewBox="0 0 28 33" aria-hidden="true"><path d="M4 2h13l7 7v22H4ZM17 2v8h7M9 16h10M9 22h10"/></svg></div>
+    <div><h2 id="name"></h2><p id="size"></p></div></div>
+   <select id="examples" aria-label="Load a sample"></select>
+  </div>
+  <nav id="tabs" aria-label="Table views"></nav><div id="table" tabindex="0" role="region" aria-label="Stock rows"></div>
+ </section>
+ <aside>
+ <div class="bar"><h2><svg viewBox="0 0 32 34" aria-hidden="true"><path d="M12 2H29L20 13H3ZM12 20H29L20 31H3ZM20 13 12 20"/></svg>Agent log</h2><span id="phase"></span></div>
+ <ol id="log"></ol>
+ </aside>
+</div>
+<section id="foot" class="bar"><strong id="status" role="status"></strong><div class="actions" id="bottom"></div></section>
+</main>
+<dialog id="dialog" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">×</button></div>
+<div id="inside"></div><p id="error" role="alert"></p></dialog>
+</body></html>
