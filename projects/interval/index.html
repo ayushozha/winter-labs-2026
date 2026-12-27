@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval · Visual recall lab</title>
+<link rel="stylesheet" href="instrument.css">
+<script type="module" src="lab.mjs"></script>
+</head><body>
+<main>
+ <div class="rim" aria-hidden="true"><i></i><b></b></div>
+ <header>
+  <h1><svg viewBox="0 0 164 56" aria-hidden="true"><path d="M1 26h48l11-23h30l16 38h16l11-28h30M1 34h53L65 11h20l16 38h26l11-28h25M1 42h58l11-23h10l16 37h36l11-27h20"/></svg>Interval</h1>
+  <div class="actions"><button id="method">Method <span aria-hidden="true">▾</span></button><button id="reset">Reset</button></div>
+ </header>
+ <section class="unit">
+  <div class="row"><div id="phase" role="status"></div><ol id="lights" aria-label="Round progress"></ol></div>
+  <div class="case"><div class="screen" id="screen"></div></div>
+ </section>
+ <section id="desk"></section>
+ <section id="review" hidden></section>
+ <footer><span id="tag">Sample display</span><span>8 rounds</span><span>Local only</span><i></i><strong>INT–01</strong></footer>
+ <div class="rim" aria-hidden="true"><i></i><b></b></div>
+</main>
+<dialog id="modal" aria-labelledby="title">
+ <div class="top"><h2 id="title">Method</h2><form method="dialog"><button id="close" aria-label="Close">×</button></form></div>
+ <div id="message"></div>
+</dialog>
+<template id="notes">
+ <p>Does spacing a string into groups of three change how many digits you recall in the right position? Predict a result before you start. You can also imagine your own groups when the spacing is even.</p>
+ <h3>What changes</h3>
+ <p>Four lines have wider gaps after digits 3 and 6. The other four spread that space evenly. The font, outer width and study time stay the same. Each round draws nine different digits, which removes exact repeats within a line. Every pair has one of each layout. Two pairs start with each layout, in random order.</p>
+ <h3>What to do</h3>
+ <p>Study each new line for four seconds without writing it down. Enter nine positions using the keypad or number keys. Use ? for a blank and Backspace to correct. Press Enter to submit or continue. A hidden tab during study voids the line. You get a replacement with the same layout.</p>
+ <h3>How to read the counts</h3>
+ <p>A matching digit in its original position earns one point. Each layout has 36 positions. A complete line has nine matches. Compare the positions at the start, middle and end. Avoid conclusions about a person’s memory or about a population. Practice, fatigue, the digits themselves and mental grouping may all matter. Browser timings are approximate.</p>
+ <p>This is a visual learning exercise. Responses live only in this tab until you reset or reload. The optional download contains your targets and entries. Import both columns as text to preserve leading zeros.</p>
+ <h3>Background reading</h3>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8908602/" target="_blank" rel="noopener noreferrer">Immediate Recall of Serial Numbers With or Without Multiple Item Repetitions</a> explores how repetition and grouping interact.</p>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10028597/" target="_blank" rel="noopener noreferrer">Deconfounding Serial Recall</a> explores grouping and response order in recall. Interval uses its own eight-round exercise.</p>
+</template>
+</body></html>
