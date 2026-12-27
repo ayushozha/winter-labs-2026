@@ -32,6 +32,10 @@ def work(slug,a):
         modules=[(src/name).read_text(encoding='utf8') for name in ('geometry.mjs','paper.mjs')]
         code='\n'.join(re.sub('^import .+$','',part,flags=re.M).replace('export ','') for part in modules)
         (assets/'tray.js').write_text("(()=>{\n"+code+"\nwindow.trayRenderer=renderer\n})()\n",encoding='utf8')
+    if slug=='tideling':
+        modules=[(src/name).read_text(encoding='utf8') for name in ('rules.mjs','paint.mjs')]
+        code='\n'.join(part.replace('export ','') for part in modules)
+        (assets/'pond.js').write_text("(()=>{\n"+code+"\nwindow.tide={levels,initial,move,solve,painter,center}\n})()\n",encoding='utf8')
     if a.sheet:
         step('render.py',html,'--sheet','--quiet')
         return
