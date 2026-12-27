@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pedalcast · Pick two hours</title>
+<style>html,body{margin:0;background:#071a48;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+const face=new FontFace('Transit','url(assets/outfit-latin-wght-normal.woff2)',{weight:'100 900'});document.fonts.add(face);face.load()
+const navy='#071a48',blue='#123bec',sky='#e3f4ff',orange='#ff7837',lemon='#ffed77',white='#ffffff'
+const cuts=[4.51,9.55,14.43,19.6,24.22,29.63,34.17,39.45,44.47,49.06,54.69,60.62,65.8,71.1]
+const hits=cuts.map((c,i)=>[c,'pass-'+i,'swoosh',{gain:-15}])
+for(const [at,name] of [[.22,'start'],[1.26,'hours'],[3.32,'ask'],[5.22,'city'],[6.65,'autumn'],[7.6,'range'],[10.08,'date'],[12.7,'hidden'],[15.25,'select'],[17.4,'peak'],[20.53,'left'],[22.83,'right'],[25.25,'reveal'],[27.84,'total'],[30.02,'peak-hit'],[32.1,'overshoot'],[35.5,'open'],[37.22,'inspect'],[39.99,'first'],[40.25,'second'],[40.51,'third'],[40.77,'fourth'],[41.03,'fifth'],[42.1,'median'],[45.17,'change'],[46.92,'closed'],[48.11,'zero'],[49.76,'gap'],[51.52,'count'],[53.36,'test'],[55.15,'total-hours'],[57.46,'score'],[59.43,'difference'],[61.6,'filter'],[63.5,'reverse'],[66.84,'all'],[68.72,'file'],[70.07,'rows'],[71.74,'title'],[73.22,'date-range'],[75.13,'finish']])hits.push([at,name,'click'])
+makeStage({duration:76,poster:7.61,hits:hits.sort((a,b)=>a[0]-b[0]),names:['home','moved','truth','method','method18','closedForecast','closed','all','gaps','rider'],
+draw(t,A){
+ const {ctx,type,reveal,box,line,disc,pad,path,shot,pointer,mix,ease,out,seg,images}=A
+ const fill=c=>box(0,0,1920,1080,c)
+ const text=(s,x,y,z,c=navy,w=1690,a='left',weight=730)=>type(s,x,y,z,c,'Transit',a,weight,w,-.036*z)
+ const label=(s,x,y,z=39,c=blue,w=1690,a='left')=>type(s,x,y,z,c,'Transit',a,590,w,.026*z)
+ const rise=(s,at,x,y,z,c=navy,w=1700)=>reveal(t,at,s,x,y,z,c,'Transit','left',770,w)
+ const frame=(n,src,x,y,w,r=17)=>shot(n,src,[x-w/2,y-w*src[3]/src[2]/2,w,w*src[3]/src[2]],r)
+ function ring(x,y,r,c,w=4){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.stroke()}
+ function bike(x,y,s,c,d){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s)
+  for(const xpos of [-185,185]){
+   ring(xpos,0,106,c,15)
+   ring(xpos,0,93,c,1.6)
+   disc(xpos,0,10,c)
+   for(let i=0;i<12;i++){
+    const theta=(Math.PI*i/6)+d/106
+    line(xpos,0,xpos+93*Math.cos(theta),93*Math.sin(theta),c,1.8)
+   }
+  }
+  path('M-185 0 -62 -157H122L6 0H-185M6 0 -87 -227M-125 -227H-33M185 0 95 -238H188V-213',c,17)
+  disc(6,0,32,c)
+  const dx=49*Math.cos(d/242),dy=49*Math.sin(d/242)
+  line(6-dx,-dy,6+dx,dy,c,10)
+  line(dx-7,dy,dx+18,dy,c,9)
+  ctx.restore()
+ }
+ function street(y,c,travel=0){
+  line(0,y,1920,y,c,4)
+  for(let i=-2;i<28;i++)line(120*i-(travel%120),y+33,120*i+57-(travel%120),y+33,c,4)
+ }
+ function route(y,start,span,accent=lemon){
+  const u=seg(t,start,start+span)
+  line(150,y,1770,y,'#5472aa',4)
+  for(let i=0;i<24;i++){
+    const x=150+1620*i/23
+    const sel=Math.min(22,Math.floor(23*u))
+    if(i===sel)line(x,y,x+70,y,accent,12)
+    disc(x,y,i===sel||i===sel+1?18:8,i===sel||i===sel+1?accent:sky)
+    if(i%4===0)label(String(i).padStart(2,'0')+':00',x,y+62,30,sky,135,'center')
+  }
+ }
+ function header(s,sub){
+   text(s,108,131,79,navy,1570)
+   label(sub,111,201,40,blue,1710)
+ }
+ function number(txt,at,x,y,z,color,width){
+   const u=out(t,at,at+.7)
+   ctx.save();ctx.translate(x,y);ctx.globalAlpha=u
+   text(txt,0,(1-u)*43,z,color,width,'center')
+   ctx.restore()
+ }
+ function push(map,ax,ay,bx,by,from,to,tap){
+   const u=ease(t,from,to)
+   pointer(...map(mix(ax,bx,u),mix(ay,by,u)),t,tap,navy)
+ }
+ if(t<4.51){
+  fill(navy)
+  const d=525*out(t,0,2.21)+45*t
+  disc(1411,388,287+9*Math.cos(t*1.4),blue)
+  street(652,sky,d)
+  bike(817+d,532,1.02,white,d)
+  label('SEOUL     /     BIKE RENTALS',108,131,38,lemon)
+  rise('Two hours.',.04,104,339,151,white,900)
+  rise('Which ones?',1.14,104,510,150,lemon,932)
+  route(839,.04,4.57)
+ }else if(t<9.55){
+  fill(sky)
+  const u=seg(t,4.5,9.55)
+  const im=images.rider
+  ctx.drawImage(im,60,427,1800,1800*im.height/im.width)
+  label('SEOUL     /     HISTORICAL REPLAY',95,110,38,blue)
+  rise('Pedalcast',4.55,84,343,249,navy,1460)
+  const v=out(t,5.93,6.87)
+  box(103,400,782*v,85,lemon,5)
+  ctx.save();pad(103,400,782*v,85,5);ctx.clip()
+  text('61 days   /   October–November 2018',128,458,44,navy,729)
+  ctx.restore()
+  const x=1260+496*ease(t,4.53,9.63)
+  line(1260,320,1756,320,'#9ec4ef',4);line(1260,320,x,320,blue,7)
+  for(let i=0;i<=8;i++)disc(1260+i*62,320,10,x>=1260+i*62?blue:'#9ec4ef')
+  disc(x,320,16,orange)
+ }else if(t<14.43){
+  fill(sky)
+  const u=seg(t,9.55,14.43)
+  const map=frame('home',[0,0,1584,934],960,540,1674+119*u,0)
+  push(map,424,433,219,358,9.68,10.61,10.67)
+ }else if(t<19.6){
+  fill(sky)
+  header('Which hours look busiest?', 'Similar days uses only the calendar and earlier records.')
+  const m=frame('home',[387,321,257,75],1583,148,379+18*seg(t,14.43,19.6),0)
+  const map=frame('home',[27,408,1531,517],960,622,1750+77*seg(t,14.43,19.6),0)
+  const u=ease(t,15.83,17.37),one=m(550,367),two=map(825,637)
+  pointer(mix(one[0],two[0],u),mix(one[1],two[1],u),t,t<16?15.25:17.4,navy)
+ }else if(t<24.22){
+  fill(sky)
+  header('Try another start time.', 'The ticket shows two hours of expected rentals.')
+  const map=frame(t<20.53||t>=22.83?'home':'moved',[27,408,1531,517],960,619,1770+64*seg(t,19.6,24.22),0)
+  if(t<21.02)push(map,1250,665,1183,722,19.64,20.48,20.53)
+  else push(map,1183,722,1323,720,21.25,22.79,22.83)
+ }else if(t<29.63){
+  fill(sky)
+  header('Friday, November 16', '17:00–19:00   /   Seoul time')
+  const map=frame(t<25.25?'home':'truth',[27,408,1531,517],960,611,1757+102*seg(t,24.22,29.63),0)
+  if(t<26.27)push(map,1327,733,1330,839,24.25,25.16,25.25)
+ }else if(t<34.17){
+  fill(navy)
+  const u=seg(t,29.63,34.17)
+  frame('truth',[1094,415,455,508],1408,527,691+40*u,22)
+  label('17:00–19:00    /    SEOUL',111,186,44,lemon)
+  rise('Correct peak',29.73,104,372,128,white,858)
+  line(110,449,110+833*out(t,30.12,31.02),449,sky,3)
+  rise('+329',31.02,98,717,232,lemon,861)
+  rise('rentals above the count',31.86,109,816,64,sky,836)
+ }else if(t<39.45){
+  fill(sky)
+  const u=seg(t,34.17,39.45)
+  const map=frame(t<37.22?'method':'method18',[162,144,1263,745],960,539,1690+93*u,0)
+  push(map,668,408,466,369,35.14,37.17,37.22)
+ }else if(t<44.47){
+  fill(navy)
+  label('18:00     /     FIVE EARLIER COUNTS',110,148,41,lemon)
+  rise('Take the middle value',39.48,105,311,116,white,1680)
+  for(const [i,v] of [2022,2034,2159,2200,2314].entries()){
+    const pos=254+i*351,at=39.92+i*.26
+    number(v.toLocaleString('en-US'),at,pos,587,96,i===2?lemon:white,278)
+    const u=out(t,at,at+.68)
+    line(pos-117*u,635,pos+117*u,635,i===2?lemon:blue,7)
+  }
+  const x=960
+  const mark=out(t,41.62,42.73)
+  ctx.save();ctx.globalAlpha=mark
+  const bob=8*Math.sin(t*4)
+  ctx.save();ctx.translate(0,bob)
+  path('M921 744 960 704 999 744M960 706V790',lemon,9)
+  ctx.restore()
+  text('2,159 rentals',x,925,97,lemon,1580,'center')
+  ctx.restore()
+ }else if(t<49.06){
+  fill(sky)
+  const map=frame(t<46.92?'closedForecast':'closed',[0,0,1584,934],960,538,1674+124*seg(t,44.47,49.06),0)
+  push(map,205,358,1313,841,45.76,46.86,46.92)
+ }else if(t<54.69){
+  fill(navy)
+  label('NOVEMBER 9    /    17:00–19:00',105,124,42,lemon)
+  rise('3,268 forecast',49.18,102,290,112,white,874)
+  rise('0 recorded',50.1,1074,290,112,lemon,740)
+  frame('closed',[36,417,1064,503],960,631,1193+97*seg(t,49.1,54.69),14)
+  label('We counted all 151 closed hours in the two-month test.',960,1003,40,sky,1735,'center')
+ }else if(t<60.62){
+  fill(sky)
+  const map=frame('all',[161,111,1262,683],960,531,1717+108*seg(t,54.69,60.62),0)
+  push(map,373,415,784,529,55.61,57.41,57.46)
+ }else if(t<65.8){
+  fill(sky)
+  const map=frame(t<61.6?'all':'gaps',[161,111,1262,683],960,537,1821-74*seg(t,60.62,65.8),0)
+  push(map,768,472,831,282,60.68,61.53,61.6)
+ }else if(t<71.1){
+  fill(sky)
+  const map=frame(t<66.84?'gaps':'all',[0,0,1584,797],960,526,1813+76*seg(t,65.8,71.1),0)
+  push(map,244,282,1458,35,67.07,68.67,t<67.2?66.84:68.72)
+  label('Source    /    UCI Seoul Bike Sharing Demand    ·    CC BY 4.0',960,1022,34,navy,1710,'center')
+ }else{
+  fill(navy)
+  const d=254*(t-71.1)
+  label('HISTORICAL TEST    /    2018',106,159,42,lemon)
+  rise('Pedalcast',71.13,93,405,238,white,1680)
+  rise('Today’s riders need fresh data.',72.84,103,566,87,sky,1710)
+  bike(185+d,817,.82,lemon,d/.82)
+  street(912,sky,d)
+ }
+ for(const at of cuts){
+   if(Math.abs(t-at)>.292)continue
+   const x=-2350+4710*seg(t,at-.292,at+.292)
+   ctx.save();ctx.transform(1,0,-.11,1,0,0)
+   box(x,0,2200,1080,blue)
+   box(x+2171,0,76,1080,lemon)
+   box(x+2247,0,27,1080,navy)
+   ctx.restore()
+ }
+}})
+</script>
