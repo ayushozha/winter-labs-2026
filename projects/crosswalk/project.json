@@ -1,0 +1,8 @@
+{
+  "name": "Crosswalk",
+  "pitch": "A local inventory agent that learns supplier columns, catches duplicate stock and holds uncertain rows for review before export.",
+  "event": "Zyrelyx Global AI Hackathon",
+  "eventUrl": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+  "film": true,
+  "captions": true
+}
