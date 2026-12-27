@@ -1,0 +1,2 @@
+# Spoolroom
+A 46-second Motion Studio demonstration. Open with the maker’s question, then introduce a second workshop voice with the product. Keep the camera aligned with the true scale of each roll. Use the live app captures to compare the two allocations of 28 cm, then the held-out replay. The story closes with a warning about synthetic orders. Bright warm studio light, primary cotton colors, bold type, precise cuts, clicks and the soft sound of a sliding tape.
