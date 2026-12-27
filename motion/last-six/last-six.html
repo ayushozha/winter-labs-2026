@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Last Six</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,file,w] of [['Head','barlow-condensed-latin-800-normal',800],['Text','inter-latin-wght-normal','100 900'],['Code','ibm-plex-mono-latin-500-normal',500]]){
+ const f=new FontFace(n,'url(assets/'+file+'.woff2)',{weight:String(w)})
+ document.fonts.add(f);f.load()
+}
+const pitch='#062d1b',light='#fcf8ec',yellow='#e1ff18',shade='#011b11'
+function spin(A,t,cx,cy,r){
+ const {ctx,disc,line}=A
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(.72)
+ ctx.shadowColor='#0007';ctx.shadowOffsetX=35;ctx.shadowOffsetY=37;ctx.shadowBlur=72
+ let g=ctx.createRadialGradient(-r*.37,-r*.39,r*.13,0,0,r)
+ g.addColorStop(0,'#f5ff71');g.addColorStop(.66,yellow);g.addColorStop(.88,'#b9d623');g.addColorStop(1,'#789e1c')
+ disc(0,0,r,g);ctx.shadowBlur=0;ctx.shadowOffsetX=ctx.shadowOffsetY=0
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip()
+ for(let i=0;i<3100;i++){
+   const x=A.K.rand(129,i)*2-1,y=A.K.rand(345,i)*2-1
+   if(x*x+y*y<.98)disc(x*r,y*r,.004*r,'#ffffff31')
+ }
+ for(let j=-2;j<=2;j++){
+  ctx.beginPath()
+  const z=Math.cos(t*2.3)
+  const p=Math.sin(t*2.3)
+  for(let i=-100;i<=100;i++){
+    const y=i/100,x=(p*Math.sqrt(1-y*y)*.84+.035*j*z)*r
+    if(i===-100)ctx.moveTo(x,y*r)
+    else ctx.lineTo(x,y*r)
+  }
+  ctx.strokeStyle=j?'#546908':'#27390b';ctx.lineWidth=r*(j?.012:.024);ctx.setLineDash(j?[r*.025,r*.031]:[]);ctx.stroke()
+ }
+ ctx.restore()
+}
+makeStage({duration:52,poster:7.7,names:['chase','four','overs','finish','drill','worksheet'],hits:[
+ [.43,'runs','impact'],[1.63,'balls','tick'],[3.31,'nets','whoosh'],[5.86,'last','impact'],[8.47,'set','whoosh'],
+ [10.35,'six','tick'],[12.46,'count','tick'],[16.41,'won','tick'],[19.87,'drop','click'],[22.6,'outcome','tick'],
+ [25.05,'seasons','whoosh'],[28.4,'venue','tick'],[30.82,'return','whoosh'],[32.27,'replay','click'],[35.98,'pair','tick'],
+ [38.91,'last over','tick'],[42.18,'finish','impact'],[43.6,'print','whoosh'],[46.18,'log','click'],[49.04,'credits','whoosh']
+],draw(t,A){
+ const {ctx,box,disc,mix,path,seg,ease,out,line,pointer,shot,type,wipe}=A
+ const text=(s,x,y,z,c=light,align='left',max=1680)=>type(s,x,y,z,c,'Text',align,560,max,-z*.027)
+ function title(s,x,y,size,fill,at=0,boxWidth=1660){
+  let p=out(t,at,at+.68)
+  ctx.save();ctx.beginPath();ctx.rect(x-64,y-size,boxWidth+180,size*1.1);ctx.clip()
+  ctx.transform(1,0,-.18,1,x,y+size*(1-p))
+  type(s,0,0,size,fill,'Head','left',800,boxWidth,-size*.018)
+  ctx.restore()
+ }
+ const note=(s,x,y,c=light,align='left')=>type(s,x,y,27,c,'Code',align,500)
+ const cam=(pic,a,b,w,dx=0,dy=0)=>{
+   const sw=w,sh=sw*.52
+   const m=shot(pic,[a,b,sw,sh],[110+dx,109+dy,1700,884],5)
+   return m
+ }
+ box(0,0,1920,1080,shade)
+ for(let j=-1;j<10;j++){
+   ctx.save();ctx.transform(1,0,-.27,1,j*300+((t*18)%300),0);box(0,0,150,1080,'#0c352560');ctx.restore()
+ }
+ if(t<8.47||t>=49.04){
+  const back=t>49
+  for(let j=0;j<4;j++)line(1165,498+41*j,1550,498+41*j,light,3)
+  if(t<5.86){
+    title('60 RUNS',114,443,331,yellow,.18,1010)
+    title('36 BALLS',121,737,311,light,1.35,1002)
+    title('CAN YOU FINISH THE CHASE?',127,894,80,light,3.11,955)
+  }else{
+    note('IPL    /    CRICKET PRACTICE',135,243,yellow)
+    title('LAST SIX',101,702,467,light,back?49.05:5.87,1057)
+    title('FROM THE SCORECARD TO THE NETS',141,832,75,yellow,back?49.26:6.35,1120)
+    if(back){
+      text('Contains data from Cricsheet under ODC-By 1.0',138,941,32)
+      note('cricsheet.org     /     opendatacommons.org/licenses/by/1-0/',139,993)
+    }
+  }
+  const jump=t<5.86?ease(t,3.14,5.5):0
+  spin(A,t,1548+135*jump,531+22*Math.sin(t*2.55),321+138*jump)
+ }else if(t<25.05){
+  note('01    /    SET THE EQUATION',110,72,yellow)
+  note('IPL    /    2008–2026',1810,72,light,'right')
+  const p=ease(t,11.11,12.85),q=ease(t,17.48,18.81),d=ease(t,20.47,21.84)
+  const x=49+575*p-575*q+575*d,y=94+135*p-135*q+135*d,w=1486-593*p+593*q-593*d
+  const m=cam(t<19.87?'chase':'four',x,y,w)
+  if(t<11.52)pointer(...m(mix(287,482,ease(t,9.5,10.35)),478),t,10.35)
+  if(t>17.73&&t<20.53)pointer(...m(mix(1275,1062,ease(t,18.05,19.65)),615),t,19.87)
+ }else if(t<30.82){
+  note('02    /    THE LIMITS OF A COMPARISON',110,102,yellow)
+  title('HISTORY,',93,405,278,light,25.05,1135)
+  title('ONE CHASE AT A TIME',93,694,257,yellow,25.6,1595)
+  text('1,128 finishes   /   19 seasons   /   36 legal balls left',113,841,55)
+  text('Player, venue and era differences remain.',113,929,42,'#b6d0be')
+  spin(A,t,1654,268,123)
+ }else if(t<43.6){
+  note('03    /    REPLAY THE FINISH',110,71,yellow);note('10 MAY 2026    /    RCB v MI',1810,71,light,'right')
+  if(t<32.27){
+    const m=cam('chase',46,115,1491)
+    pointer(...m(mix(900,486,out(t,30.83,32.22)),856),t,32.27)
+  }else{
+    if(t<34.52||t>=42.08){
+     const m=cam('overs',52,155,1480)
+     if(t>42.08)pointer(...m(1398,522),t,42.18)
+    }else{
+     const p=ease(t,37.86,38.67)
+     const a=t<38.26
+     title(a?'TWO WICKETS IN OVER 16':'15 NEEDED IN THE FINAL OVER',107,333,141,light,a?34.53:38.26,1664)
+     const m=shot('overs',[118+674*p,435,673,148],[111,448,1698,373.41],3)
+     if(a)pointer(...m(493,566),t,35.98)
+     else pointer(...m(1389,503),t,38.91)
+     text('Runs in each over    /    W = wickets',111,938,44,yellow)
+    }
+  }
+ }else{
+  note('04   /   CHASE DRILL',117,106,yellow)
+  title(t<46.18?'PRINT':'PRACTICE',106,469,221,light,43.65,768)
+  title('THE FINISH',106,705,220,yellow,43.98,775)
+  text('Six overs. One target.',119,841,54)
+  const q=ease(t,43.74,45.54)
+  if(t<46.18)shot('worksheet',[437,0,710,925],[1009,66-18*q,740,964],5)
+  else shot('drill',[438,171,707,648],[933,111,918,841],9)
+ }
+ for(const cut of [5.86,8.47,25.05,30.82,43.6,46.18,49.04])wipe(t,cut,pitch,yellow)
+}})
+</script>
+</html>
