@@ -26,3 +26,8 @@ films/
 test-results/
 .DS_Store
 Thumbs.db
+motion/*/kit.js
+*.dat
+*.latents
+motion/*/camera.js
+motion/kit.js
