@@ -1,0 +1,50 @@
+[
+  {
+    "guide": "fall-fold",
+    "query": "repeated time",
+    "hits": 1,
+    "objectId": "sha256-87caca1e5911f0dcb5f2a6170aaf41f03914864fdd02b29b568f8b3daae4eb69"
+  },
+  {
+    "guide": "spring-gap",
+    "query": "missing appointment",
+    "hits": 1,
+    "objectId": "sha256-dfe5052f9b25829b0be545f8983a26aeaf30ac4032b98f6022dd9bd978760e94"
+  },
+  {
+    "guide": "lord-howe",
+    "query": "half hour",
+    "hits": 1,
+    "objectId": "sha256-57e9b714d192d46f170313a6dc79ccba3cc13413d5ea5371cae76d289c004c36"
+  },
+  {
+    "guide": "apia",
+    "query": "skipped date",
+    "hits": 1,
+    "objectId": "sha256-816e7e02b59c26b7c76838a2fec61c73b9c852391af8cc5e2c2a319c40f4c7fa"
+  },
+  {
+    "guide": "fractional",
+    "query": "fractional offset",
+    "hits": 1,
+    "objectId": "sha256-7756131b83dbc9f306e6885ef4beea15cbd697ee7376c01dcf56192a82b97aa0"
+  },
+  {
+    "guide": "validity",
+    "query": "round trip algorithm",
+    "hits": 1,
+    "objectId": "sha256-2701c6e484c5e80798d2282348d5350d12585f4973ca2d9c2946273388ebbdec"
+  },
+  {
+    "guide": "calendar",
+    "query": "weekly recurrence",
+    "hits": 1,
+    "objectId": "sha256-1dbb8deaa0ade7361bcd86416628fc6fd065efd76719b87c1fc80e139791e2a9"
+  },
+  {
+    "guide": "audit",
+    "query": "decision record",
+    "hits": 1,
+    "objectId": "sha256-aad8006232ce7a31b03e5c1b1a8c331a52e0d55d539b78a8105d0028f5f1abed"
+  }
+]

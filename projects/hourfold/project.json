@@ -1,0 +1,8 @@
+{
+  "name": "Hourfold",
+  "pitch": "Find the UTC instants behind a local time, then inspect the Knolo guide and receipt for that case.",
+  "event": "Knolo Open-Source Challenge",
+  "eventUrl": "https://github.com/HiveForensics-AI/knolo-core/issues/294",
+  "film": true,
+  "captions": true
+}
