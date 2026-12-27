@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hourfold · Local time inspector</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M1 37V12L11 4C19 22 30 19 47 1V29L38 36C31 18 20 18 1 37Z" fill="currentColor"/></svg>Hourfold</div>
+ <nav aria-label="View"><button id="clockTab" aria-pressed="true">Time inspector</button><button id="packTab" aria-pressed="false">Knowledge pack</button></nav>
+ <a href="watch.html">Play demo <span>↗</span></a>
+</header>
+<main>
+ <section id="inspector">
+  <div class="layout">
+   <div>
+    <p id="kind" class="label">Local time</p>
+    <h1 id="heading">Checking the clock.</h1>
+    <form id="inputs">
+     <label>Time zone<select id="zone" required aria-label="Time zone"></select></label>
+     <label>Date<input type="date" id="date" required min="2011-01-01" max="2028-12-31"></label>
+     <label>Local time<input type="time" id="time" required step="60"></label>
+     <button class="primary" id="inspect">Inspect</button>
+    </form>
+    <div id="analysis" aria-live="polite">
+     <div id="graphic">
+      <div id="ruler" aria-hidden="true"></div>
+      <svg id="fork" viewBox="0 0 1000 218" preserveAspectRatio="none" aria-hidden="true">
+       <g class="early"><path d="M500 12 C500 128 250 86 250 206"/></g>
+       <g class="late"><path d="M500 12 C500 128 750 86 750 206"/></g>
+       <g class="unique"><path d="M500 12V206"/></g>
+       <g class="gap"><path d="M500 12V116" stroke-dasharray="9 8"/></g>
+      </svg>
+      <div id="ends"></div>
+     </div>
+     <fieldset id="choices"><legend class="sr">Choose an instant in UTC</legend></fieldset>
+     <div id="gap" hidden>
+      <h2 id="missing"></h2><p id="range"></p>
+      <button id="jump">Inspect the first valid minute <span>→</span></button>
+     </div>
+    </div>
+   </div>
+   <aside>
+    <h2>Field cases</h2>
+    <div id="presets"></div>
+    <div class="caption"><strong id="brief"></strong><p id="distance"></p></div>
+   </aside>
+  </div>
+  <div class="result"><button id="save" disabled><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2V16M6 10l6 6 6-6M3 17V21H21V17"/></svg>Save decision</button>
+   <span id="note" role="status">Opening the time-zone table…</span>
+   <button id="guideLink">Read the guide <span>→</span></button></div>
+ </section>
+ <section id="pack" hidden>
+  <div class="intro">
+   <div><p class="label">02 / Knolo V5</p><h1>Knowledge pack</h1></div>
+   <a id="download" download="hourfold-pack.zip" href="data/hourfold-pack.zip" class="primary">Download pack ↓</a>
+  </div>
+  <div class="library">
+   <section class="catalogue">
+    <label>Find a guide<input type="search" id="search" placeholder="Try repeated time" autocomplete="off"></label>
+    <div id="topics"></div>
+   </section>
+   <article id="card" aria-live="polite">
+    <p class="label" id="topicLabel"></p>
+    <h2 id="topic"></h2><p id="rule"></p><p id="example"></p><p id="caution"></p>
+    <a id="reference" rel="noopener" target="_blank">Reference ↗</a>
+   </article>
+   <section id="checks">
+    <p class="label">Saved MCP query</p><h2 id="question"></h2>
+    <div class="receiptTitle">1 hit · fall-fold</div>
+    <p>Knolo replayed the retrieval against this image. The clock calculations have separate tests.</p>
+    <button id="verify">Verification <span>↗</span></button><button id="cite">Citation <span>↗</span></button>
+    <p class="mini">The ZIP contains the V5 image, policy, eight guides, receipt, command output and local replay scripts.</p>
+   </section>
+  </div>
+ </section>
+ <p id="error" role="alert"></p>
+</main>
+<footer><span>IANA <b id="iana"></b> · 19 zones · 2011–2028</span><a href="https://github.com/ayushozha/winter-labs-2026/tree/main/projects/hourfold">Source and tests ↗</a></footer>
+<dialog id="proof" aria-labelledby="proofTitle">
+ <div><h2 id="proofTitle"></h2><button id="close" aria-label="Close">×</button></div>
+ <p id="proofNote"></p><pre id="output"></pre><button class="primary" id="saveProof">Save JSON ↓</button>
+</dialog>
+</body></html>

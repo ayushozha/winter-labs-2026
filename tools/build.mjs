@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readdir, readFile, mkdir, writeFile, copyFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -34,6 +35,11 @@ for(const dir of dirs.filter(x=>x.isDirectory()&&!x.name.startsWith('.')).sort((
   if (meta.draft)continue
   await readFile(path.join(src,'index.html'))
   await copyWeb(src,dest)
+  if(slug==='hourfold'){
+    const python=process.platform==='win32'?'py':'python3'
+    const options=process.platform==='win32'?['-3','-I']:['-I']
+    execFileSync(python,[...options,path.join(src,'tools-local','package_guide.py'),'--dist'],{cwd:root})
+  }
   const {name,pitch,event}=meta
   const film=meta.film===true
   catalog.push({slug,name,pitch,event,film})

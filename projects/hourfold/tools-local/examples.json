@@ -1,0 +1,50 @@
+[
+ [
+  "new-york",
+  "America/New_York",
+  "2026-11-01T01:30",
+  "Autumn in New York"
+ ],
+ [
+  "ny-spring",
+  "America/New_York",
+  "2026-03-08T02:15",
+  "Spring in New York"
+ ],
+ [
+  "lord-howe",
+  "Australia/Lord_Howe",
+  "2026-04-05T01:45",
+  "Lord Howe’s half hour"
+ ],
+ [
+  "apia",
+  "Pacific/Apia",
+  "2011-12-30T12:00",
+  "The lost day in Apia"
+ ],
+ [
+  "kathmandu",
+  "Asia/Kathmandu",
+  "2026-12-27T09:00",
+  "A quarter hour in Nepal"
+ ],
+ [
+  "dublin",
+  "Europe/Dublin",
+  "2026-10-25T01:15",
+  "Dublin in October"
+ ],
+ [
+  "chatham",
+  "Pacific/Chatham",
+  "2026-04-05T03:00",
+  "Chatham’s fractional offset"
+ ],
+ [
+  "auckland",
+  "Pacific/Auckland",
+  "2026-09-27T02:30",
+  "Auckland’s spring gap"
+ ]
+]

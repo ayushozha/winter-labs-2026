@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Hourfold · One time, two instants</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,name,w] of [['UI','inter-latin-wght-normal','100 900'],['Mono','ibm-plex-mono-latin-500-normal','500']]){
+ const f=new FontFace(n,'url(assets/'+name+'.woff2)',{weight:w})
+ document.fonts.add(f);f.load()
+}
+const bg='#090b12',ink='#fff5e5',v='#a39aff',r='#ff9279',muted='#b3b8cc'
+const tau=Math.PI*2
+function dial(t,A,x,y,radius,color,rotation){
+ const {ctx,line,disc,type}=A
+ ctx.save();ctx.translate(x,y);ctx.scale(radius/360,radius/360)
+ for(let i=0;i<120;i++){
+  const a=i/120*tau+rotation
+  const l=i%10===0?316:i%2===0?338:352
+  line(l*Math.sin(a),l*Math.cos(a),360*Math.sin(a),360*Math.cos(a),i%10===0?ink:color,i%10===0?5:2)
+ }
+ ctx.shadowBlur=34;ctx.shadowColor=color
+ const theta=(.8+.2*Math.sin(t*1.14))*tau
+ ctx.beginPath();ctx.arc(0,0,380,theta+t,theta+t+1.9);ctx.strokeStyle=color;ctx.lineWidth=5;ctx.stroke()
+ ctx.beginPath();ctx.arc(0,0,284,-t*.54,-t*.54+.56);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke()
+ ctx.shadowBlur=0
+ ctx.restore()
+}
+function split(t,A,x,y,size,at){
+ const {ctx,path,disc,out}=A
+ ctx.save();ctx.translate(x,y);ctx.scale(size,size)
+ for(const i of [-1,1]){
+  const c=i<0?v:r,p=out(t,at+(.1*i),at+1.4)
+  ctx.shadowColor=c;ctx.shadowBlur=29;ctx.lineCap='round'
+  ctx.setLineDash([920*p,2000])
+  path('M0 0 C0 310 '+(i*358)+' 155 '+(i*358)+' 502',c,6)
+  ctx.setLineDash([])
+  disc(i*358,502,16*out(t,at+.61,at+1.44),c)
+ }
+ disc(0,0,17,ink);ctx.restore()
+}
+makeStage({duration:63,poster:12.88,names:['fold','later','gap','half','pack','query','check','cite'],hits:[
+ [.46,'beat','tick'],[1.5,'beat2','tick'],[2.49,'split','click'],[5.66,'question','whoosh'],[9.51,'name','whoosh'],
+ [11,'pulse','tick'],[14.89,'run','whoosh'],[17.95,'choices','tick'],[20.79,'select','click'],[22.85,'export','click'],
+ [27.2,'march','click'],[30.25,'skip','tick'],[32.99,'island','click'],[36.56,'diff','tick'],
+ [39.19,'pack','whoosh'],[43.76,'ask','tick'],[46.9,'verify','click'],[50.75,'cite','click'],[53.77,'check','whoosh'],[56.22,'math','tick'],[59.62,'outro','whoosh']
+],draw(t,A){
+ const {ctx,box,type,reveal,disc,line,shot,pointer,mix,ease,out,seg}=A
+ const mono=(s,x,y,sz,c=ink,align='left')=>type(s,x,y,sz,c,'Mono',align,500)
+ const headline=(at,s,x,y,sz,c=ink,align='left',max=1640)=>reveal(t,at,s,x,y,sz,c,'UI',align,660,max)
+ function head(n,tag){
+  mono('HOURFOLD    /    '+n,105,87,29,v)
+  mono(tag,1814,87,29,ink,'right')
+ }
+ function panel(name,x,y,w){
+  const h=w*.54
+  return shot(name,[Math.max(0,Math.min(1584-w,x-w/2)),Math.max(0,Math.min(992-h,y-h/2)),w,h],[102,128,1716,927],7)
+ }
+ box(0,0,1920,1080,bg)
+ if(t<5.66){
+  const q=ease(t,2.33,3.98),rad=mix(490,328,q)
+  const k=out(t,0,.88)
+  for(const i of [-1,1]){
+   if(i>0&&q===0)continue
+   const x=960+i*q*437
+   dial(t,A,x,516,rad,i<0?v:r,.16*(k-1)+q*i*.013*Math.sin(t))
+   if(q>.1){ctx.save();ctx.globalAlpha=q;mono(i<0?'05:30 UTC':'06:30 UTC',x,625,50,i<0?v:r,'center');ctx.restore()}
+  }
+  for(const i of [-1,1]){
+   if(i===1&&q===0)continue
+   const x=960+i*q*437
+   headline(.06,'01:30',x,582-q*47,205-q*77,ink,'center')
+   mono('NEW YORK',x,340+q*45,33,muted,'center')
+  }
+ }else if(t<9.51){
+  const q=out(t,5.66,6.48)
+  mono('AMERICA/NEW_YORK   •   NOV 1, 2026',115,223,32,v)
+  headline(5.7,'Which 01:30',94,535,191)
+  headline(6.02,'did you mean?',94,751,191)
+  for(let i=0;i<=46;i++){
+   const x=110+37*i
+   line(x,922,x,922-(i%6===0?54:21)*q,muted,2)
+  }
+  disc(110+1702*seg(t,5.68,9.5),922,15,r)
+ }else if(t<14.89||t>=59.62){
+  const end=t>59,at=end?59.62:9.51
+  const p=seg(t,at,at+4)
+  mono('KNOLO     /     KNOWLEDGE PACK',105,220,32,v)
+  headline(at,'Hourfold',82,566,212)
+  headline(at+.42,end?'Choose the instant you mean.':'A field guide for scheduling agents.',107,688,51,ink)
+  split(t,A,1390,316-14*p,1.0+.03*p,at+.07)
+  mono('01:30',1390,252-14*p,80,ink,'center')
+  if(t>at+1.1){
+   headline(at+1.04,'05:30',1032-11*p,925,57,v,'center')
+   headline(at+1.12,'06:30',1748+11*p,925,57,r,'center')
+  }
+ }else if(t<27.2){
+  head('01','New York   /   1 November 2026')
+  const z=ease(t,16.72,18.91),q=ease(t,19.37,20.77),j=ease(t,21.22,22.64),c=ease(t,24.44,26.92)
+  const k=1-c,w=mix(1584,1138-113*j,z*k)
+  const m=panel(t<20.79?'fold':'later',mix(792,587-68*j,z*k),mix(480,573+78*q+75*j,k),w)
+  if(t>19.62&&t<23.58){
+   const b=out(t,19.62,20.79),s=ease(t,21.21,22.81)
+   pointer(...m(mix(507,89,b)+55*s,mix(606,808,b)+99*s),t,t<21.6?20.79:22.85,r)
+  }
+  if(t>26.69)pointer(...m(1350,262),t,27.2,r)
+ }else if(t<39.19){
+  const gap=t<32.99,at=gap?27.2:32.99
+  head('02',gap?'New York   /   8 March 2026':'Lord Howe Island   /   5 April 2026')
+  const z=ease(t,at+.68,at+2.22)-ease(t,at+4.22,at+5.66)
+  const m=panel(gap?'gap':'half',mix(792,590,z),mix(488,gap?492:606,z),mix(1584,gap?1130-28*seg(t,29,31.8):1141-22*seg(t,35,37.8),z))
+  if(gap&&t<27.68)pointer(...m(1350,262),t,27.2,r)
+  if(t>32.53&&t<33.54)pointer(...m(1335,314),t,32.99,r)
+ }else if(t<53.77){
+  head('03',t<46.9?'The saved query':'Receipt replay   /   CLI 6.2.11')
+  if(t<46.9){
+   const z=ease(t,40.19,41.94)-ease(t,42.62,43.8)
+   const s=ease(t,44.07,45.42)-ease(t,46.05,46.85)
+   const m=panel(t<43.76?'pack':'query',792-z*364+s*341,456-69*z-24*s,1584-780*z-700*s)
+   if(t>46.56)pointer(...m(1261,556),t,46.9,r)
+  }else{
+   const z=ease(t,47.23,48.76)-ease(t,50.74,52.15)
+   panel(t<50.75?'check':'cite',792,495-z*112,1230-z*352)
+  }
+ }else{
+  mono('04   /   TWO CHECKS',111,184,32,muted)
+  const z=seg(t,53.91,59.6)
+  headline(53.85,'8 queries',98,454,144,v)
+  headline(54.14,'One intended guide per query',108,536,50)
+  line(110,615,110+1682*out(t,54.42,55.75),615,'#626271',2)
+  headline(56.17,'2,405 cases',98,816,144,r)
+  headline(56.39,'Time conversions checked against Python ZoneInfo',108,912,50)
+  dial(t,A,1768,529,278-43*z,r,z)
+ }
+ for(const at of [5.66,9.51,14.89,39.19,53.77,59.62]){
+  const p=ease(t,at-.48,at+.48)
+  if(!p||p===1)continue
+  const edge=-2360+4320*p
+  box(edge,0,2360,1080,bg)
+  for(let i=0;i<39;i++){
+   const x=edge+40+i*60,L=i%5===0?150:62
+   line(x,540-L,x,540+L,i%5===0?ink:'#747993',4)
+  }
+  line(edge+1140,165,edge+1140,915,v,16)
+  line(edge+1200,165,edge+1200,915,r,16)
+  line(-2372+4320*p,0,-2372+4320*p,1080,r,22)
+  line(-3+4320*p,0,-3+4320*p,1080,v,15)
+ }
+}})
+</script>
+</html>
