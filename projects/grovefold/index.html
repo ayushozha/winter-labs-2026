@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d34">
+<title>Grovefold · A San Francisco street tree study</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#map">Skip to the map</a>
+<header><div class="wrap top">
+  <a class="brand" href="./"><img src="assets/mark.svg" alt="">Grovefold</a>
+  <nav aria-label="Study"><a href="#method">Method</a><a id="book" href="https://github.com/ayushozha/winter-grovefold/blob/main/projects/grovefold/study/grovefold.ipynb">Notebook <span aria-hidden="true">↗</span></a>
+  <button id="export" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v9M4 6.8l4 4 4-4M2 10v4h12v-4"/></svg> <span>Export </span>CSV</button></nav>
+</div></header>
+<main>
+<section class="wrap intro">
+  <div>
+    <p class="eyebrow"><i></i> San Francisco &nbsp; / &nbsp; Street tree inventory</p>
+    <h1>What can <span id="many">five</span> trees tell us?</h1>
+    <p class="dek">Estimate the chance that two trees in a 300 m square share a genus. Check the estimate against the inventory.</p>
+  </div>
+  <div class="effort">
+    <h2 id="effort-label">Trees sampled per square</h2>
+    <div id="budget" class="tabs" role="group" aria-labelledby="effort-label">
+      <button value="5" aria-pressed="true">5</button><button value="10" aria-pressed="false">10</button><button value="15" aria-pressed="false">15</button>
+    </div>
+  </div>
+</section>
+<p role="status" id="status" class="wrap">Opening the inventory…</p>
+<div class="wrap explorer" id="explorer" hidden>
+  <section class="atlas" aria-label="Survey cells">
+    <div class="toolbar">
+      <div id="layer" class="tabs" role="group" aria-label="Map layer">
+        <button value="avg" aria-pressed="true">Error</button>
+        <button value="first" aria-pressed="false">Estimate</button>
+        <button value="truth" aria-pressed="false">Inventory</button>
+      </div>
+      <label class="select"><span class="sr">Estimator</span><select id="model">
+        <option value="3">Spatial forest</option><option value="2">Site forest</option>
+        <option value="1">Pooled estimate</option><option value="0">Sample only</option>
+      </select></label>
+    </div>
+    <div class="stage">
+      <div class="north" aria-hidden="true">N<svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 1 1 27 11 22 21 27Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 1 11 22 1 27Z" fill="currentColor"/></svg></div>
+      <svg id="map" viewBox="0 0 520 439" tabindex="0" role="group" aria-label="San Francisco study grid. Use the arrows to explore or the previous and next buttons for every cell." aria-describedby="detail"></svg>
+      <span id="tip" hidden></span>
+      <span class="scale" aria-hidden="true">1.5 km</span>
+    </div>
+    <div class="legend"><h2 id="units">Mean error in percentage points</h2><div id="key"></div></div>
+  </section>
+  <aside>
+    <section id="compare">
+      <div class="row"><h2>Citywide error</h2><a href="#method">How it works</a></div>
+      <p class="small">Mean absolute error in percentage points. Lower is better.</p>
+      <ul id="bars"></ul>
+      <p id="finding" aria-live="polite"></p>
+    </section>
+    <section id="focus">
+      <div class="row"><div><p class="eyebrow" id="zone"></p><h2 id="cell"></h2></div>
+      <div class="step"><button id="prev" aria-label="Previous cell">←</button><button id="next" aria-label="Next cell">→</button></div></div>
+      <p class="small" id="detail" aria-live="polite"></p>
+      <div id="values"></div>
+      <details id="samples"><summary>See the sampled genera</summary><p id="draws"></p><p class="small" id="note"></p></details>
+    </section>
+  </aside>
+</div>
+<div class="wrap utility"><p id="readout"></p><button id="review" disabled>Inspect largest error <span aria-hidden="true">↗</span></button></div>
+<section id="method"><div class="wrap">
+  <p class="eyebrow"><i></i> Study design &nbsp; / &nbsp; 01</p>
+  <h2>How to read a square</h2>
+  <div id="steps">
+    <article><h3>Start with two records</h3><p>If a square has two maples, two pines and one oak, 2 of its 10 possible pairs match. That’s a 20% match rate. A higher rate means more concentration at the genus level.</p></article>
+    <article><h3>Set a survey budget</h3><p>Each square gets 16 random draws without replacement. The estimate layer shows draw one. The error layer averages absolute misses over all draws. The inventory layer uses every retained record.</p></article>
+    <article><h3>Hold out whole areas</h3><p>We train on four geographic bands, predict the fifth and rotate. All draws for a square stay together. Each eligible square counts equally in the citywide result.</p></article>
+  </div>
+  <details><summary>How the four estimators differ</summary>
+    <p>Sample only counts matching pairs in the draw. The pooled estimate pulls that rate toward the training mean by an amount learned from training errors. The site forest combines the draw’s match rate, genus count and largest share with two known inventory features, site count and curbside share. The spatial forest also uses grid coordinates. Both fit 56 randomized regression trees.</p>
+    <div class="table-wrap"><table><caption id="bandCaption"></caption><thead><tr><th>Band</th><th>Sample</th><th>Pooled</th><th>Site</th><th>Spatial</th></tr></thead><tbody id="bandRows"></tbody></table></div>
+  </details>
+  <details><summary>What the study leaves out</summary>
+    <p id="exclusions"></p>
+    <p>Sites can share coordinates. Street and genus labels can be outdated or misspelled. A mapped cell is an approximate 300 m square. Adjacent bands touch, so nearby cells can be similar. A crew walking down a street may encounter trees in clusters. Real sampling could be less representative.</p>
+    <p>This retrospective error map uses the full inventory to find misses. It cannot measure canopy, species diversity, neighborhood need or tree health. Empty space means no eligible square. The estimates apply only to the included records.</p>
+  </details>
+  <p class="source">Data from <a href="https://data.sf.gov/d/tkzw-k3nq">San Francisco Public Works</a>, retrieved December 27, 2026. <a href="https://opendatacommons.org/licenses/pddl/1-0/">PDDL 1.0</a>. Model and interface by OpenAI Codex for Ayush Ojha. <a href="https://github.com/ayushozha/winter-grovefold">Source and data card ↗</a></p>
+</div></section>
+</main>
+</body>
+</html>

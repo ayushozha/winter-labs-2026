@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Grovefold · One square at a time</title>
+<style>html,body{margin:0;overflow:hidden;background:#10362b}canvas{display:block;width:min(100vw,177.7778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script><script src="grid.js"></script><script>
+for(const [name,src,w] of [['Ink','inter-latin-wght-normal','100 900'],['Mono','ibm-plex-mono-latin-500-normal','500']]){
+ const f=new FontFace(name,'url(assets/'+src+'.woff2)',{weight:w});document.fonts.add(f);f.load()
+}
+const dark='#10362b',forest='#22674c',lime='#d4ef99',orange='#fb8347',ivory='#f8f8ed',pale='#e2ecdf'
+makeStage({duration:53,poster:7.48,names:['open','picked','review','naive','fifteen'],hits:[
+ [.47,'stems','whoosh'],[1.35,'matching pair','tick'],[3.22,'ask','click'],[5.05,'fold','whoosh'],[6.14,'field','tick'],[7.67,'measure','tick'],
+ [10.52,'open','whoosh'],[12.52,'square','click'],[14.48,'genus','tick'],[17.1,'miss','whoosh'],[19.16,'high','tick'],[21.08,'check','click'],
+ [23.65,'compare','whoosh'],[25.19,'sample','tick'],[27.43,'nine','tick'],[29.87,'estimate','click'],[31.8,'five','tick'],[33.68,'bands','whoosh'],
+ [34.64,'west','tick'],[35.66,'center','tick'],[36.57,'east','tick'],[37.33,'try','whoosh'],[39.27,'fifteen','click'],[41.22,'read','tick'],
+ [44.01,'survey','whoosh'],[46.44,'local','tick'],[49.23,'close','whoosh'],[50.64,'last','click']
+],draw(t,A){
+ const {ctx:c,mix,ease,seg,out,disc,box,path,type,shot,line,reveal,pointer,wipe,halo}=A
+ const txt=(a,z,x,y,s,col=dark,align='left',w=1400)=>reveal(t,a,z,x,y,s,col,'Ink',align,'680',w)
+ const tag=(s,x,y,col=forest,align='left')=>type(s,x,y,28,col,'Mono',align,'500',1120,1.4)
+ const flat=(bg=ivory)=>box(0,0,1920,1080,bg)
+ const field=(cx,cy,step,start,band=false)=>{
+   const palette=['#a7c99f','#78ab79','#4d916f','#35745a','#f77e41']
+   for(const [x,y,f,j] of surveyCells){
+    const seed=(x*57+y*41)%23/23
+    const v=out(t,start+.01*x+.012*(40-y)+.26*seed,start+.8+.01*x+.012*(40-y)+.26*seed)
+    if(v<.001)continue
+    const glow=band && f===Math.max(1,Math.min(5,1+Math.floor((t-start-.66)/.58)))
+    const w=step*.91*v
+    const px=cx+(x-23)*step,py=cy+(21.5-y)*step+100*(1-v)
+    box(px-w/2,py-w/2,w,w,glow?orange:band?'#649277':palette[j],Math.min(2,w/2))
+   }
+ }
+ function specimen(x,y,k,index){
+  c.save();c.translate(x,y);c.scale(k,k)
+  const stamp=out(t+.57,index*.28,index*.28+1.27)
+  c.scale(1,Math.max(.01,stamp))
+  path('M-18 0 L-4 -421 L9 -421 L18 0Z',null,1,dark)
+  for(let i=0;i<5;i++){
+   const h=-185-58*i,dir=i%2?1:-1
+   const wind=Math.sin(t*1.72+index+i*.8)*4
+   line(0,h,dir*(112-i*5)+wind,h-126,dark,12)
+  }
+  for(let i=0;i<7;i++){
+   const n=[[-112,-317,120],[85,-318,134],[-108,-432,120],[105,-445,112],[0,-517,122],[-34,-384,114],[29,-451,95]][i]
+   const v=out(t+.56,.14+.21*index+i*.055,1.46+.29*index+i*.06)
+   const wind=Math.sin(t*1.69+index+i*.7)*6
+   const r=n[2]*v
+   if(r<.1)continue
+   c.save();c.translate(n[0]+wind,n[1]);c.rotate((i-3)*.18+.032*Math.cos(t+i))
+   const color=[dark,'#2b724c','#43845b','#82b564','#b7d783','#296547','#9ec963'][i]
+   if(index)box(-r,-r,2*r,2*r,color,Math.min(60,r));else disc(0,0,r,color)
+   c.restore()
+  }
+  c.restore()
+ }
+ const panel=(name,src,x,y,width,shade=true)=>{
+   const h=width*src[3]/src[2]
+   if(shade)halo(x,y,width,h,22,'#081f1b28')
+   return shot(name,src,[x,y,width,h],22)
+ }
+ if(t<5.05){
+   flat()
+   const k=.86+.1*ease(t,0,5.05)
+   line(105,816,1815,816,'#83a58b',2)
+   specimen(455,815,k,0);specimen(1450,815,k,1)
+   tag('01',455,873,forest,'center');tag('02',1450,873,forest,'center')
+   txt(.76,'Same',960,409,110,dark,'center')
+   txt(1.28,'genus?',960,531,110,dark,'center')
+   const v=ease(t,2.1,3.34)
+   line(960-198*v,633,960+198*v,633,forest,3)
+   disc(960,633,23*out(t,3.11,3.5),'#d45823')
+ }else if(t<10.52){
+   flat(dark)
+   field(1354,515,21.4+.8*ease(t,5.1,10.45),5.05)
+   tag('SAN FRANCISCO     /     USA',120,272,lime)
+   txt(5.28,'Grovefold',112,464,145,ivory)
+   txt(6.21,'132,510 trees',122,628,69,lime)
+   txt(6.69,'997 squares',122,711,69,lime)
+   const v=out(t,7.48,8.4)
+   line(122,802,122+512*v,802,'#83a58b',2)
+   if(v>.45)tag('STREET TREE INVENTORY',122,868,ivory)
+ }else if(t<17.1){
+   flat(pale)
+   const a=out(t,10.26,11.65),b=ease(t,12.61,13.93)
+   const m=panel(t<12.52?'open':'picked',[123,289,856,652],mix(114,75,a)-248*b,96-12*b,1118+74*b)
+   if(t<13.7)pointer(...m(mix(514,672,ease(t,11.1,12.46)),mix(600,437,ease(t,11.1,12.46))),t,12.52,dark)
+   txt(10.83,'One square.',1240,402,92,dark,'left',600)
+   txt(11.56,'Five trees.',1240,524,92,forest,'left',600)
+   const v=out(t,12.67,13.87)
+   box(1920-976*v,0,980,1080,pale)
+   if(v>.02){
+    tag('SURVEY    /    DRAW 01',2020-968*v,161)
+    panel('picked',[999,636,460,350],2010-965*v,214,786)
+    txt(14.18,'Compare with the inventory.',1046,915,48,dark,'left',798)
+   }
+ }else if(t<23.65){
+   flat(dark)
+   const zoom=ease(t,17.1,22.98)
+   panel('review',[442+64*zoom,349,402-110*zoom,376-103*zoom],100,108,930,false)
+   tag('AVERAGE MISS   /   ALL DRAWS',1110,240,lime)
+   txt(17.33,'Orange means',1103,378,82,ivory,'left',726)
+   txt(18.01,'10+ points.',1103,496,100,orange)
+   box(1107,574,666*out(t,18.89,19.66),2,'#749d84')
+   txt(19.1,'Square 32·40',1103,690,59,ivory)
+   txt(20.86,'49.54 points',1103,833,88,lime)
+ }else if(t<33.68){
+   flat(ivory)
+   const v=t>=29.87,a=v?29.87:23.65
+   tag('MEAN ABSOLUTE ERROR',115,251)
+   txt(a+.08,v?'With location':'Sample only',108,411,92,dark,'left',725)
+   txt(a+.41,v?'5.11':'9.07',96,663,249,v?forest:'#ad481e')
+   txt(a+.65,'percentage points',116,766,56,dark)
+   const b=ease(t,a,a+2.4)
+   const m=panel(v?'review':'naive',[998,289,462,331],878-30*b,173-14*b,944+27*b)
+   const y=v?505:403
+   const xy=m(1372,y)
+   if(t>a+1.1)line(xy[0]-438,xy[1]+40,xy[0]-438+514*out(t,a+1.1,a+1.89),xy[1]+40,v?forest:'#bc5022',5)
+ }else if(t<37.33){
+   flat(dark)
+   field(1321,544,21,33.08,true)
+   tag('GEOGRAPHIC VALIDATION',116,289,lime)
+   txt(33.76,'Train on four.',109,470,99,ivory,'left',713)
+   txt(34.19,'Test on one.',109,604,99,orange,'left',713)
+   txt(34.94,'Rotate all five bands.',116,786,48,lime)
+ }else if(t<44.01){
+   flat(pale)
+   const state=t<39.27?'review':'fifteen'
+   const m=panel(state,[1213,177,253,90],118,294,711)
+   tag('SURVEY BUDGET',120,218)
+   pointer(...m(1250+174*ease(t,37.94,39.14),235),t,39.27,dark)
+   txt(39.38,'3.26 points',104,749,111,forest,'left',732)
+   txt(40.1,'Average spatial error',118,840,53,dark)
+   panel(state,[998,289,462,331],898-20*ease(t,37.48,41.6),202,938)
+ }else if(t<49.23){
+   flat(ivory)
+   panel('fifteen',[122,289,857,647],99-42*ease(t,44,49.1),122,1109)
+   tag('SAN FRANCISCO   /   2026',1262,232)
+   txt(44.12,'Simulated',1259,407,95,dark,'left',568)
+   txt(44.62,'visits.',1259,526,95,dark)
+   txt(46.18,'See where to',1259,704,64,forest)
+   txt(46.62,'check again.',1259,786,64,forest)
+ }else{
+   flat(dark)
+   field(1435,532,18.7+1*ease(t,49.3,53),49.01)
+   tag('A STREET TREE STUDY',126,322,lime)
+   txt(49.28,'Grovefold',115,542,163,ivory)
+   txt(49.88,'Explore the inventory.',126,699,61,lime)
+   txt(50.51,'DataSF   /   San Francisco Public Works',126,917,30,ivory)
+ }
+ for(const q of [5.05,10.52,17.1,23.65,33.68,37.33,44.01,49.23])wipe(t,q,lime,dark)
+}})
+</script></html>
