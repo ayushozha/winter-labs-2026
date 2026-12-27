@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Wakeplot · Where the work waits</title>
+<style>html,body{margin:0;background:#0b1021;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script>
+for(const [n,f,w] of [['UI','inter-latin-wght-normal','100 900'],['Label','ibm-plex-mono-latin-500-normal','500']]){
+ const face=new FontFace(n,'url(assets/'+f+'.woff2)',{weight:w})
+ document.fonts.add(face);face.load()
+}
+const values=[55,30,49,34,55,39,37,38,43,28,26,38,75,32,36,37,41,29,22,60,38,56,38,60,35,47,34,31,28,32,34,25,75,35,63,73,41,45,54,42,61,39,30,35,43,25,27,28,88,25,50,30,26,35,34,25,28,25,26,28,19,28,30,27,19,20,25,19,40,26,48,68,77,39,39,38,80,55,34,49,78,45,124,55,57,40,33,62,50,31,39,37,77,36,35,29,30,35,29,34]
+let remaining=0
+const queue=values.map(v=>remaining=Math.max(0,remaining+v-50))
+const ink='#0b1021',paper='#faf8f3',blue='#154ade',coral='#ff693a',muted='#bdc9f5'
+const cuts=[4,7.85,15.85,19.42,27.88,35.8,38.95]
+makeStage({
+ duration:41,poster:5.55,
+ names:['home','finish','previous','burst','checked','receipt','clear','latest'],
+ hits:[[.22,'dial','click'],[1.32,'waiting','tick'],[2.65,'peak','pop'],[4,'reveal','whoosh'],[4.74,'logo','thud'],[6.3,'tape','blip'],[7.85,'scope','swoosh'],[9.35,'end','tick'],[11.93,'marker','click'],[12.46,'peak','pop'],[15.85,'step','whoosh'],[16.55,'first','click'],[17.12,'second','click'],[18.38,'burst','tick'],[19.38,'inspect','click'],[21.34,'read','click'],[22.95,'verify','blip'],[24.19,'row','tick'],[26.52,'match','click'],[27.88,'rate','whoosh'],[30.6,'faster','click'],[31.34,'trace','swoosh'],[33.3,'flat','tick'],[35.8,'action','whoosh'],[36.65,'save','click'],[38.08,'refresh','click'],[38.95,'logo','whoosh'],[39.56,'close','tick']],
+ draw(t,A){
+  const {ctx,box,disc,line,type,reveal,shot,mix,seg,out,ease,pointer,wipe,halo,pad}=A
+  const label=(txt,x,y,size=31,c=muted,align='left')=>type(txt,x,y,size,c,'Label',align,500,1650,.7)
+  const title=(txt,x,y,size,cap=1700,c=paper,align='left')=>type(txt,x,y,size,c,'UI',align,820,cap,-size*.053)
+  const ring=(x,y,r,a,c=coral)=>{ctx.save();ctx.strokeStyle=c;ctx.globalAlpha*=a;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  const point=(x,y,s)=>{disc(x,y,16,coral);const z=((t-s)%1.11+1.11)%1.11/1.11;ring(x,y,20+z*64,1-z)}
+  const frame=(name,from,cx,cy,w,r=10)=>{
+    const h=w*from[3]/from[2]
+    return shot(name,from,[cx-w/2,cy-h/2,w,h],r)
+  }
+  const mark=(x,y,w,color)=>{
+    ctx.save();ctx.translate(x,y);ctx.scale(w/78,w/78)
+    A.path('M0 36 36 1v18L57 1v18L78 1v31h-9V20L54 33h-6V20L33 33h-6V21L12 36Z',null,0,color)
+    ctx.restore()
+  }
+  const bars=(x,y,w,h,start,mode)=>{
+    const d=w/100
+    for(let i=0;i<100;i++){
+      const o=mode===2?1:.17+.83*out(t,start+.019*i,start+.019*i+.38)
+      const k=values[i]*h/150*o
+      box(x+i*d,y-k,d*.64,k,mode===0?'#4264e9':mode===1?'#b4c7ff':'#4f72ff')
+    }
+    const p=mode===0?seg(t,.2,3.1):mode===1?seg(t,4.03,7.24):seg(t,38.9,40.9)
+    ctx.save()
+    ctx.strokeStyle=mode===1?paper:coral;ctx.lineWidth=mode===2?3:6
+    ctx.save();pad(x, y-h-10,w*p+2,h+40,0);ctx.clip()
+    ctx.beginPath()
+    queue.forEach((v,i)=>{const px=x+(i+.32)*d,py=y-v*h/150;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py)})
+    ctx.stroke();ctx.restore()
+    if(mode!==2){
+      const at=Math.min(99,p*100),n=Math.floor(at)
+      const level=mix(queue[n],queue[Math.min(n+1,99)],at-n)
+      point(x+(at+.32)*d,y-level*h/150,start)
+    }
+    ctx.restore()
+  }
+  box(0,0,1920,1080,ink)
+  if(t<4){
+    const z=1+.033*seg(t,0,4)
+    ctx.save();ctx.translate(960,520);ctx.scale(z,z);ctx.translate(-960,-520)
+    label('STELLAR TESTNET   /   18:26:50 UTC',112,130)
+    title('0',92,493,416)
+    title('left in the queue',396,463,121,1320)
+    reveal(t,.7,'What happened before it cleared?',120,599,58,muted,'UI','left',510)
+    line(120,918,1802,918,'#455478',2)
+    bars(120,910,1680,293,.05,0)
+    ctx.restore()
+  }else if(t<7.85){
+    box(0,0,1920,1080,blue)
+    ctx.save();const p=out(t,4,4.76),z=1+.044*seg(t,4,7.85)
+    ctx.translate(960,500);ctx.scale(z,z);ctx.translate(-960,-500)
+    mark(135,294-(1-p)*85,291,paper)
+    reveal(t,4.01,'Wakeplot',466,421,229,paper,'UI','left',880,1320)
+    reveal(t,4.45,'100 ledgers on Stellar Testnet',486,553,65,paper,'UI','left',510)
+    bars(134,875,1652,278,4,1)
+    ctx.restore()
+  }else if(t<15.85){
+    const end=t<11.93
+    const k=1+.04*seg(t,7.8,15.9)
+    label('SIMULATED INDEXER    /    10 OPS PER SECOND',110,110)
+    if(end){ctx.save();ctx.globalAlpha=1-ease(t,11.55,11.93);title('The last interval clears',106,245,106);ctx.restore()}
+    else reveal(t,11.93,'138 operations left waiting',107,245,104,paper,'UI','left',815)
+    const viewport=[27,257,1530,534]
+    const w=1680*k
+    const m=frame(end?'finish':'home',viewport,960,620,w)
+    const [x,y]=m(...(end?[1509.3,665.56]:[1297.56,388.8]))
+    const pulse=((t+1.12)%1.17)/1.17
+    ring(x,y,17+50*pulse,1-pulse,'#c83612')
+    if(t>10.35&&t<12.68){
+      const q=ease(t,10.35,11.93)
+      pointer(mix(1300,m(1297.56,388.8)[0],q),mix(840,m(1297.56,388.8)[1],q),t,11.93)
+    }
+  }else if(t<19.42){
+    const n=t<16.55?'home':t<17.12?'previous':'burst'
+    const w=1730+45*seg(t,15.85,19.42)
+    label('LEDGER INSPECTOR',111,113)
+    title(t<17.12?'Step back two ledgers':'124 incoming operations',103,248,105)
+    const m=frame(n,[29,260,1526,527],960,619,w)
+    const tap=t<17?16.55:t<18.1?17.12:19.38
+    const s=ease(t,17.8,19.35)
+    pointer(...m(mix(99,765,s),745-77*Math.sin(Math.PI*s)),t,tap)
+  }else if(t<27.88){
+    const k=seg(t,19.42,27.88)
+    const cx=1179+20*k
+    const m=frame(t<21.34?'receipt':'checked',[412,165,760,662],cx,515,981+47*k)
+    label('HORIZON',111,221)
+    if(t<23){
+      reveal(t,19.44,'Check',104,403,120,paper,'UI','left',820,490)
+      reveal(t,19.57,'receipts',104,533,120,paper,'UI','left',820,526)
+      reveal(t,20.05,'Stellar Testnet',111,645,47,muted,'UI','left',530,520)
+      if(t>19.81)pointer(...m(mix(918,1060,ease(t,19.81,21.32)),mix(456,342,ease(t,19.81,21.32))),t,21.34)
+    }else{
+      title('62',92,466,257,520,coral)
+      reveal(t,23.3,'of 124 ops',107,579,79,paper,'UI','left',780,522)
+      reveal(t,23.78,'One transaction',110,681,47,muted,'UI','left',545,510)
+      const [x,y]=m(446,553),[x2,y2]=m(1138,592)
+      const u=out(t,23.56,24.4)
+      line(x,y2,x+(x2-x)*u,y2,coral,5)
+      if(t>24.35) {
+        const q=seg(t,24.35,26.6)
+        const [a,b]=m(780,573)
+        pointer(mix(x+40,a,q),b+24+11*Math.sin(q*Math.PI),t,26.52)
+      }
+    }
+  }else if(t<31.34){
+    label('THE SAME 100 LEDGERS',112,153)
+    title('Change the rate',104,348,136)
+    const m=frame(t<30.6?'home':'clear',[0,785,870,207],960,657,1620+66*seg(t,27.88,31.34))
+    const s=ease(t,28.44,30.58)
+    pointer(...m(mix(430,140,s),mix(883,960,s)),t,30.6)
+  }else if(t<35.8){
+    label('SIMULATED INDEXER    /    25 OPS PER SECOND',110,103)
+    title('Every interval clears',105,222,105)
+    const w=1600+56*seg(t,31.34,35.8)
+    frame('clear',[23,251,1540,693],960,614,w)
+  }else if(t<38.95){
+    label('STELLAR TESTNET',110,139)
+    title(t<37.25?'Export the trace':'Load a fresh window',105,309,116)
+    const k=seg(t,35.8,38.95)
+    const m=frame(t<38.08?'home':'latest',t<38.08?[0,0,1584,245]:[0,0,1584,292],960,614,1680+49*k)
+    const p=ease(t,36.72,38)
+    pointer(...m(mix(1420,1464,p),mix(178,43,p)),t,t<37?36.65:38.08)
+  }else{
+    const k=1+.033*seg(t,38.95,41)
+    ctx.save();ctx.translate(960,520);ctx.scale(k,k);ctx.translate(-960,-520)
+    mark(288,394,224,'#4f72ff')
+    title('Wakeplot',569,488,211,1110)
+    label('Replay Stellar Testnet',964,616,51,paper,'center')
+    bars(278,850,1364,160,38.95,2)
+    ctx.restore()
+  }
+  for(const c of [...cuts,31.34]) {
+    if(Math.abs(t-c)>.33)continue
+    const v=ease(t,c-.33,c+.33)
+    ctx.save();ctx.translate(-2470+v*4640,0);ctx.transform(1,0,-.11,1,0,0)
+    box(0,-12,2450,1110,c===4||c===27.88?ink:blue);box(2450,-12,38,1110,c===4?paper:coral)
+    for(let i=60;i<2450;i+=92)line(i,-8,i,1088,'#ffffff5f',9)
+    ctx.restore()
+  }
+ }
+})
+</script>
+</html>
