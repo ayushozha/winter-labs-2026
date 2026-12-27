@@ -1,0 +1,8 @@
+{
+  "name": "Foldbench",
+  "pitch": "A live paper-tray designer. Size the tray, check the folds in 3D and print a full-scale template that fits your paper.",
+  "event": "Silicon Valley Buildathon",
+  "eventUrl": "https://silicon-valley-buildathon.devpost.com/",
+  "film": true,
+  "captions": true
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foldbench · Paper tray studio</title><link href="style.css" rel="stylesheet"><style id="size"></style>
+<script type="module" src="app.mjs"></script></head>
+<body>
+<header><h1><svg viewBox="0 0 52 44"><path d="M2 13 21 22 49 3 40 38H13ZM13 38l15-19 17 2"/></svg>Foldbench</h1>
+<button id="help">How to make it</button>
+<button id="save"><svg viewBox="0 0 24 24"><path d="M4 2h11l5 5v15H4ZM14 2v6h6"/></svg> SVG</button>
+<button id="print" class="primary"><svg viewBox="0 0 24 24"><path d="M6 8V2h12v6M5 17H2V8h20v9h-3M6 14h12v8H6Zm12-3h.1"/></svg> Print template</button></header>
+<main>
+<section>
+ <nav aria-label="View"><button id="model" aria-pressed="true">3D preview</button><button id="flat" aria-pressed="false">Cut sheet</button></nav>
+ <div id="space"><canvas id="tray" tabindex="0" aria-label="Tray model. Drag or use the arrow keys to turn it."></canvas>
+ <div id="paperView" hidden></div></div>
+ <div id="folding"><p>Drag to rotate</p><label>Flat<input type="range" min="0" max="100" value="93" id="fold" aria-label="Fold progress">Folded</label></div>
+ <div id="instructions" hidden>Solid lines cut <span>·</span> Dashed lines fold</div>
+</section>
+<aside>
+ <h2>Tray size</h2>
+ <div class="pair"><label>Width <span class="box"><input id="width" type="number" required min="20" max="500" value="172"> mm</span></label>
+ <label>Depth <span class="box"><input id="depth" type="number" required min="20" max="500" value="104"> mm</span></label></div>
+ <label>Wall height <span class="adjust"><input id="height" type="range" min="6" max="90" value="32"><output for="height" id="value">32 mm</output></span></label>
+ <div>Paper color <div id="colors" role="group" aria-label="Preview color"></div></div>
+ <label>Paper<select id="paper"><option>A4</option><option>Letter</option><option>A3</option><option>A5</option></select></label>
+ <div id="check"><div id="mini"></div><div class="fit"><h3 id="result" role="status">Fits on one sheet</h3><p id="label"></p><p id="bounds"></p><button id="scale" class="primary" hidden>Scale to fit</button></div></div>
+ <footer><button id="reset">Reset</button><span>All sizes in mm</span></footer>
+</aside>
+</main>
+<dialog id="guide"><form method="dialog"><button aria-label="Close">×</button></form>
+<h2>Make the tray</h2>
+<ol>
+<li>Choose your sheet size. The color control previews your stationery. The template prints lines only.</li>
+<li>Print at 100% with margins set to none and headers off. Measure the 50 mm test line. If it comes out short, disable shrink to fit.</li>
+<li>Cut the solid outline, including the four tapered tabs. Crease along the dashed lines with a straight edge.</li>
+<li>Raise the two walls with tabs first. Fold their tabs toward the center. Bring the other two walls up against the tabs and attach with glue or double-sided tape.</li>
+</ol>
+<p>Use thin paper for a first fit test. This model treats paper as a surface of zero thickness. The layout reserves 8 mm around the sheet and an extra 15 mm for the scale check.</p>
+</dialog>
+<div id="printable"></div>
+</body></html>

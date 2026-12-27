@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Foldbench · One sheet</title>
+<style>html,body{margin:0;background:#0b1913;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script src="assets/tray.js"></script>
+<script>
+
+const traySurface=document.createElement('canvas')
+traySurface.width=1428;traySurface.height=1044
+const paintTray=window.trayRenderer(traySurface,true)
+const cream='#fcf7e9',green='#103e26',ochre='#ffbc2b'
+
+
+function nut(A,x,y,r,phase){
+ const {ctx,disc}=A;ctx.save();ctx.translate(x,y);ctx.rotate(phase)
+ ctx.beginPath()
+ for(let j=0;j<6;j++)ctx.lineTo(r*Math.cos(j*Math.PI/3),r*Math.sin(j*Math.PI/3))
+ ctx.closePath()
+ let fill=ctx.createLinearGradient(-r,-r,r,r)
+ fill.addColorStop(0,'#46614f');fill.addColorStop(.45,'#b5c3b7');fill.addColorStop(.6,'#c2cdbf');fill.addColorStop(1,'#4f685c')
+ ctx.fillStyle=fill;ctx.shadowColor='#2a240951';ctx.shadowBlur=r*.25;ctx.shadowOffsetY=r*.22;ctx.fill()
+ ctx.shadowColor='transparent';disc(0,0,r*.56,'#e8e8d9');disc(0,0,r*.39,green);ctx.restore()
+}
+function board(A,t,dark=false){
+ const {box,disc,line}=A
+ box(0,0,1920,1080,dark?green:cream)
+ for(let x=0;x<2000;x+=55)for(let y=-55;y<1135;y+=55)
+   disc(x+Math.sin(t*.6)*32,y+(t*12%55),1.8,dark?'#f1eee434':'#d7d2bf')
+}
+function mast(A,t,at,close){
+ const {ctx,seg,out,shot,type,line,reveal,disc}=A
+ board(A,t)
+ const z=out(t,at,at+.82)
+ const u=t-at
+ const h=753+u*14,w=h*1.36
+ ctx.save()
+ ctx.translate(1385+(1-z)*820,542)
+ ctx.rotate(Math.sin(u*.61)*.043)
+ ctx.shadowBlur=56;ctx.shadowOffsetY=23;ctx.shadowColor='#3d301531'
+ A.box(-w/2,-h/2,w,h,cream,18)
+ ctx.shadowColor='transparent'
+ if(close){
+   paintTray({width:172,depth:104,height:32},.98,0,false,{angle:-1.21+u*.335,pitch:.64+.12*Math.sin(u)})
+   ctx.drawImage(traySurface,-w/2,-h/2,w,h)
+ }else shot('start',[60,197,922,678],[-w/2,-h/2,w,h],18)
+ ctx.restore()
+ const x=96
+ reveal(t,at+.03,'Foldbench',x,542,141,green,'Segoe UI','left','700',706)
+ reveal(t,at+.24,close?'Make room on your desk.':'Check the fit first.',x+7,650,54,green,'Georgia','left','400',685)
+ line(x+6,337,x+6+194*z,337,ochre,13)
+}
+makeStage({duration:42,poster:11.97,names:['start','size','large','scaled','sheet'],
+ hits:[[.35,'hardware','click'],[.69,'drops','tick'],[1.15,'drop3','click'],[2.88,'sheet','whoosh'],[5.02,'template','tick'],[9.66,'title','impact'],[13.51,'demo','whoosh'],[15.49,'size','click'],[18.38,'flat','tick'],[19.79,'first','tick'],[20.4,'tabs','click'],[21.13,'last','tick'],[24.98,'long','click'],[28.43,'scale','click'],[30.64,'sheet','whoosh'],[34.18,'measure','tick'],[36.46,'finish','whoosh']],
+ draw(t,A){
+ const {K,ctx,box,seg,ease,out,mix,line,path,type,shot,pointer,disc,wipe,reveal}=A
+ board(A,t)
+ if(t<9.66){
+   for(let i=0;i<21;i++){
+     const r=24+(i*17%39),f=i%4===0?1:out(t,i*.046,.88+i*.046)
+     nut(A,90+(331*i)%1799,70+(i*829)%940-(1-f)*1240,r,i*.39+(1-f)*4+.08*t)
+   }
+   const u=ease(t,2.45,3.77),enlarge=ease(t,5.8,9.55)
+   const z=.98+.15*enlarge
+   ctx.save();ctx.translate(960-1750*(1-u),540);ctx.rotate(-.36*(1-u)-.075+.01*t)
+   ctx.scale(z,z);ctx.shadowColor='#64523752';ctx.shadowBlur=43;ctx.shadowOffsetY=26
+   box(-615,-434,1230,868,ochre);ctx.shadowColor='transparent'
+   type('ONE SHEET',-546,-312,54,green,'Segoe UI','left','800',800,3)
+   type('A4',429,-312,56,green,'Consolas','left','700')
+   if(t>4.6){
+    ctx.save();ctx.scale(.68+enlarge*.45,.76+.19*enlarge)
+    ctx.beginPath();ctx.rect(-665,-330,1330*out(t,4.62,6.2),735);ctx.clip()
+    ctx.translate(0,38);path('M-430 -350H430L506 -327V-233L430 -210H570V210H430L506 233V327L430 350H-430L-506 327V233L-430 210H-570V-210H-430L-506 -233V-327Z',green,5,'#ffe990')
+    ctx.setLineDash([13,11]);path('M-430 -350V350M430 -350V350M-430 -210H430M-430 210H430',green,4)
+    ctx.restore()
+   }
+   ctx.restore()
+   if(t>7.32){
+     const q=out(t,7.32,8.03)
+     box(610,484,700,120*q,green,14)
+     if(q>.96)type('Will it fit?',960,571,76,cream,'Georgia','center')
+   }
+ }else if(t<13.51)mast(A,t,9.66,false)
+ else if(t<36.46){
+
+   const stage=t<15.49?'start':t<24.98?'size':t<28.43?'large':t<30.64?'scaled':'sheet'
+   const zoom=ease(t,25.22,26.64)-ease(t,28.7,30),sheet=ease(t,32.05,34.3)
+   const k=.981+.44*zoom+1.05*sheet
+   const m=shot(stage,[0,0,1584,992],[960-792*k-462*zoom+118*sheet+31*Math.sin(t*1.1),540-496*k-256*zoom-428*sheet+16*Math.cos(t*.96),k*1584,k*992],17)
+   if(t>=18.38&&t<24.98){
+     const [x,y]=m(39,182),f=ease(t,19.3,21.66),u=ease(t,22.03,24.49)
+     paintTray({width:180,depth:104,height:35},f,0,false,{angle:-.57+1.512*u,pitch:.71+.168*u})
+     box(x,y,952*k,696*k,'#fefbf6')
+     for(let i=0;i<32;i++)for(let j=0;j<23;j++)disc(x+(11+30*i)*k,y+(17+30*j)*k,1.1*k,'#d8d4c7')
+     ctx.drawImage(traySurface,x,y,952*k,696*k)
+     box(...m(181,915),641*k,48*k,'#fdf9f3')
+     line(...m(187,940),...m(814,940),'#ccc9bf',6*k)
+     line(...m(187,940),...m(198+605*f,940),green,6*k)
+     disc(...m(198+605*f,940),11*k,green)
+   }
+   const points=[[13.51,15.49,1134,270],[15.78,16.69,1180,394],[17,18.38,195,940],[19.3,21.66,806,940],[21.66,22.03,365,465],[22.03,24.49,533,489],[24.49,24.98,1134,270],[26.04,28.43,1360,837],[29.65,30.64,231,143],[31.2,32.03,1433,41]]
+   let x=915,y=171,tap=15.49
+   for(const [a,b,tx,ty] of points){
+     const w=ease(t,a,b)
+     x=mix(x,tx,w);y=mix(y,ty,w);if(t>=a)tap=b
+   }
+   if(t<32.36)pointer(...m(x,y),t,tap,green)
+   if(t>33.3){
+     const g=out(t,33.3,34.38),[u,v]=m(770,852)
+     box(u-378,v-335,717,131*g,green,8)
+     if(g>.9)type('Check for 50 mm',u-18,v-249,59,cream,'Segoe UI','center','600')
+     line(u-16,v-199,u-16,v-199+127*g,green,4);disc(u-16,v-199+127*g,9,green)
+   }
+ }else mast(A,t,36.46,true)
+ for(const cut of [9.66,13.51,30.64,36.46])wipe(t,cut,green,ochre)
+}})
+</script>
+</html>
