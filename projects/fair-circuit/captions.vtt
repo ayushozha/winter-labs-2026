@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.250 --> 00:00:04.500
+The school fair opens in ten minutes. One more student arrives.
+
+00:00:05.000 --> 00:00:09.550
+Every room is full. Who gets left off the list?
+
+00:00:10.000 --> 00:00:14.600
+Fair Circuit helps a club plan two rounds without dropping anyone.
+
+00:00:15.000 --> 00:00:19.550
+Our sample has eight students and three workshops, each running twice.
+
+00:00:20.000 --> 00:00:24.550
+Each student needs two different workshops and a seat in each round.
+
+00:00:25.000 --> 00:00:29.600
+Open the requests. Use a nickname and pick two favorites.
+
+00:00:30.000 --> 00:00:34.650
+You can also block a single workshop at a specific time.
+
+00:00:35.000 --> 00:00:39.650
+Here, Mira cannot attend stargazing in round two.
+
+00:00:40.000 --> 00:00:44.600
+The plan keeps that promise. Eight stars mean eight first choices.
+
+00:00:45.000 --> 00:00:49.650
+Watch Fern. A new draw changes the round for paper lab.
+
+00:00:50.000 --> 00:00:54.700
+Only ties can change. The preference totals stay the same.
+
+00:00:55.000 --> 00:00:59.650
+Now add our ninth student, Echo. Choose plant press first.
+
+00:01:00.000 --> 00:01:04.700
+Pick paper lab second, and block plant press in round one.
+
+00:01:05.000 --> 00:01:09.550
+The planner stops. We need one more seat in each round.
+
+00:01:10.000 --> 00:01:14.600
+It clears the old passes so nobody prints a stale list.
+
+00:01:15.000 --> 00:01:19.550
+Suppose the paper lab can take four students instead of three.
+
+00:01:20.000 --> 00:01:24.650
+Change its limit and build again. All nine get their first choice.
+
+00:01:25.000 --> 00:01:29.650
+Echo starts in paper lab, then goes to plant press.
+
+00:01:30.000 --> 00:01:34.650
+One diamond shows a tradeoff. Rowan got a third choice.
+
+00:01:35.000 --> 00:01:39.700
+Here’s how the code works. Each student has six possible routes.
+
+00:01:40.000 --> 00:01:44.600
+Remove blocked routes. Then try each pair that still has seats.
+
+00:01:45.000 --> 00:01:49.650
+When two paths leave the same seats, reuse the best remaining plan.
+
+00:01:50.000 --> 00:01:54.650
+Maximize first choices, then second choices. It runs in the browser.
+
+00:01:55.000 --> 00:01:59.650
+Check the passes with your group, then print or download the schedule.
+
+00:02:00.000 --> 00:02:05.500
+Up to twelve students. A place for everyone, or a clear reason to rethink the plan.
