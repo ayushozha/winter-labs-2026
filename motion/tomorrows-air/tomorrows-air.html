@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tomorrow’s Air · The smaller tank</title>
+<style>html,body{margin:0;overflow:hidden;background:#002330}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script src="assets/current.js"></script><script src="assets/ocean.js"></script>
+<script>
+for(const style of ['italic','normal']){
+  const f=new FontFace('Dive','url(assets/source-serif-4-latin-wght-'+style+'.woff2)',{weight:'200 900',style})
+  document.fonts.add(f);f.load()
+}
+const {fresh,sail,borrow,settle,dives}=Tide
+const {sprite,dive,backdrop,vessel}=Ocean
+const cream='#ffeec3',gold='#ffbf48',dark='#001e2b',aqua='#b6fff9'
+const beats=[[0,fresh()]]
+const hits=[[.44,'submarine','rustle',{gain:-7}],[3.2,'dive','swoosh',{gain:-6}]]
+for(const [time,input] of [[5.7,0],[8.5,'loan'],[10.45,1],[12.25,0],[17.35,'settle'],[19.65,0],[21.35,1],[23.25,0]]){
+  const s=beats.at(-1)[1]
+  const next=input==='loan'?borrow(s):input==='settle'?settle(s):sail(s,input)
+  if(next===s)throw Error('Unplayable route')
+  beats.push([time,next,input])
+  hits.push([time,'choice '+time,input==='loan'?'pop':'click',{gain:-3}])
+  if(typeof input==='number')hits.push([time+.58,'crystal '+time,'pop',{gain:-6}])
+}
+if(beats.at(-1)[1].stones!==18)throw Error('Unexpected balance')
+hits.push([13.5,'surface','swoosh',{gain:-8}],[24.56,'title','swoosh',{gain:-7}])
+function ital(A,str,x,y,size,color,limit,weight='680',align='center'){
+  A.type(str,x,y,size,color,'Dive',align,'italic '+weight,limit,-size*.023)
+}
+function key(A,x,y,w,copy){
+  A.box(x-w/2,y-55,w,117,'#985110',58)
+  A.box(x-w/2,y-63,w,115,gold,58)
+  ital(A,copy,x,y+14,57,dark,w-58,'780')
+}
+function controls(A,t,[at,s,input]){
+  const {images:im,ctx:g,seg,ease,mix}=A
+  const u=typeof input==='number'?ease(t,at,at+.58):1
+  const M=dive(g,im,1920,1080,t,s,u)
+  const data=dives[s.day]
+  for(let i=s.path.length;i<3;i++)for(let lane=0;lane<2;lane++){
+    const [x,y]=M.stages[i][lane],[cost,gain]=data.forks[i][lane],current=i===s.path.length
+    ital(A,cost+' air · +'+gain,x,y+(current?128:103),current?42:35,current?cream:'#cfefeb',282)
+  }
+  ital(A,'Tomorrow’s Air',80,134,96,cream,780,'680','left')
+  for(let i=0;i<s.air;i++)sprite(g,im,'bubble',1440-(s.air-i-1)*52,100,47)
+  ital(A,'Air '+s.air,1547,119,57,cream,166)
+  sprite(g,im,'sun',1662,100,42)
+  ital(A,s.stones+' / 25',1772,119,49,cream,188)
+  A.type('DIVE 0'+(s.day+1)+' / 03',83,908,34,cream,'Dive','left','710',493,4)
+  ital(A,data.name,82,989,62,cream,564,'660','left')
+  if(s.day===0&&!s.borrowed){
+    key(A,960,904,484,'Borrow 3 air')
+    ital(A,s.path.length?'One air must stay in reserve.':'Tomorrow starts with 3 less.',960,1019,38,cream,780)
+  }else {
+    const detail=s.day===0?'3 air borrowed':'3 air repaid'
+    const line=s.day===0?'Tomorrow starts with 3.':'Only the shorter paths fit.'
+    ital(A,detail,960,929,69,gold,720)
+    ital(A,line,960,1003,44,cream,750)
+  }
+  const next=beats.find(b=>b[0]>t)
+  if(next&&next[2]!=='settle'&&next[0]-t<.86){
+    const [x,y]=next[2]==='loan'?[1001,916]:M.stages[s.path.length][next[2]]
+    const k=ease(t,next[0]-.86,next[0]-.08)
+    g.save();g.globalAlpha=seg(t,next[0]-.86,next[0]-.55)
+    A.pointer(x+25+95*(1-k),y+14+60*(1-k),t,next[0],dark)
+    g.restore()
+  }
+}
+makeStage({duration:28,poster:1.72,names:['reef','nautilus','treasures'],hits,draw(t,A){
+  const {ctx:g,images:im,ease,mix,seg,wipe}=A
+  const beat=beats.findLast(b=>b[0]<=t)
+  if(t<3.2||t>=24.56){
+    const closing=t>=24.56,rise=closing?seg(t,24.56,28):ease(t,0,2.7)
+    backdrop(g,im,1920,1080,t,0)
+    vessel(g,im,437+66*rise,518+Math.cos(t*1.2)*19,626-27*rise,t)
+    ital(A,'Tomorrow’s Air',1307,507,137,cream,1024,'665')
+    const line=closing?'Return with 25 sunstones.':'Three dives. One beacon.'
+    ital(A,line,1307,619,66,aqua,960,'540')
+    sprite(g,im,'sun',1307,761,66,.15*Math.cos(t*2))
+  }else if(t>=13.5&&t<17.35){
+    backdrop(g,im,1920,1080,t,0)
+    sprite(g,im,'bell',441,554+Math.cos(t*2)*8,478)
+    A.type('14 SUNSTONES ABOARD',1265,314,42,gold,'Dive','center','640',925,4)
+    ital(A,'Settle the loan',1265,464,105,cream,1045)
+    ital(A,'Keep the stones. Lose 3 air.',1265,566,56,aqua,945,'530')
+    key(A,1265,724,579,'Start with 3 air')
+    ital(A,'Trade 3 stones for a full tank',1265,860,48,cream,868,'560')
+    if(t>16.2){
+      const u=ease(t,16.2,17.26)
+      g.save();g.globalAlpha=seg(t,16.2,16.49)
+      A.pointer(1372+88*(1-u),749+144*(1-u),t,17.35,dark)
+      g.restore()
+    }
+  }else controls(A,t,beat)
+  for(const cut of [3.2,13.5,17.35,24.56])wipe(t,cut,'#074454','#66d4d0')
+}})
+</script>
+</html>
