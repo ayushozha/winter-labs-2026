@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Spout Scout · A polar hop</title>
+<style>html,body{background:#07162e;margin:0;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script>
+<script src="bay.js"></script><script src="paint.js"></script>
+<script>
+const cream='#fff9df',blue='#0b1e3c',yellow='#ffda6f',ice='#87ffe3'
+let pen
+// Recover the actual input times from the game's public prediction rule.
+function take(stage,when,post,miss=false){
+ const s=Bay.fresh(1)
+ s.stage=stage;s.time=when;s.scroll=stage*.57
+ s.history=Array.from({length:stage},()=>({}))
+ s.streak=stage>3?2:0
+ Bay.down(s)
+ let held=0
+ while(held<2 && (miss?held<.26:Math.abs(Bay.predict(s).land-Bay.predict(s).goal)>.002)){
+  Bay.step(s,.002);held+=.002
+ }
+ if(!miss&&!Bay.predict(s).bull)throw Error('Unreachable shot')
+ const show=t=>{
+   const r=Bay.fresh(1)
+   r.stage=stage;r.time=when;r.scroll=stage*.57;r.streak=stage>3?2:0
+   r.history=Array.from({length:stage},()=>({}))
+   if(t<0){r.time+=t;return r}
+   Bay.down(r);Bay.step(r,Math.min(t,held))
+   if(t>=held){
+     Bay.release(r)
+     const remaining=t-held
+     for(let i=0;i<Math.floor(remaining*60);i++)Bay.step(r,1/60)
+     Bay.step(r,remaining% (1/60))
+   }
+   return r
+ }
+ return {stage,when,post,held,show}
+}
+const runs=[take(0,3.8,0),take(1,9.1,0,true),take(1,11.5,0),take(4,15.9,0),take(11,20.5,0)]
+const hits=[[.32,'title','tick'],[2.93,'turn','whoosh'],[8.46,'again','tick'],[14.86,'current','whoosh'],[19.57,'last','whoosh'],[24.46,'close','whoosh'],[26.04,'spark','tick']]
+for(const [i,run]of runs.entries()){
+ hits.push([run.when,'aim'+i,'click'],[run.when+run.held,'spray'+i,'whoosh'],[run.when+run.held+.84,'touch'+i,'tick'])
+}
+hits.sort((a,b)=>a[0]-b[0])
+makeStage({duration:28,poster:1.7,names:[],hits,draw(t,A){
+ const {ctx:c,type,seg,ease,out,mix,box}=A
+ pen=pen||Fjord(c)
+ const shot=t<8.46?0:t<11.48?1:t<14.86?2:t<19.57?3:4
+ const run=runs[shot]
+ const s=run.show(t-run.when)
+ const end=t>=24.46
+ const title=t<2.93||end
+ if(end){s.phase='won';s.hit=true}
+ c.save()
+ const k=title?1.04+.025*seg(t,end?24.46:0,end?28:2.93):1.006+.026*seg(t,run.when-1,run.when+3)
+ c.translate(960,540);c.scale(k,k);c.translate(-960,-540)
+ pen.scene(s,1920,1080)
+ c.restore()
+ function text(v,y,size,col=cream,face='Arial Black',letter=-3,x=960,w=1620){
+   type(v,x,y+6,size,blue,face,'center','900',w,letter)
+   type(v,x,y,size,col,face,'center','900',w,letter)
+ }
+ if(title){
+   const a=end?t-24.46:t
+   const grow=1-.065*(1-out(a,0,.65))
+   c.save();c.translate(960,242);c.rotate(-.049);c.scale(grow,grow);c.translate(-960,-242)
+   text('Spout',296,181,cream,'Arial Black',-10,638,637)
+   text('Scout',296,181,yellow,'Arial Black',-10,1256,680)
+   c.restore()
+   text(end?'TWELVE BEACONS LIT':'A POLAR HOP',101,31,yellow,'Arial',6)
+   text(end?'One more crossing?':'A hare, a whale and a winter wish.',412,48,cream,'Trebuchet MS',-1)
+   pen.spark(256,226,32+6*Math.sin(t*5),yellow,t*.26)
+   pen.spark(1645,364,26+6*Math.sin(t*4),cream,t*.63)
+ }else{
+   const given=t<5?'Hold to aim':t<8.46?'Release to leap':t<11.48?'Too soon!':t<14.86?'Try for the center':t<19.57?'Watch the ice drift':'One last beacon'
+   const line=t<5?'Follow the dotted arc.':t<8.46?'Each landing lights a beacon.':t<11.48?'The whale brings you back.':t<14.86?'A bullseye starts a streak.':t<19.57?'The white line predicts the landing.':'Light all twelve to wake the bay.'
+   const idx=t<5?2.93:t<8.46?5:t<11.48?8.46:t<14.86?11.48:t<19.57?14.86:19.57
+   const y=121+(1-out(t,idx,idx+.58))*27
+   text(given,y,79,cream,'Arial Black',-3)
+   box(0,893,1920,187,'#061e3b86')
+   text(line,997,48,yellow,'Trebuchet MS',-.8)
+ }
+ for(const cut of [2.93,8.46,14.86,19.57,24.46]){
+   if(Math.abs(t-cut)>.31)continue
+   const y=mix(1350,-1500,ease(t,cut-.31,cut+.31))
+   c.save();c.translate(0,y)
+   for(let i=0;i<3;i++){
+     const offset=i*80
+     const p=new Path2D('M0 '+offset+' Q440 '+(offset-163)+' 948 '+offset+' T1920 '+offset+' V1350 Q1350 1250 948 1350 T0 1350 Z')
+     c.fillStyle=[ice,cream,'#0a2544'][i];c.fill(p)
+   }
+   for(let j=0;j<38;j++)pen.spark(70+(j*317)%1790,300+(j*177)%870,8+j%15,j%4===0?cream:ice,j*.3)
+   c.restore()
+ }
+}})
+</script></html>
