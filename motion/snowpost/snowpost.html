@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Snowpost · What could I offer?</title>
+<style>html,body{margin:0;background:#0b3733;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script>
+<script src="camera.js"></script>
+<script>
+const pine='#0b3733',ink='#102c29',paper='#fff2d9',white='#fffbf2',red='#c73818',lemon='#ffda99'
+const cuts=[6,11,17,23,30,37,43,49,54,59]
+const hits=cuts.map((time,k)=>[time,'page-'+k,'swoosh',{gain:-9}])
+for(const [time,name,sound] of [
+ [.35,'corner','tick'],[.57,'corner2','tick'],[1.1,'question','pop'],[3.45,'offer','tick'],
+ [6.65,'snow','shimmer'],[8.03,'card','tick'],[12.49,'editor','tick'],[15.16,'scene'],
+ [17.59,'type','tick'],[19.33,'path'],[21.14,'sample','blip'],[23.53,'ask','type-key'],[23.73,'ask2','type-key'],
+ [24.92,'hint','pop'],[28.07,'remove'],[31.1,'personal','type-key'],[31.49,'signature','type-key'],
+ [33.86,'cardinal','tick'],[37.52,'books'],[40.12,'draft'],[41.47,'kept','pop'],
+ [43.38,'cabin'],[44.11,'newcard','blip'],[48.59,'open'],[49.55,'preview','pop'],
+ [53.56,'text'],[55.99,'image'],[57.36,'print','tick'],[59.67,'title','pop'],[61.98,'tools','tick']
+])hits.push([time,name,sound||'click',{gain:-4}])
+makeStage({duration:64,poster:9.45,hits:hits.sort((a,b)=>a[0]-b[0]),
+ names:['home','bird','snow','reply','direct','personal','books','cabin','large','saved','print'],
+ draw(t,A){
+  const {ctx,pad,path,box,line,disc,out,ease,seg,mix,shot,pointer,type,reveal}=A
+  const serif='Georgia, serif',sans='system-ui'
+  const title=(at,s,x,y,size,c,width=1664)=>reveal(t,at,s,x,y,size,c,serif,'left',700,width)
+  const note=(s,x,y,size,c,width=1664)=>type(s,x,y,size,c,sans,'left',545,width,-size*.017)
+  function star(x,y,r,c){
+   ctx.save();ctx.translate(x,y);ctx.scale(r,r)
+   path('M0-1Q.08-.08 1 0Q.08.08 0 1Q-.08.08-1 0Q-.08-.08 0-1Z',null,1,c)
+   ctx.restore()
+  }
+  function page(dark=true){
+   box(0,0,1920,1080,dark?pine:paper)
+   const color=dark?paper:red
+   ctx.save()
+   ctx.strokeStyle=color
+   for(const d of [49,61]){
+    ctx.lineWidth=d===49?4:1.6
+    ctx.strokeRect(d,d,1920-2*d,1080-2*d)
+   }
+   for(const x of [105,1815])for(const y of [105,975])star(x,y,19+2.7*Math.sin(t*2+x+y),color)
+   ctx.restore()
+  }
+  function picture(n,area,x,y,w,r=0,shadow=true){
+   const h=w/area[2]*area[3]
+   if(shadow){
+    ctx.save()
+    ctx.shadowColor='#0004';ctx.shadowBlur=26;ctx.shadowOffsetY=16
+    box(x-w/2,y-h/2,w,h,ink,r)
+    ctx.restore()
+   }
+   return shot(n,area,[x-w/2,y-h/2,w,h],r)
+  }
+  function fly(cam,a,b,start,time){
+   const z=ease(t,start,time-.16)
+   pointer(...cam(mix(a[0],b[0],z),mix(a[1],b[1],z)),t,time,pine)
+  }
+  function label(dark,start,heading,lines){
+   const c=dark?paper:pine
+   for(let i=0;i<heading.length;i++)title(start+i*.18,heading[i],149,383+i*112,107,c,648)
+   for(const [i,s] of lines.entries())note(s,153,826-(lines.length-1-i)*58,46,c,667)
+   line(152,657,281,657,dark?lemon:red,4)
+   star(313,657,15,dark?lemon:red)
+  }
+  const whole=[52,205,900,600]
+  if(t<6){
+   page()
+   for(let i=0;i<32;i++){
+    const x=150+(i*101.2)%1618,y=154+(i*83+t*(9+i%7))%786
+    if(y<283||y>831)star(x,y,5+(i%8),paper)
+   }
+   note('A WINTER CARD FOR A FRIEND',157,367,40,lemon)
+   title(.3,'“How can I help?”',143,592,186,paper,1646)
+   reveal(t,3.11,'Try offering one specific thing.',157,765,72,paper,sans,'left',591)
+  }else if(t<11||t>=59){
+   const end=t>=59,a=end?59:6
+   page()
+   title(a+.17,'Snowpost',133,445,167,paper,772)
+   const lines=end?['A small offer.','No pressure to reply.']:['For a friend in cancer care','or a caregiver.']
+   note(lines[0],148,588,53,paper,705)
+   note(lines[1],148,654,53,paper,705)
+   note(end?'OpenAI Codex, ImageGen and Motion Studio':'Make a winter postcard.',150,832,end?31:43,lemon,707)
+   const w=787+28*ease(t,a,a+5)
+   const x=1342+84*(1-out(t,a+.14,a+1.04))
+   ctx.save();ctx.translate(x,527);ctx.rotate((-2.2+.34*seg(t,a,a+5))*Math.PI/180)
+   picture(end?'cabin':'home',whole,0,0,w)
+   ctx.restore()
+  }else if(t<17){
+   page(false)
+   const name=t<15.24?'home':'bird'
+   const cam=picture(name,[10,1,1563,990],960,535,1274+52*ease(t,11,17))
+   fly(cam,[1130,574],[1290,368],13.4,15.16)
+  }else if(t<23){
+   page()
+   const ask=t<19.43
+   label(true,17.08,['Clear','a path.'],['Start with one practical','offer for a snowy day.'])
+   const cam=picture(ask?'bird':'snow',[1009,252,564,503],1311,530,831+39*ease(t,17,23))
+   fly(cam,[1288,368],[1384,514],17.64,19.33)
+  }else if(t<30){
+   page(false)
+   const hint=t<28.18
+   label(false,23.06,['Does this','ask for a','reply?'],hint?['A question and a no-reply','line can send mixed signals.']:['Remove the line, or change','the wording.'])
+   const cam=picture(hint?'reply':'direct',[1012,552,552,hint?273:211],1313,522,854+33*ease(t,23,30))
+   fly(cam,[1411,697],[1056,732],25.68,28.07)
+  }else if(t<37){
+   page()
+   label(true,30.11,['A different','way to ask.'],['Offer Friday, leave the','choice open, then sign.'])
+   if(t<32.8)picture('personal',[1010,548,555,350],1313,529,862+22*ease(t,30,32.8))
+   else picture('personal',whole,1313,531,875+40*ease(t,32.8,37))
+  }else if(t<43){
+   page()
+   const book=t<40.22
+   label(true,37.1,book?['Try another','idea.']:['Switch back.'],book?['Maybe a library pick-up','would help.']:['The original draft stays','in this tab.'])
+   const cam=picture(book?'books':'personal',[1015,426,559,340],1313,526,854+33*ease(t,37,43))
+   fly(cam,[1411,688],[1445,508],38.15,40.12)
+  }else if(t<49){
+   page(false)
+   label(false,43.04,['A light','in the snow.'],['Choose the cabin and','open a larger view.'])
+   const n=t<43.6?'personal':'cabin'
+   const cam=picture(n,[20,169,964,753],1318,526,835+44*ease(t,43,49))
+   fly(cam,[706,684],[852,875],46.31,48.59)
+  }else if(t<54){
+   page()
+   label(true,49.08,['Save the','words, too.'],['The text file describes','the illustration and','includes the entire note.'])
+   const cam=picture('large',[244,97,1096,808],1315,528,873+27*ease(t,49,54))
+   fly(cam,[793,685],[387,872],51.53,53.56)
+  }else if(t<59){
+   page()
+   const digital=t<56.29
+   label(true,54.12,digital?['Save a PNG.']:['Print at','six by four.'],digital?['1800 by 1200 pixels.','No automatic delivery.']:['Use actual size in the','print dialog.'])
+   if(digital){
+    const cam=picture('cabin',[1009,755,568,237],1315,528,873+29*ease(t,54,56.29))
+    fly(cam,[1129,875],[1272,954],54.62,55.99)
+   }else picture('print',[0,0,576,384],1315,528,873+29*ease(t,56.29,59))
+  }
+  for(const cut of cuts)if(Math.abs(t-cut)<.38){
+   const z=ease(t,cut-.38,cut+.38)
+   ctx.save();ctx.translate(mix(-1566,3383,z),0);ctx.rotate(-.071)
+   box(-1172,-356,2344,1833,paper)
+   for(const x of [-1100,1100])line(x,-200,x,1500,red,6)
+   for(let i=0;i<6;i++){
+    const y=115+i*188
+    line(-1054,y,1054,y,red,2)
+    for(let j=-4;j<=4;j++)star(j*242,y,27,red)
+   }
+   ctx.restore()
+  }
+ }})
+</script>
+</html>
