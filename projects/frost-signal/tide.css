@@ -1,0 +1,59 @@
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body,main {width:100%;height:100%;overflow:hidden;margin:0;background:#102444;color:#fffbe9}
+body{font-family:"Trebuchet MS",system-ui,sans-serif;overscroll-behavior:none}
+main{position:relative;touch-action:none;cursor:pointer;text-align:center;isolation:isolate}
+canvas,.veil{position:absolute;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:none;border:none;background:none;padding:0;font-weight:bold}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+#hud{position:absolute;top:max(env(safe-area-inset-top),3.5vh);left:4%;right:4%;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;pointer-events:none;font-weight:900}
+#points{font:900 clamp(22px,4.7vmin,36px)/1 Arial, sans-serif;letter-spacing:1px}
+.left{text-align:left}
+#lives{margin-top:4px;font:700 clamp(14px,3.4vmin,22px)/1 sans-serif;color:#ff745f;letter-spacing:1px}
+.top{font-size:clamp(15px,3.4vmin,23px)}
+.top span{font-size:.75em;color:#b7f1e4}
+#chain{display:flex;gap:clamp(3px,.7vw,6px);justify-content:center;margin-top:9px}
+#chain i{width:clamp(5px,1vmin,9px);height:clamp(5px,1vmin,9px);transform:rotate(45deg);background:#a5d3ef63;border-radius:1px}
+#chain i.done{background:#ffcf55;box-shadow:0 0 8px #ffd653}
+.actions{pointer-events:auto;display:flex;justify-content:flex-end;gap:clamp(5px,1.5vw,13px)}
+.actions button{width:clamp(38px,7vmin,56px);aspect-ratio:1;display:grid;place-items:center;border-radius:100%;background:#132f54;border:1.4px solid #587592}
+.actions button:hover{background:#345776}
+svg{width:51%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#intro,#banner{position:absolute;left:0;right:0;top:25%;transform:translateY(-38%);pointer-events:none}
+.over,#leg{display:block;text-transform:uppercase;font-size:clamp(11px,2.15vmin,18px);letter-spacing:.19em;color:#fdde87;font-weight:900;text-shadow:0 2px 3px #102449}
+h1,h2,#place{margin:.07em 0;font-family:"Arial Rounded MT Bold","Arial Black",system-ui,sans-serif;font-size:min(10.8vw,14vh,132px);line-height:1.1;letter-spacing:-.058em;color:#fffbe9;text-shadow:0 .055em #153155,0 .085em #06365b,0 .10em .28em #12385e;font-weight:1000}
+h1{width:max-content;margin-inline:auto;transform:rotate(-3deg);-webkit-text-stroke:.014em currentColor}
+em{font-style:normal;color:#ffe27f}
+.sub{margin-top:1em;font-size:clamp(14px,3vmin,24px);letter-spacing:.012em;font-weight:800;text-shadow:0 2px 5px #061632,0 1px 2px #061632}
+#place{display:block;font-size:min(7.6vw,8vh,65px)}
+#banner{top:23%}
+#launch{position:absolute;left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),3.1vh);display:grid;justify-items:center;gap:1.55vh;white-space:nowrap;font-weight:800}
+#action,#again{background:#ffcc59;color:#102843;border-radius:200px;padding:.61em 2em;font-size:clamp(16px,3.45vmin,26px);font-weight:900;box-shadow:inset 0 3px #ffe08c,0 5px #ce593e,0 8px #052943;min-width:10.5em}
+#help{font-weight:700;color:#d8f4fa;font-size:clamp(12px,2vmin,17px);text-shadow:0 1px 4px #031e3b}
+#launch[data-hit="good"] #action{background:#89ffd7;box-shadow:0 5px #278e8d,0 8px #052943}
+#launch[data-hit="bull"] #action{background:#fff3bc;box-shadow:0 0 30px #ffc34aab,0 5px #f99637}
+#launch[data-hit="wait"] #action{background:#102c4c;color:white;box-shadow:none}
+#panel{position:absolute;inset:0;display:grid;place-items:center;cursor:default;overflow-y:auto;touch-action:pan-y}
+.veil{background:#071633bc;z-index:-1}
+.card{margin:auto;width:min(92%,520px);padding:clamp(14px,4vmin,34px);border-radius:30px;background:#10294ef5;border:1px solid #538498;box-shadow:0 8px 40px #08183880}
+h2{font-size:clamp(32px,8vmin,62px);margin:.21em 0}
+#detail{font-size:clamp(14px,2.7vmin,19px);line-height:1.48;white-space:pre-line;margin:.85em 0 1em;color:#d8f5f7}
+.settings{margin:1.4em 0 .7em;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.settings button{padding:.55em .82em;font-size:clamp(12px,2.2vmin,16px);background:#1c436d;border-radius:90px;min-height:37px}
+#again:hover,#launch:hover #action{filter:brightness(1.07)}
+.credit{font-size:11px;color:#c9d9e5;display:block}
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-aspect-ratio: 4/5){
+ #intro{top:29%} h1{font-size:13.9vw} #banner{top:28%}
+ .over{font-size:11px}#launch{bottom:max(env(safe-area-inset-bottom),6vh);gap:2.3vh}
+ #action{font-size:clamp(18px,5.3vw,25px)}
+ #help{font-size:clamp(12px,3.25vw,16px)}
+}
+@media (max-height:480px){
+ #hud{top:2.5vh}#lives{margin-top:2px} #chain{margin-top:4px}
+ #intro{top:27%}.sub{margin-top:.5em;font-size:13px} .over{font-size:10px}
+ #launch{gap:2.2vh;bottom:2vh}#action,#again{padding:.4em 1.5em}
+ #help{font-size:11px}#detail{margin:.45em 0 .6em} .settings{margin:.9em 0 .5em}
+ .card{padding:12px 15px} h2{font-size:29px;margin:.06em 0}
+}
+@media (max-height:330px){#help,.credit{display:none} #launch{bottom:3vh} #intro .over{display:none}}
