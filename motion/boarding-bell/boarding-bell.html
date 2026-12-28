@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Boarding Bell</title>
+<style>body{margin:0;background:#102e33}canvas{width:100%;display:block}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="kit.js"></script><script src="camera.js"></script>
+<script>
+const cuts=[[0,"Class change","24 riders","16 seats"],[6,"The first departure","8 still waiting","When should the next shuttle arrive?"],[11.25,"Campus shuttle lab","Boarding Bell","Same seats. Different departures."],[18,"Fictional service","Four departures","09:00 through 09:50"],[24.6,"Arrivals by five-minute interval","Class change","Two peaks before 09:35"],[31,"First in, first out","16 board","8 keep their place in line"],[37.4,"Counting the queue","1 person × 1 minute","1 person-minute of waiting"],[44.3,"Regular service","425 person-minutes","All 57 riders board"],[51.65,"Four trips • last trip at 09:50","84 timetables","Compare every feasible plan"],[58.45,"Two trips move","09:15 → 09:20","Five minutes between departures"],[65.8,"Combined waiting","40% less","425 → 255 person-minutes    /    Longest wait 15 min"],[72.85,"Arrivals by five-minute interval","Exam release","The peak moves to 09:40"],[79.4,"Later service","18 more aboard","Nobody left at the stop"],[86.3,"Longest completed wait","10 → 20 minutes","Who waits longer when more people board?"],[93.8,"Take the results with you","Save a plan","Plan file  /  JSON        Queue log  /  CSV"],[100.9,"Campus shuttle lab","Boarding Bell","A timetable you can test."]]
+makeStage({duration:105,poster:14,names:['campus'],hits:cuts.map(([time],i)=>[time+.35,'stop'+i,i%4?'tick':'swoosh',{gain:-10}]),
+draw(t,A){
+const {ctx,disc,box,type,out,ease}=A
+const i=cuts.findLastIndex(c=>c[0]<=t),[start,tag,title,subtitle]=cuts[i],u=t-start
+const dark='#092f33',paper='#faf2d9',red='#f25d37',lime='#d5f76c',night=[2,7,8,10,13,15].includes(i)
+const ink=night?paper:dark,bg=night?dark:paper,accent=night?lime:red
+const label=(s,x,y,h,c=ink,w=1650,b=700)=>type(s,x,y,h,c,'Arial','left',b,w)
+box(0,0,1920,1080,bg)
+const p=out(u,0,.9)
+label('BB   /   '+tag.toUpperCase(),130,112,31)
+label(String(i+1).padStart(2,'0')+'   /   16',1620,112,30)
+box(130,149,1660,3,ink)
+box(130,145,1660*t/105,10,accent)
+label(title,130+85*(1-p),324,156,ink,1620,800)
+label(subtitle,136,413,51,ink,1620,500)
+if([0,1,5,12].includes(i)){
+ const n=i===12?18:24
+ for(let j=0;j<n;j++){
+  const k=j%8, row=j>>3, move=ease(u,.75+k*.18,2.2+k*.18)
+  const x=208+206*k, y=549+145*row-22*Math.sin(move*Math.PI)
+  let c=j>=16&&i!==12?accent:ink
+  if(i===12&&move>.5)c='#138b76'
+  disc(x,y,26,c)
+  box(x-47,y+31,94,54,c,24)
+ }
+}else if([4,11].includes(i)){
+ const series=i===4?[2,3,4,15,4,2,14,3,7,2,1]:[0,0,2,1,2,3,4,8,24,12,2]
+ series.forEach((n,j)=>{
+ const x=146+j*151,h=n*(i===4?22:14)*out(u,.13*j,1.25+.13*j)
+ box(x,895-h,112,h,n>=14?accent:ink,8)
+ label('9:'+String(j*5).padStart(2,'0'),x+13,949,31)
+ label(String(n),x+36,868-h,34)
+ })
+}else if(i===8){
+ for(let j=0;j<84;j++)disc(196+127*(j%13),514+68*Math.floor(j/13),23,j/16<u?accent:'#426065')
+}else if([7,10,13].includes(i)){
+ const vals=i===13?[10,20]:[425,255]
+ vals.forEach((n,j)=>{
+ const y=545+214*j,w=n/Math.max(...vals)*1330*out(u,j*.8,j*.8+1.4)
+ box(133,y,w,125,j?accent:paper,12)
+ label(String(n),155+w,y+93,84)
+ })
+}else{
+ const img=A.images.campus
+ ctx.save()
+ ctx.beginPath();ctx.roundRect(130,480,1660,454,32);ctx.clip()
+ const z=Math.max(1660/img.width,454/img.height)*(1.09+.012*u)
+ ctx.drawImage(img,960-img.width*z/2-32+u*9,707-img.height*z/2,img.width*z,img.height*z)
+ ctx.restore()
+}
+box(133,996,1654,5,ink)
+disc(135+1650*(u/(cuts[i+1]?.[0]-start||105-start)),998,15,accent)
+for(const [at] of cuts.slice(1)){
+ const d=t-at
+ if(Math.abs(d)<.42){
+ const x=-2048+4096*ease(d,-.42,.42)
+ box(x,0,2048,1080,red)
+ for(let j=0;j<12;j++){
+  box(x+96+j*165,498,110,84,paper,16)
+  disc(x+151+j*165,540,30,dark)
+ }
+ }
+}
+}})
+</script></html>
