@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Artifact Ink · README entity spans</title><link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg"></head>
+<body><main><header><strong><img alt="" width="34" height="34" src="mark.svg">Artifact Ink</strong><button id="reset">Reset</button></header>
+<h1>Find the artifacts.</h1><p>Paste a README excerpt. Check the highlighted words and add an unfamiliar name to the glossary.</p>
+<label for="readme">Repository notes</label><textarea id="readme" rows="3" maxlength="6000" spellcheck="false">We use Python with PyTorch and NumPy. The ACL workshop demo evaluates Atlas Mini and MNIST using accuracy. Code is available under the MIT License.</textarea>
+<div class="grid"><section><div class="row"><h2 id="count"></h2><select id="type" aria-label="Show category"></select></div><article id="marked"></article></section><section><label for="term">Teach a name</label><div class="row"><input maxlength="80" id="term" value="Atlas Mini"><select id="category" aria-label="Assign category"></select><button id="learn" class="primary">Add</button></div>
+<div id="list"></div><button id="save">Export spans</button></section></div>
+<details><summary>Offsets and limits</summary><p>Zero-based Unicode code points. Ends are exclusive. A longest-match glossary labels familiar names without sending text to a server. Ambiguous abbreviations require review. The export contains all categories, including ones hidden in the view.</p></details></main><script type="module" src="app.mjs"></script></body></html>
