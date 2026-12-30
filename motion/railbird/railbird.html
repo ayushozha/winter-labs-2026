@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Railbird · The carbon crossing</title>
+<style>body{background:#031f33;margin:0;overflow:hidden}canvas{display:block;width:min(100vw,177.77778vh);height:auto;margin:auto}</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script src="../kit.js"></script><script src="../camera.js"></script><script src="captures.js"></script>
+<script>
+const paper='#fff1d8',ink='#031f33',red='#d73615',teal='#00655c',gold='#ffb928'
+const bird='M0 45h33L54 25 18 1h39q9 0 13 14l7-8q8-7 23 3l-9 1Q81 30 69 36L32 50l10-9-8 7H0zM5 37h32l-5 5H1zm9-8h32l-5 5H9z'
+const frames=Object.keys(proof.shots)
+const times=[0,5.32,6.62,7.8,8.95,11.71,14.75,15.66,16.56,17.45,18.25,20.41,21.32,22.38,23.35,24.14]
+const hits=[[.4,'wings','whoosh'],[.93,'title','tick'],[3.18,'crossing','whoosh'],[12.1,'won','tick'],[18.61,'west','tick'],[24.54,'home','tick'],[26.35,'ticket','whoosh'],[27.05,'end','tick']]
+times.slice(1).forEach((s,i)=>hits.push([s,frames[i+1],'click']))
+hits.sort((a,b)=>a[0]-b[0])
+makeStage({duration:30,poster:1.9,names:['crossing',...frames],hits,draw(t,A){
+const {ctx:c,images,box,line,path,type,out,ease,mix,seg,pad,pointer,disc}=A
+const bold=(s,x,y,size,col,w,align='left')=>type(s,x,y,size,col,'Arial Black',align,'900',w,-size*.06)
+const small=(s,x,y,size,col,w,align='left')=>type(s,x,y,size,col,'Arial',align,'900',w,size*.13)
+function wing(x,y,k,col){
+ c.save();c.translate(x,y);c.scale(k,k);path(bird,null,1,col);c.restore()
+}
+function valley(x,y,w,h,p,angle=false){
+ c.save()
+ if(angle)c.clip(new Path2D('M'+(x+134)+' 0 H1920 V'+h+' H'+x+' Z'))
+ else{pad(x,y,w,h);c.clip()}
+ const a=images.crossing
+ const z=Math.max(w/a.width,h/a.height)*(1.16-.12*p)
+ c.drawImage(a,x-(a.width*z-w)*(.2+p*.23),y-(a.height*z-h)*.38,a.width*z,a.height*z)
+ c.restore()
+}
+box(0,0,1920,1080,paper)
+const close=t>=26.35
+if(t<3.18||close){
+ const local=close?t-26.35:t
+ const f=out(local,.01,.83)
+ const r=close?1-seg(local,0,3.65):seg(local,0,3.2)
+ valley(0,0,1920,665,r)
+ box(0,656,1920,12,red)
+ box(0,668,1920,412,close?ink:paper)
+ const fg=close?paper:ink
+ const place=close?gold:red
+ wing(-440+542*f,781-45*Math.sin(Math.PI*f),3.2,place)
+ bold('Railbird',477,930-(1-f)*36,237,fg,868)
+ small(close?'ALL THREE CROSSED':'THE CARBON CROSSING',490,1000,34,fg,910)
+ for(let i=0;i<13;i++)disc(1425,698+i*30,6,close?paper:ink)
+ c.save()
+ c.translate(1662,862);c.rotate(-.164)
+ const stamp=out(local,.6,1.04)
+ const zoom=1+.55*(1-stamp)
+ c.scale(zoom,zoom);c.globalAlpha=stamp
+ c.strokeStyle=place;c.lineWidth=8
+ for(const radius of [145,131]){c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.stroke()}
+ small(close?'READY':'VALLEY',0,-63,22,place,150,'center')
+ line(-111,-39,111,-39,place,4);line(-111,45,111,45,place,4)
+ bold(close?'GO!':'A → E',-2,26,76,place,203,'center')
+ small(close?'AGAIN?':'PASS',0,91,24,place,167,'center')
+ c.restore()
+}else{
+ const i=times.findLastIndex(s=>s<=t), n=frames[i]
+ const route=i<6?1:i<11?2:3
+ const base=[0,3.18,14.75,20.41][route]
+ const end=[0,14.75,20.41,26.35][route]
+ const q=seg(t,base,end)
+ box(0,0,1920,335,ink)
+ valley(530,0,1390,335,q,true)
+ line(664,-1,530,335,red,14)
+ wing(69,65,1.24,red);bold('Railbird',218,122,76,paper,316)
+ small('CROSSING   0'+route+' / 03',73,212,35,gold,440)
+ line(78,268,424,268,paper,5)
+ line(78,268,78+346*q,268,gold,6)
+ for(let j=0;j<5;j++){disc(78+j*86.5,268,10,j/4<=q?gold:paper)}
+ disc(78+346*q,268,14,gold)
+ const [start,title,accent]=[
+ [24.14,'All three crossings, right on time.',teal],
+ [20.41,'Where can you afford the car?',ink],
+ [18.25,'Just 0.4 kg of CO₂e to spare.',teal],
+ [14.75,'A tighter connection. A different mix.',ink],
+ [11.71,'The coach gets you there on time.',teal],
+ [8.95,'25 minutes late. Try a swap.',red],
+ [5.32,'Take the coach, then the train.',ink],
+ [3.18,'Four legs. Two limits.',ink]
+ ].find(([s])=>s<=t)
+ const rise=out(t,start,start+.44)
+ bold(title,960,432+(1-rise)*9,78,accent,1710,'center')
+ const scale=1.135+.018*q
+ const x=960-792*scale,y=476
+ line(92,463,1828,463,'#d4bfa6',2)
+ c.drawImage(images[n],x,y,1584*scale,proof.shots[n][1]*scale)
+ // Project the pointer into the same CSS coordinate system as the captured game.
+ const point=j=>{
+   if(!j)return [520,470]
+   const [a,b]=proof.shots[frames[j]][0]
+   return b<280?[a+85,b+15]:[a+182,b+13]
+ }
+ const from=point(i),to=i===15?[1000,424]:point(i+1)
+ const a=i===15?24.42:times[i+1]-.66
+ const u=ease(t,a,a+.58)
+ const cx=mix(from[0],to[0],u),cy=mix(from[1],to[1],u)-57*Math.sin(Math.PI*u)
+ c.save()
+ c.globalAlpha=seg(t,4.59,4.91)*(1-seg(t,24.56,24.96))
+ pointer(x+scale*cx,y+scale*cy,t,times[i],red);c.restore()
+}
+for(const cut of [3.18,26.35]){
+ if(Math.abs(t-cut)>.39)continue
+ c.save()
+ c.transform(1,0,-.35,1,mix(-2360,2310,ease(t,cut-.39,cut+.39)),0)
+ box(0,-5,2350,1090,teal)
+ box(0,-5,78,1090,gold);box(2260,-5,90,1090,red)
+ for(let j=0;j<9;j++)wing(j*290,467,1.98,paper)
+ c.restore()
+}
+}})
+</script></html>
