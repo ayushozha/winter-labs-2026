@@ -27,15 +27,35 @@ nav{border-top:2px solid;padding-top:15px}
 nav button{background:transparent;color:inherit;border:1px solid;padding:10px 20px;border-radius:60px;font-size:16px}
 small{font-weight:bold}
 @media(max-width:850px){main{max-width:590px;margin:14px auto}article{display:flex;flex-direction:column;gap:18px;align-items:stretch;margin:14px auto}figure{width:min(100%,460px);margin:auto}h1{font-size:clamp(38px,8.3vw,56px)}header{padding-bottom:10px}#status{min-height:0;margin:13px 0}p{max-width:100%;font-size:16px}nav{padding-top:10px}button{padding:11px 10px;font-size:16px}small{display:none}nav .history{width:100%}nav button{flex:1}button span{margin-right:6px}#choices{gap:7px}}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
 #choices{display:grid;grid-template-columns:repeat(3,1fr);max-width:340px;gap:5px}
 #choices button{padding:10px}button span{display:none}
 [data-a="0"]{grid-column:2;grid-row:1}[data-a="1"]{grid-column:3;grid-row:2}[data-a="2"]{grid-column:2;grid-row:2}[data-a="3"]{grid-column:1;grid-row:2}
 #again{grid-column:1/-1}
 button:enabled:hover{transform:none}
+main{--gold:#f0993a}
+.tally,#marks{display:flex;align-items:center;gap:14px}
+#marks{gap:5px}
+#marks i{width:10px;height:10px;border:2px solid var(--accent);border-radius:50%;opacity:.55}
+#marks .done,#marks .gold{background:var(--accent);opacity:1}
+#marks .gold{background:var(--gold);border-color:var(--gold)}
+#marks .now{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);opacity:1}
+#tally{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:0;list-style:none;counter-reset:pond;font:bold 15px/1.3 monospace;text-align:center}
+#tally li{counter-increment:pond;border:1px solid;border-radius:12px;padding:5px 2px}
+#tally li:before{content:'Pond ' counter(pond);display:block;font-size:11px;text-transform:uppercase;opacity:.8}
+#tally .gold{color:var(--gold)}
+[data-phase=end] #how{display:none}
+.trail{fill:none;stroke:#e3fcff;stroke-width:9;stroke-linecap:round;animation:fade .7s ease-out forwards}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s ease-out forwards}
+.glide{animation:glide .2s ease-out}
+@keyframes fade{from{opacity:.85}to{opacity:0}}
+@keyframes pop{to{opacity:0;transform:scale(1.7)}}
+@keyframes glide{from{transform:translate(var(--dx),var(--dy))}}
+.note{display:block;font-size:.8em;color:var(--accent)}
+@media(max-width:850px){header{flex-wrap:wrap}.tally{order:3;flex-basis:100%;justify-content:space-between}#status{min-height:2.65em;margin:11px 0}}
+@media(prefers-reduced-motion:reduce){button{transition:none}.fx{display:none}.glide{animation:none}}
 </style></head>
-<body><main><header><b>Winter traditions</b><span id="level"></span></header>
+<body><main><header><b>Winter traditions</b><span class="tally"><span id="marks" role="img"></span><span id="par"></span></span><span id="level"></span></header>
 <article><figure><svg viewBox="0 0 700 520" role="img" aria-label="Ice Etch play area" id="art"></svg></figure>
-<section><h1>Ice Etch</h1><p>Use WASD or the touch pad. Slide until you reach a bank. Collect every gold star in the allotted moves. Z takes back a slide. X resets the pond.</p><div id="status" role="status"></div><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
+<section><h1>Ice Etch</h1><p id="how">Use WASD or the touch pad. Slide until you reach a bank. Collect every gold star in the allotted moves. Z takes back a slide. X resets the pond.</p><div id="status" role="status"></div><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
 <nav><small>WASD to slide · Z undo · X restart</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
 <script type="module" src="./app.mjs"></script></body></html>
