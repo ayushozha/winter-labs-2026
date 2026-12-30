@@ -1,0 +1,7 @@
+{
+  "name": "Arrow Pair",
+  "pitch": "Swap two phrases to see whether a meaning survives in both directions. A reproducible lexical baseline makes every inference inspectable.",
+  "event": "SemEval 2027 Task 2 · DiCo-NLI",
+  "eventUrl": "https://inigolopezgazpio.net/SemEval-2027-Task-2-DiCo-NLI/",
+  "film": true
+}

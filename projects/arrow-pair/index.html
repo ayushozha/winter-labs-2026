@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arrow Pair · Directional inference</title><link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg"></head>
+<body><main><header><strong><img alt="" width="34" height="34" src="mark.svg">Arrow Pair</strong><button id="reset">Reset</button></header>
+<h1>Does it go both ways?</h1><p>Compare short English descriptions. Extra detail can make one phrase narrower than the other.</p>
+<section class="pair"><label>Phrase A<textarea id="a" rows="3" maxlength="250">A striped umbrella</textarea></label><button id="flip" aria-label="Swap phrases">⇄</button><label>Phrase B<textarea id="b" rows="3" maxlength="250">An umbrella</textarea></label></section>
+<article aria-live="polite"><div id="arrow"></div><div><h2 id="label"></h2><p id="why"></p></div></article>
+<div class="row"><button id="other">Compare different objects</button><button id="same">Try a paraphrase</button></div><details><summary>When this rule breaks</summary><p>A lightweight lexical model compares word order, synonyms and modifiers. It cannot establish truth, handle every negation or infer real-world context. Identical words in a different order need human review.</p></details></main><script type="module" src="app.mjs"></script></body></html>
