@@ -1,0 +1,7 @@
+{
+  "name": "Glyphline",
+  "pitch": "Explore how punctuation and short character sequences influence a text classifier, then evaluate its predictions on unfamiliar prompts.",
+  "event": "Name That LLM",
+  "eventUrl": "https://www.kaggle.com/competitions/name-that-llm/overview/description",
+  "film": true
+}

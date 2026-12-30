@@ -1,0 +1,7 @@
+{
+  "name": "Lampcount",
+  "pitch": "Give a simulated desk lamp a reliable way to count complete repetitions and keep separate totals for each side.",
+  "event": "Autonomous Lamp Hackathon",
+  "eventUrl": "https://github.com/autonomous-ai/physical-ai#the-hackathon",
+  "film": true
+}

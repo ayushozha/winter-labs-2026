@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Returns Desk</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="split"><h2>⇆ Returns Desk</h2><div class="flex"><button id="load">Open traces</button><button class="primary" id="download">Export diagnosis ↓</button></div><input hidden id="file" type="file"></header><main><section class="split"><h1>Run comparison</h1><small id="source">TRAJECTDB / DEMO TRACES</small></section>
+<div class="split" id="filters"><label>Reference <select id="ref"></select></label><label>Investigate <select id="target"></select></label></div>
+<div class="layout"><aside id="diagnosis" aria-live="polite"></aside><article id="spans"></article></div>
+</main><footer>Runs are ordered by start time. An error followed by a successful retry under the same parent is marked recovered.</footer>
+</body></html>
