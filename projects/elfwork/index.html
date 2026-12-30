@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elfwork</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="split"><h2>✳ Elfwork</h2><button id="download">Save program ↓</button></header>
+<main><div class="split opening"><h1>Every step counts.</h1><button id="example">Next example →</button></div>
+<div class="workspace"><aside><div class="split"><b>Input instructions</b><small>JSON</small></div><textarea id="program" rows="10" spellcheck="false" aria-label="Program"></textarea><button id="run" class="primary">Optimize program</button></aside>
+<section><div class="split"><strong id="count"></strong><small id="total"></small></div><div id="lines"></div></section></div>
+</main><footer>Each row reads two registers before writing the result. Input programs must already be valid for their puzzle.</footer>
+</body></html>

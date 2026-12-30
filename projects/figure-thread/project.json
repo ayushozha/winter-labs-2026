@@ -1,0 +1,7 @@
+{
+  "name": "Figure Thread",
+  "pitch": "Connect a question to the smallest useful pair of figure captions and paragraphs in a paper.",
+  "event": "SciVQA 2027 · Evidence Retrieval",
+  "eventUrl": "https://nfdi4ds.github.io/nslp-sdp-2027/docs/scivqa_shared_task.html",
+  "film": true
+}
