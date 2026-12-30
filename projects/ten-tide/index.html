@@ -33,10 +33,29 @@ main{max-width:510px;margin:12px auto}article{display:flex;flex-direction:column
 figure{width:min(100%,49svh);margin:auto}h1{font-size:43px;margin:0 0 10px}p{font-size:17px}#status{margin:12px 0;min-height:0}
 #timer{height:12px;background:#77f9e7;border-radius:8px;margin-top:14px;transform-origin:left}
 [data-a="0"]{background:#ff9882}[data-a="1"]{background:#8ec9ff}
+#hud{display:flex;align-items:center;gap:10px;margin-top:9px;font:bold 14px/1 monospace}
+#clock{min-width:6ch}
+#pips{display:flex;gap:4px}
+#pips i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+#pips i.used{background:none;box-shadow:inset 0 0 0 2px var(--shadow)}
+#pips.short i:not(.used){background:#ff9882}
+#par{margin-left:auto}
+#last{font-size:14px;min-height:1.4em;margin-top:10px;max-width:none}
+#card{list-style:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:12px 0 0}
+#card:not([hidden]){display:grid}#card:not([hidden])~#timer,#card:not([hidden])~#hud,#card:not([hidden])~#last{display:none}
+#card li{border:2px solid var(--shadow);border-radius:10px;padding:6px 2px;font:bold 12px/1.35 monospace;text-align:center;background:var(--paper)}
+#card li.ace{border-color:var(--accent)}#card b{color:var(--accent)}
+[data-phase=retry] #status{border-color:#ff9882}[data-phase=clear] #status{border-color:#77f9e7}
+figure{position:relative}figure:after{content:'';position:absolute;inset:0;border-radius:5%;pointer-events:none;opacity:0;background:linear-gradient(#037e97,#64dac2);transition:opacity .5s}
+[data-loss=tide] figure:after{opacity:.72}
+@media(prefers-reduced-motion:reduce){figure:after{transition:none}}
+button:enabled:hover{transform:none;filter:brightness(1.12)}nav button:enabled:hover{background:var(--shadow)}
+@media(min-width:700px) and (min-height:1100px){main{max-width:650px}h1{font-size:56px}p,#status,button{font-size:21px}button{min-height:60px}nav button{font-size:18px}#hud,#last{font-size:17px}#card li{font-size:15px}#pips i{width:13px;height:13px}}
+@media(max-height:780px){main{margin:6px auto}header{padding-bottom:9px}#timer{margin-top:8px}#hud{margin-top:6px}#status{margin:8px 0}#last{min-height:0;margin-top:6px}}
 @media(max-height:780px){h1{font-size:32px}p{font-size:15px}figure{width:min(100%,43svh)}}
 </style></head>
 <body><main><header><b>Rescue patrol</b><span id="level"></span></header>
 <article><figure><svg viewBox="0 0 700 520" role="img" aria-label="Ten Tide play area" id="art"></svg></figure>
-<section><h1>Ten Tide</h1><p>Tap the nearest crab’s color. Save the whole line in ten seconds. First tap starts the tide. A wrong tap ends the run.</p><div id="timer" aria-hidden="true"></div><div id="status" role="status"></div><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
-<nav><small>Use the number keys to play. Press Z to undo.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
+<section><h1>Ten Tide</h1><p id="how">Tap the nearest crab’s color. Save the whole line in ten seconds. First tap starts the tide. A wrong tap ends the run.</p><ol id="card" hidden></ol><div id="timer" aria-hidden="true"></div><div id="hud"><span id="clock" aria-hidden="true">10.0 s</span><span id="pips" role="img" aria-label="10 of 10 taps left"></span><span id="par"></span></div><div id="status" role="status"></div><div id="choices"></div><button id="advance" hidden>Continue</button><p id="last"></p></section></article>
+<nav><small>Use the number keys to play. Press Z to undo, R to restart.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
 <script type="module" src="./app.mjs"></script></body></html>

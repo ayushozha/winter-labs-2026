@@ -3,6 +3,7 @@
 <style>
 :root{--bg:#062f30;--ink:#fff4e5;--accent:#ffceb1;--paper:#452733;--shadow:#205352;font:18px/1.4 'Trebuchet MS',Arial,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;min-height:100svh;display:grid;align-items:center;background:radial-gradient(ellipse at 85% 30%,var(--shadow), transparent 60%)}
 main{width:min(93%,1370px);margin:26px auto}
 header,nav,.history{display:flex;justify-content:space-between;align-items:center;gap:.6em}
@@ -23,14 +24,31 @@ button:disabled{opacity:.48;cursor:default}
 #choices{display:flex;flex-wrap:wrap;gap:10px}
 #choices button{flex:1 0 auto}
 #advance{width:100%;min-height:64px}
+#track{display:flex;gap:6px;margin:8px 0 -14px}
+#track i{flex:1;height:8px;border:1px solid;border-radius:8px}
+#track .todo{opacity:.45}
+#track .done,#track .star{background:currentColor}
+#track .star{color:#ffc03c}
+#track .now{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent)}
+#meter{display:flex;flex-wrap:wrap;gap:.2em 1.5em;max-width:none;margin-top:16px;font-size:clamp(15px,1.15vw,18px);opacity:.92}
+#meter :empty{display:none}
+#report{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+#report p{grid-column:1/-1;max-width:none;margin-bottom:6px;font-size:clamp(15px,1.15vw,18px)}
+#report button{padding:6px 0;min-height:56px;border:1px solid;border-radius:12px;background:transparent;color:inherit;font-size:14px}
+#report b{display:block;font-size:19px}
 nav{border-top:2px solid;padding-top:15px}
 nav button{background:transparent;color:inherit;border:1px solid;padding:10px 20px;border-radius:60px;font-size:16px}
 small{font-weight:bold}
-@media(max-width:850px){main{max-width:590px;margin:14px auto}article{display:flex;flex-direction:column;gap:18px;align-items:stretch;margin:14px auto}figure{width:min(100%,460px);margin:auto}h1{font-size:clamp(38px,8.3vw,56px)}header{padding-bottom:10px}#status{min-height:0;margin:13px 0}p{max-width:100%;font-size:16px}nav{padding-top:10px}button{padding:11px 10px;font-size:16px}small{display:none}nav .history{width:100%}nav button{flex:1}button span{margin-right:6px}#choices{gap:7px}}
+@media(max-width:850px){main{max-width:590px;margin:14px auto}article{display:flex;flex-direction:column;gap:18px;align-items:stretch;margin:14px auto}figure{width:min(100%,460px);margin:auto}h1{font-size:clamp(38px,8.3vw,56px)}header{padding-bottom:10px}#status{min-height:0;margin:13px 0}p{max-width:100%;font-size:16px}nav{padding-top:10px}button{padding:11px 10px;font-size:16px}small{display:none}nav .history{width:100%}nav button{flex:1}button span{margin-right:6px}#choices{gap:7px}#track{margin-bottom:0}}
+@media(max-width:480px){#choices span{display:none}}
+@media(min-width:851px){#choices[data-n="4"] button{flex-basis:40%}}
+@media(min-width:851px) and (max-height:700px){main{margin:14px auto}article{margin:30px 0 16px}#status{min-height:0;margin:14px 0 12px}#meter{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(prefers-reduced-motion:no-preference){#art .moved{animation:hop .34s cubic-bezier(.3,.6,.4,1)}}
+@keyframes hop{0%{transform:translate(var(--dx),0)}50%{transform:translate(calc(var(--dx)/2),var(--dy))}}
 </style></head>
-<body><main><header><b>Christmas dispatch</b><span id="level"></span></header>
+<body><main><header><b>Christmas dispatch</b><span id="level"></span></header><div id="track" aria-hidden="true"></div>
 <article><figure><svg viewBox="0 0 700 520" role="img" aria-label="Sleigh Scramble play area" id="art"></svg></figure>
-<section><h1>Sleigh Scramble</h1><p>Every switch flips part of the sleigh. Reverse the first two, three or four parcels until they read 1 to 4. Keep an eye on your remaining flips.</p><div id="status" role="status"></div><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
-<nav><small>Use the number keys to play. Press Z to undo.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
+<section><h1>Sleigh Scramble</h1><p id="brief">Every switch flips part of the sleigh. Reverse the first two, three or four parcels until they read 1 to 4. Keep an eye on your remaining flips.</p><div id="status" role="status"></div><div id="choices"></div><div id="report" hidden></div><button id="advance" hidden>Continue</button><p id="meter"><span id="log"></span><span id="par"></span></p></section></article>
+<nav><small>Use the number keys to play. Z undoes, R restarts, Enter continues.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
 <script type="module" src="./app.mjs"></script></body></html>
