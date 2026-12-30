@@ -1,0 +1,7 @@
+{
+  "name": "Eisfeld",
+  "pitch": "Rank English research abstracts against a German climate question. Inspect which translated concepts move each source up the list.",
+  "event": "ClimateCheck 2027 · German retrieval",
+  "eventUrl": "https://nfdi4ds.github.io/nslp-sdp-2027/docs/climatecheck_shared_task.html",
+  "film": true
+}

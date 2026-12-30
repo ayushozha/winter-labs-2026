@@ -1,0 +1,7 @@
+{
+  "name": "Elfwork",
+  "pitch": "Trim duplicate calculations from a 48-register arithmetic program without changing the values it produces.",
+  "event": "Santa 2026 · The Elf Calculator",
+  "eventUrl": "https://www.kaggle.com/competitions/santa-2026/overview/description",
+  "film": true
+}
