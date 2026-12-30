@@ -23,14 +23,27 @@ button:disabled{opacity:.48;cursor:default}
 #choices{display:flex;flex-wrap:wrap;gap:10px}
 #choices button{flex:1 0 auto}
 #advance{width:100%;min-height:64px}
+.rally{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 16px}
+.rally,#card{font:bold clamp(15px,1.25vw,19px)/1 monospace}
+ol{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
+ol:before{content:attr(data-name);margin-right:4px;text-transform:uppercase;letter-spacing:.08em}
+li{display:grid;place-items:center;min-width:2.1em;height:2.1em;padding:0 .5em;border:2px solid #8cd5ff;border-radius:2em;color:#8cd5ff}
+.done{background:#fa7294;border-color:#fa7294;color:var(--paper)}
+.now,.star{background:#ffce67;border-color:#ffce67;color:var(--paper)}
+.miss{border-color:#ffce67;border-style:dashed;color:#ffce67}
+.fresh:before{content:'New';margin-right:.6em;padding:.15em .6em;border-radius:1em;background:#ffce67;color:var(--paper);font:bold .7em monospace;text-transform:uppercase;letter-spacing:.08em;vertical-align:.12em}
+#card{margin:0 0 16px}
+#card[hidden]{display:none}
+[data-phase=clear] #status{border-color:#ffce67}
 nav{border-top:2px solid;padding-top:15px}
 nav button{background:transparent;color:inherit;border:1px solid;padding:10px 20px;border-radius:60px;font-size:16px}
 small{font-weight:bold}
 @media(max-width:850px){main{max-width:590px;margin:14px auto}article{display:flex;flex-direction:column;gap:18px;align-items:stretch;margin:14px auto}figure{width:min(100%,460px);margin:auto}h1{font-size:clamp(38px,8.3vw,56px)}header{padding-bottom:10px}#status{min-height:0;margin:13px 0}p{max-width:100%;font-size:16px}nav{padding-top:10px}button{padding:11px 10px;font-size:16px}small{display:none}nav .history{width:100%}nav button{flex:1}button span{margin-right:6px}#choices{gap:7px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(prefers-reduced-motion:no-preference){.now{animation:beat .9s ease-in-out infinite alternate}@keyframes beat{to{transform:scale(1.14)}}}
 </style></head>
 <body><main><header><b>Midnight paddle club</b><span id="level"></span></header>
 <article><figure><svg viewBox="0 0 700 520" role="img" aria-label="Volt Volley play area" id="art"></svg></figure>
-<section><h1>Volt Volley</h1><p>Tilt the paddle before each shot. Left and Right send the comet one lane over. Bank shots move two lanes and bounce off the walls. Light the target on every return.</p><div id="status" role="status"></div><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
-<nav><small>Use the number keys to play. Press Z to undo.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
+<section><h1>Volt Volley</h1><p id="how">Tilt the paddle before each shot. Left and Right send the comet one lane over. Bank shots move two lanes and bounce off the walls. Light the target on every return.</p><div id="status" role="status"></div><div class="rally"><ol id="queue" data-name="Rally" aria-label="Lanterns to light, in order"></ol><span id="tally"></span></div><ol id="card" data-name="Stages" aria-label="Result for each stage" hidden></ol><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
+<nav><small>Use the number keys to play. Z undoes, Enter continues.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
 <script type="module" src="./app.mjs"></script></body></html>
