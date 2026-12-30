@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#063e39">
+<title>Boarding Bell · Campus shuttle simulator</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head><body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="coach" viewBox="0 0 32 32"><path d="M4 23V8Q4 3 9 3H23Q28 3 28 8V23Q28 26 25 26H7Q4 26 4 23Z" fill="currentColor"/><g fill="#fff4d5"><path d="M7 9h18v8H7zM11 5.5h10V7H11z"/><circle cx="9" cy="21" r="2"/><circle cx="23" cy="21" r="2"/></g><path stroke="currentColor" stroke-width="4" d="M9 25v5M23 25v5"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M4 14v6h16v-6M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 16v2"/></g></symbol>
+</defs></svg>
+<div class="wrap">
+<header>
+ <div class="brand"><svg aria-hidden="true"><use href="#coach"/></svg><h1>Boarding Bell</h1></div>
+ <nav aria-label="Plan tools">
+ <button id="explain"><svg aria-hidden="true"><use href="#help"/></svg><span>How it works</span></button>
+ <button id="load">Open<span> plan</span></button>
+ <input id="upload" type="file" accept=".json,application/json" hidden>
+ <button id="save"><svg aria-hidden="true"><use href="#file"/></svg>Save<span> plan</span></button>
+ </nav>
+</header>
+<main>
+ <section class="station" aria-label="Campus stop">
+  <div class="board">
+   <div class="route"><b>01</b> Main Quad <svg aria-hidden="true"><use href="#arrow"/></svg> Rail</div>
+   <div class="clock"><strong id="now">9:15</strong><span>AM</span></div>
+   <div class="boardLine" id="activity">Departure 1 of 4</div>
+   <dl><div><dt>In line</dt><dd id="ready">24</dd></div><div><dt>Boarding</dt><dd id="take">16</dd></div><div><dt>Still here</dt><dd id="remain">8</dd></div></dl>
+  </div>
+  <div class="street" aria-hidden="true">
+   <svg class="people" viewBox="0 0 860 224" preserveAspectRatio="xMidYMax meet">
+    <defs>
+     <g id="person"><ellipse cx="1" cy="0" rx="10" ry="1.8" fill="#8e5c3c" opacity=".25"/>
+      <path d="M-5-22l1 10L-5-1h4l3-14 4 14h4L7-21z" fill="#172f32"/>
+      <path d="M-3-37q-7 2-5 16l4 1 12-2-1-9-4-6Z" fill="currentColor"/>
+      <path d="M-6-35q-7-1-6 12h7l2-11Z" fill="#153f42"/>
+      <circle cx="1" cy="-41.5" r="5" fill="#95502f"/>
+      <path d="M6-43Q2-52-5-44l2 6 2-2 1-3Z" fill="#072f2b"/>
+      <path d="M3-31l3 6 5 2" fill="none" stroke="#b9683e" stroke-width="2.6"/>
+     </g>
+    </defs>
+    <path d="M2 212H859" stroke="#be8637" stroke-width="1" opacity=".37" stroke-dasharray="17 8"/>
+    <g fill="#003d39"><rect x="387" y="89" width="4.5" height="96"/><rect x="367" y="56" width="44" height="45" rx="9" stroke="#fff6d8" stroke-width="3"/></g>
+    <use href="#coach" x="374" y="64" width="30" height="30" color="#f9c03c"/>
+    <g id="crowd"></g>
+    <g id="bus"><image href="assets/bus.svg" width="387" height="152" x="416" y="44"/></g>
+   </svg>
+   <span id="overflow" hidden></span>
+  </div>
+ </section>
+ <div class="transport">
+  <div class="playback">
+   <button id="prev" aria-label="Previous five minutes"><svg aria-hidden="true"><use href="#left"/></svg></button>
+   <button id="play" aria-label="Play the morning"><span id="symbol"></span><span id="verb">Play</span></button>
+   <button id="next" aria-label="Next five minutes"><svg class="flip" aria-hidden="true"><use href="#left"/></svg></button>
+  </div>
+  <div class="rail"><span>9:00</span><input type="range" min="0" max="10" value="3" step="1" id="time" aria-label="Time at Main Quad"><span>9:50</span></div>
+  <div id="tripLine" aria-label="Scheduled departures"></div>
+ </div>
+ <p id="notice" role="status" hidden></p>
+ <div class="columns">
+ <section class="edit">
+  <div class="heading"><h2>Rider arrivals</h2><label class="select"><span class="sr">Arrival pattern</span><select id="scenario"><option value="bell">Class change</option><option value="steady">Open house</option><option value="late">Exam release</option><option value="manual" disabled>Custom</option></select></label></div>
+  <p class="sub"><b id="total">57 riders</b> in 50 minutes. Select a bar to edit arrivals.</p>
+  <div id="bars" role="group" aria-label="Arrivals every five minutes"></div>
+  <div class="numbers">
+   <label><span id="arrivalLabel">9:15 arrivals</span><input type="number" id="arrival" min="0" max="60" required></label>
+   <label>Seats per trip<input type="number" id="capacity" min="4" max="40" required></label>
+   <label>Trips<input type="number" id="trips" min="2" max="8" required></label>
+  </div>
+ </section>
+ <section class="result" aria-label="Timetable comparison">
+  <div class="heading"><h2>Morning totals</h2><span id="tag">Regular</span></div>
+  <div id="report"></div>
+  <button class="action" id="compare">Compare schedules <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  <p class="fine" id="criteria"></p>
+ </section>
+ </div>
+ <section class="ledger">
+  <div class="heading"><h2>Queue log</h2><button id="csv"><svg aria-hidden="true"><use href="#file"/></svg>Export CSV</button></div>
+  <p class="sub" id="summary"></p>
+  <div tabindex="0" class="scroll" role="region" aria-label="Queue records">
+   <table><thead><tr><th scope="col">Time</th><th scope="col">Arrivals</th><th scope="col">In line</th><th scope="col">Trip</th><th scope="col">Boarding</th><th scope="col">Still here</th><th scope="col">Total aboard</th><th scope="col">Person-min</th></tr></thead><tbody id="log"></tbody></table>
+  </div>
+  <p class="detail" id="detail"></p>
+ </section>
+</main>
+<footer>Fictional campus service · Local simulation only <button id="reset">Reset morning</button></footer>
+</div>
+<dialog id="info"><form method="dialog"><div class="heading"><h2>How it works</h2><button>Close</button></div>
+ <p>Start with a morning pattern or edit the counts. Press Play to see the line every five minutes. Departures use separate vehicles. Riders arriving at the bell can board right away. The first to arrive board first.</p>
+ <h3>How does the comparison work?</h3>
+ <p>The regular plan spaces trips evenly, rounded to five minutes. The search tries every timetable with the same seats and trips, at most one departure per slot from 9:05 onward, and a fixed 9:50 last trip.</p>
+ <p>First it minimizes riders left at 9:50, then observed person-minutes, then the longest completed wait. Ties go to the earliest set of departures.</p>
+ <h3>Who counts?</h3>
+ <p>One person waiting for one minute adds one person-minute. People who miss the last shuttle count until 9:50. Their final wait is unknown, so the longest wait shown covers only riders who boarded. Fewer people left behind can mean a longer maximum wait.</p>
+ <p>School records are unnecessary. Files stay in this browser. Vehicle turnaround, loading time, individual accessibility needs, and driver limits require separate planning.</p>
+</form></dialog>
+</body></html>
