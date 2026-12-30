@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Civic Loom · Consultation sampler</title><link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg"></head>
+<body><main><header><strong><img alt="" width="34" height="34" src="mark.svg">Civic Loom</strong><button id="reset">Reset</button></header>
+<h1>Who gets heard?</h1><p>Three waterfront ideas have the same supporters. What happens if the town’s summary has space for only two proposals?</p>
+<div class="row controls"><div><button id="votes">Most votes</button> <button id="fair">Wider reach</button></div><label>Spaces <select id="limit"><option>2</option><option>3</option><option>4</option></select></label></div>
+<div class="grid"><section id="votesheet"><div id="matrix"></div><p>Each column is one fictional resident. Tap a circle to change a vote.</p></section><aside aria-live="polite"><b id="reach"></b><p>residents represented by a selection</p><div id="chosen"></div></aside></div>
+<details><summary>How this relates to the evaluation system</summary><p>Each person contributes one point divided by one plus the number of selected proposals they support. The downloadable source also discounts repeated topics and extracts English proposal sentences within 250 words. The demonstration isolates the voting step.</p></details></main><script type="module" src="app.mjs"></script></body></html>
