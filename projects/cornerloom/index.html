@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cornerloom</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="split"><h2>◇ Cornerloom</h2><button id="download">Save layout ↓</button></header>
+<main><section><small>UNIT SQUARES / GEOMETRY</small><h1>One more tile.</h1><div id="stats"></div>
+<label>Tiles per quadrant edge<input type="range" min="1" max="15" value="1" id="m"></label>
+<div class="flex"><button class="primary" id="rotate">Turn center 45°</button><button id="csv">Export 15 puzzles ↓</button></div>
+<p>Pull four grids apart. A diamond fits between the corners with less room than an upright square.</p></section>
+<aside id="layout"></aside></main><footer>Each tile has a side of one unit. The CSV always uses the rotated construction.</footer>
+</body></html>
