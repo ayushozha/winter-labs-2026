@@ -17,7 +17,7 @@ svg{display:block;width:100%;height:auto;border-radius:5%;background:var(--shado
 #status{font-weight:800;font-size:clamp(17px,1.5vw,24px);margin:24px 0 20px;min-height:2.65em;border-left:5px solid var(--accent);padding-left:15px}
 button{border:0;border-radius:16px;padding:15px 18px;cursor:pointer;background:var(--accent);font:900 clamp(17px,1.4vw,22px)/1.2 inherit;font-family:inherit;font-size:clamp(17px,1.45vw,22px);font-weight:bold;color:var(--paper);touch-action:manipulation;min-height:48px;transition:transform .15s}
 button span{font:bold .85em monospace;margin-right:10px;border:1px solid;border-radius:5px;padding:1px 5px}
-button:enabled:hover{transform:translateY(-3px)}
+@media(hover:hover){button:enabled:hover{transform:translateY(-3px)}}
 button:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
 button:disabled{opacity:.48;cursor:default}
 #choices{display:flex;flex-wrap:wrap;gap:10px}
@@ -26,11 +26,30 @@ button:disabled{opacity:.48;cursor:default}
 nav{border-top:2px solid;padding-top:15px}
 nav button{background:transparent;color:inherit;border:1px solid;padding:10px 20px;border-radius:60px;font-size:16px}
 small{font-weight:bold}
+[data-phase=retry] #status{border-color:#84293a}
+[data-phase=clear] #status,[data-phase=done] #status{border-color:#ffbe08}
+#progress{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;margin:0 0 16px;font:bold clamp(12px,1vw,15px)/1.3 monospace;letter-spacing:.05em;text-transform:uppercase}
+#stages{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+#stages li{min-width:2.5em;padding:.25em 0;text-align:center;border:2px solid transparent;border-radius:20px;background:var(--shadow);opacity:.6}
+#stages .done,#stages .now{opacity:1}
+#stages .star{background:#ffbe08}
+#stages .now{border-color:var(--accent)}
+@media(min-width:851px) and (max-height:800px){main{margin:8px auto}article{margin:16px 0}#status{margin:14px 0 12px}#progress{margin-bottom:10px}}
 @media(max-width:850px){main{max-width:590px;margin:14px auto}article{display:flex;flex-direction:column;gap:18px;align-items:stretch;margin:14px auto}figure{width:min(100%,460px);margin:auto}h1{font-size:clamp(38px,8.3vw,56px)}header{padding-bottom:10px}#status{min-height:0;margin:13px 0}p{max-width:100%;font-size:16px}nav{padding-top:10px}button{padding:11px 10px;font-size:16px}small{display:none}nav .history{width:100%}nav button{flex:1}button span{margin-right:6px}#choices{gap:7px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(prefers-reduced-motion:no-preference){
+.hop{animation:hop .42s ease-out}
+.gust{animation:gust 1.6s linear infinite}
+[data-phase=retry] #status{animation:nudge .32s}
+[data-phase=clear] #stages .now,[data-phase=done] #stages .now{animation:pop .45s}
+@keyframes hop{0%{transform:translate(var(--dx),var(--dy))}55%{transform:translate(calc(var(--dx)*.4),calc(var(--dy)*.4 - 44px))}}
+@keyframes gust{0%{transform:translateX(-34px);opacity:0}35%{opacity:1}100%{transform:translateX(38px);opacity:0}}
+@keyframes nudge{30%{transform:translateX(-7px)}70%{transform:translateX(5px)}}
+@keyframes pop{50%{transform:scale(1.35)}}
+}
 </style></head>
 <body><main><header><b>Field notes · Sparrow</b><span id="level"></span></header>
 <article><figure><svg viewBox="0 0 700 520" role="img" aria-label="Sparrow Switch play area" id="art"></svg></figure>
-<section><h1>Sparrow Switch</h1><p>Reach the nest on branch 9. Pick up every gold seed and skip the thorny branches. Hop one branch, skip two or soar three before your wings tire.</p><div id="status" role="status"></div><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
-<nav><small>Use the number keys to play. Press Z to undo.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
+<section><h1>Sparrow Switch</h1><p id="brief">Reach the nest on branch 9. Pick up every gold seed and skip the thorny branches. Hop one branch, skip two or soar three before your wings tire.</p><div id="status" role="status"></div><div id="progress"><span id="meter"></span><ol id="stages" aria-label="Stage results"></ol></div><div id="choices"></div><button id="advance" hidden>Continue</button></section></article>
+<nav><small>Use the number keys to play. Press Z to undo or R to restart.</small><div class="history"><button id="undo">↶ Undo</button><button id="reset">Restart</button></div></nav></main>
 <script type="module" src="./app.mjs"></script></body></html>
