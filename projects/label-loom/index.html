@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Label Loom · Classifier workshop</title><link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg"></head>
+<body><main><header><strong><img alt="" width="34" height="34" src="mark.svg">Label Loom</strong><button id="reset">Reset</button></header>
+<h1>What did the model learn?</h1><p>Train an inbox sorter on fictional messages. Change the words, then teach it the category you would have picked.</p>
+<div class="grid"><section><label for="example">Message to sort</label><textarea id="example" rows="5" maxlength="350">My parcel has no tracking update</textarea><button id="mystery">Try unfamiliar words</button><h2>Teach one example</h2><div id="labels"></div><p id="note" role="status"></p></section>
+<section class="results"><small id="size"></small><h2 id="guess"></h2><div id="bars"></div><h3>Words the model recognises</h3><div id="tokens"></div></section></div>
+<details><summary>See the training set and model assumptions</summary><p>Each word adds evidence from examples in each category. The model uses multinomial Naive Bayes with equal prior probabilities and add-one smoothing. Scores are relative model weights, not calibrated certainty. Unknown words have no effect. Everything stays in this tab.</p><ul id="samples"></ul></details></main><script type="module" src="app.mjs"></script></body></html>

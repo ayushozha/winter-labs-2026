@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellwether</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="split"><h2>◒ Bellwether</h2><div class="flex"><button id="import">Import issues</button><button id="download" class="primary">Save plan ↓</button></div><input id="file" type="file" accept=".json" hidden></header><main>
+<section class="split"><h1>Pick a session</h1><div class="flex" id="limits"><button>30</button><button>60</button><button>90</button><button>120</button><small>MIN</small></div></section>
+<p id="notice" role="status">Demo repository · 6 open issues</p>
+<article><aside id="dial"></aside><div id="tasks" aria-live="polite"></div></article>
+<div class="split"><h3>Waiting list</h3><button id="reset">Restore issues</button></div><div id="queue"></div></main><footer>Time estimates follow issue labels. Every suggestion is read-only.</footer>
+</body></html>
