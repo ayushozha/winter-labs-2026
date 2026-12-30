@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beam Arc</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="split"><h2>◴ Beam Arc</h2><button id="download">Save scores ↓</button></header>
+<main><div class="split"><h1>Next beam pair</h1><small>480 MS HORIZON / SIMULATION</small></div>
+<div class="panel"><div id="plot"></div><aside><small>FIRST &nbsp; / &nbsp; SECOND</small><h2 id="choices"></h2>
+<label>Simulated position<input id="pos" type="range" min="0" max="50" value="13"></label>
+<label>Interference<input id="noise" type="range" min="0" max="100" value="0"></label>
+<div id="bars"></div></aside></div></main><footer>Beam IDs follow the organizer’s spatial order. Synthetic scores illustrate the ranking step only.</footer>
+</body></html>

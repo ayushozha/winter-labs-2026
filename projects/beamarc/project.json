@@ -1,0 +1,7 @@
+{
+  "name": "Beam Arc",
+  "pitch": "Predict two candidate radio beams from current channel power and inspect how they rank during a simulated handover.",
+  "event": "ICASSP 2027 CONVERGE Challenge",
+  "eventUrl": "https://converge-challenge.github.io/",
+  "film": true
+}
