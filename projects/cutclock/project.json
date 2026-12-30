@@ -1,0 +1,7 @@
+{
+  "name": "Cutclock",
+  "pitch": "Time a receiver’s recovery after a cut and test whether faster recoveries translate to more separation on rookie routes.",
+  "event": "NFL Big Data Bowl 2027",
+  "eventUrl": "https://www.kaggle.com/competitions/nfl-big-data-bowl-2027",
+  "film": true
+}
