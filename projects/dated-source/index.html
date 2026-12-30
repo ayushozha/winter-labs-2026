@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dated Source · Search within a decade.</title><link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg"></head>
+<body><main><header><strong><img alt="" width="34" height="34" src="mark.svg">Dated Source</strong><button id="reset">Reset</button></header>
+<h1>Search within a decade.</h1><p>Find passages that mention the right subject in the right years. Compare the effect of a time window on search results.</p><div class="grid"><section id="inputs"><label for="query">Topic</label><input id="query" value="rail passenger totals">
+<label for="range">Years (inclusive)</label><input id="range" value="1980-1989">
+<label for="data">Passages · one per line</label><textarea spellcheck="false" rows="6" id="data">Rail passenger totals peaked in 1993.
+The 1984 report details rail passenger totals.
+Rail passenger counts rose in 1982.
+A harbour report from 1992.
+In 2001 rail tickets changed.</textarea><div class="row"><button id="change" class="primary">Next decade</button><button id="export">Save JSON</button></div></section><section id="panel" aria-live="polite"><h2 id="headline"></h2><div id="output"></div></section></div><details><summary>Method and limitations</summary><p>The content-only ranker normalizes whitespace, counts unique matching terms and rewards explicit years within the selected interval. It retains low-ranking mismatches for comparison. Demo passages are fictional. The dates must be supplied as numeric years. This educational baseline does not resolve relative dates and has not been scored against the official TEMPO corpus.</p></details></main><script type="module" src="app.mjs"></script></body></html>

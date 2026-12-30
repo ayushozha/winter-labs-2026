@@ -1,0 +1,7 @@
+{
+  "name": "Dated Source",
+  "pitch": "Find passages that mention the right subject in the right years. Compare the effect of a time window on search results.",
+  "event": "SemEval 2027 Task 1 · RETECO",
+  "eventUrl": "https://datascienceuibk.github.io/RETECO/",
+  "film": true
+}
